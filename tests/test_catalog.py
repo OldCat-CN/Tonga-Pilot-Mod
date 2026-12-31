@@ -15,23 +15,93 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from catalog_lib import (  # noqa: E402
+    CatalogError,
     build_catalog,
+    parse_version_constraint,
     render_json,
     schema_errors,
     schema_for,
     validate_generated_catalog,
     validate_repo,
+    version_constraint_satisfied,
 )
 
 
-def sample_mod() -> dict:
+def make_artifact(
+    artifact_id: str = "client-package",
+    kind: str = "fbmod",
+) -> dict:
+    if kind == "fbmod":
+        suffix = "fbmod"
+        target = "client"
+        install = {"strategy": "frosty-pack"}
+    elif kind == "tonga-plugin":
+        suffix = "zip"
+        target = "server"
+        install = {
+            "strategy": "tonga-plugin",
+            "pluginDirectory": artifact_id,
+            "registerInModList": True,
+        }
+    else:
+        raise ValueError(kind)
+    return {
+        "id": artifact_id,
+        "kind": kind,
+        "target": target,
+        "fileName": f"sample-1.0.0.{suffix}",
+        "url": (
+            "https://github.com/OldCat-CN/Tonga-Pilot-Mod/releases/download/"
+            f"v1.0.0/sample-1.0.0.{suffix}"
+        ),
+        "size": 123,
+        "sha256": "a" * 64,
+        "install": install,
+        "requires": [],
+        "recommends": [],
+        "incompatible": [],
+        "loadAfter": [],
+        "loadBefore": [],
+        "defaultOrder": 100,
+    }
+
+
+def artifact_ref(
+    mod_id: str,
+    artifact_id: str = "client-package",
+    version: str = "*",
+) -> dict:
+    return {"mod": mod_id, "artifact": artifact_id, "version": version}
+
+
+def incompatible_ref(
+    mod_id: str,
+    artifact_id: str = "client-package",
+    version: str = "*",
+) -> dict:
+    return {
+        **artifact_ref(mod_id, artifact_id, version),
+        "reason": {
+            "zh-CN": "测试用互斥原因。",
+            "en": "Test incompatibility reason.",
+        },
+        "resolution": "choose-one",
+    }
+
+
+def sample_mod(
+    mod_id: str = "sample-mod",
+    version: str = "1.0.0",
+    category: str = "gameplay",
+    artifact: dict | None = None,
+) -> dict:
     return {
         "schemaVersion": 1,
-        "id": "sample-mod",
-        "version": "1.0.0",
+        "id": mod_id,
+        "version": version,
         "name": {"zh-CN": "示例 Mod", "en": "Sample Mod"},
         "summary": {"zh-CN": "用于测试的示例。", "en": "An example used by tests."},
-        "category": "gameplay",
+        "category": category,
         "authors": ["Example Author"],
         "license": {
             "name": "MIT",
@@ -41,19 +111,40 @@ def sample_mod() -> dict:
             "url": "https://github.com/OldCat-CN/Tonga-Pilot-Mod",
         },
         "updatedAt": "2026-01-01T00:00:00Z",
-        "artifacts": [
-            {
-                "id": "client-package",
-                "kind": "fbmod",
-                "target": "client",
-                "fileName": "sample-mod-1.0.0.fbmod",
-                "url": "https://github.com/OldCat-CN/Tonga-Pilot-Mod/releases/download/v1.0.0/sample-mod-1.0.0.fbmod",
-                "size": 123,
-                "sha256": "a" * 64,
-                "install": {"strategy": "frosty-pack"},
-            }
-        ],
+        "compatibility": {
+            "bfvDataHeads": ["3564730"],
+            "frostyVersions": ["1.0.6.3"],
+            "pilot": ">=1.0.0",
+        },
+        "artifacts": [artifact or make_artifact()],
     }
+
+
+def sample_collection(
+    members: list[dict] | None = None,
+    target: str = "client",
+    order: list[dict] | None = None,
+) -> dict:
+    members = members or [artifact_ref("sample-mod", version=">=1.0.0")]
+    compatibility = {
+        "bfvDataHeads": ["3564730"],
+        "pilot": ">=1.0.0",
+    }
+    if target == "client":
+        compatibility["frostyVersions"] = ["1.0.6.3"]
+    value = {
+        "schemaVersion": 1,
+        "id": "sample-collection",
+        "name": {"zh-CN": "示例组合", "en": "Sample Collection"},
+        "summary": {"zh-CN": "用于测试的示例组合。", "en": "A sample used by tests."},
+        "maintainers": ["Example Maintainer"],
+        "target": target,
+        "members": members,
+        "compatibility": compatibility,
+    }
+    if order is not None:
+        value["order"] = order
+    return value
 
 
 class CatalogTestCase(unittest.TestCase):
@@ -63,16 +154,33 @@ class CatalogTestCase(unittest.TestCase):
         shutil.copytree(ROOT / "schemas", self.root / "schemas")
         shutil.copytree(ROOT / "catalog", self.root / "catalog")
         (self.root / "mods").mkdir()
+        (self.root / "collections").mkdir()
 
     def tearDown(self) -> None:
         self.temp.cleanup()
 
-    def write_mod(self, mod: dict, category: str = "gameplay", folder: str | None = None) -> Path:
+    def write_mod(
+        self,
+        mod: dict,
+        category: str = "gameplay",
+        folder: str | None = None,
+    ) -> Path:
         mod_id = folder or mod["id"]
         path = self.root / "mods" / category / mod_id / "mod.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render_json(mod), encoding="utf-8")
         return path
+
+    def write_collection(self, collection: dict, folder: str | None = None) -> Path:
+        collection_id = folder or collection["id"]
+        path = self.root / "collections" / collection_id / "collection.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(render_json(collection), encoding="utf-8")
+        return path
+
+    def assert_validation_error(self, text: str) -> None:
+        errors = validate_repo(self.root)
+        self.assertTrue(any(text in error for error in errors), errors)
 
     def test_repository_sources_are_valid(self) -> None:
         self.assertEqual(validate_repo(ROOT), [])
@@ -83,24 +191,36 @@ class CatalogTestCase(unittest.TestCase):
             (ROOT / "catalog" / "index.json").read_text(encoding="utf-8"),
         )
 
-    def test_templates_and_fixture_match_mod_schema(self) -> None:
-        schema = schema_for(ROOT, "mod.schema.json")
+    def test_templates_and_fixtures_match_schemas(self) -> None:
+        mod_schema = schema_for(ROOT, "mod.schema.json")
         for name in ("fbmod-mod.json", "tonga-plugin-mod.json"):
             value = json.loads((ROOT / "templates" / name).read_text(encoding="utf-8"))
-            self.assertEqual(schema_errors(value, schema), [], name)
-        self.assertEqual(schema_errors(sample_mod(), schema), [])
+            self.assertEqual(schema_errors(value, mod_schema), [], name)
+        collection_schema = schema_for(ROOT, "collection.schema.json")
+        value = json.loads(
+            (ROOT / "templates" / "collection.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(schema_errors(value, collection_schema), [])
+        self.assertEqual(schema_errors(sample_mod(), mod_schema), [])
+        self.assertEqual(schema_errors(sample_collection(), collection_schema), [])
 
-    def test_catalog_schema_mod_definition_matches_mod_schema(self) -> None:
+    def test_catalog_schema_embeds_source_definitions(self) -> None:
         mod_schema = schema_for(ROOT, "mod.schema.json")
+        collection_schema = schema_for(ROOT, "collection.schema.json")
         catalog_schema = schema_for(ROOT, "catalog.schema.json")
-        catalog_mod = catalog_schema["$defs"]["mod"]
-        for name, definition in mod_schema["$defs"].items():
-            self.assertEqual(definition, catalog_schema["$defs"][name], name)
-        mod_properties = dict(mod_schema["properties"])
-        mod_properties.pop("$schema")
-        self.assertEqual(mod_properties, catalog_mod["properties"])
-        self.assertEqual(mod_schema["required"], catalog_mod["required"])
-        self.assertEqual(mod_schema["additionalProperties"], catalog_mod["additionalProperties"])
+        for source in (mod_schema, collection_schema):
+            for name, definition in source["$defs"].items():
+                self.assertEqual(definition, catalog_schema["$defs"][name], name)
+        for kind, source in (("mod", mod_schema), ("collection", collection_schema)):
+            properties = dict(source["properties"])
+            properties.pop("$schema")
+            embedded = catalog_schema["$defs"][kind]
+            self.assertEqual(properties, embedded["properties"])
+            self.assertEqual(source["required"], embedded["required"])
+            self.assertEqual(
+                source["additionalProperties"],
+                embedded["additionalProperties"],
+            )
 
     def test_build_is_deterministic_and_revision_tracks_content(self) -> None:
         self.write_mod(sample_mod())
@@ -109,71 +229,308 @@ class CatalogTestCase(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(first["mods"][0]["id"], "sample-mod")
         self.assertNotIn("$schema", first["mods"][0])
+        self.assertEqual(first["collections"], [])
 
         changed = sample_mod()
         changed["version"] = "1.0.1"
         self.write_mod(changed)
         self.assertNotEqual(first["revision"], build_catalog(self.root)["revision"])
 
+    def test_build_includes_and_versions_collections(self) -> None:
+        self.write_mod(sample_mod())
+        collection = sample_collection()
+        self.write_collection(collection)
+        first = build_catalog(self.root)
+        self.assertEqual([item["id"] for item in first["collections"]], ["sample-collection"])
+        self.assertNotIn("$schema", first["collections"][0])
+        self.assertEqual(validate_generated_catalog(self.root, first), [])
+
+        changed = copy.deepcopy(collection)
+        changed["summary"]["en"] = "A changed summary."
+        self.write_collection(changed)
+        self.assertNotEqual(first["revision"], build_catalog(self.root)["revision"])
+
     def test_category_and_folder_must_match_manifest(self) -> None:
         mod = sample_mod()
         mod["category"] = "weapons"
         self.write_mod(mod, category="gameplay")
-        errors = validate_repo(self.root)
-        self.assertTrue(any("does not match folder category" in error for error in errors))
+        self.assert_validation_error("does not match folder category")
 
     def test_dependency_must_exist(self) -> None:
         mod = sample_mod()
-        mod["dependencies"] = [{"id": "missing-mod"}]
+        mod["artifacts"][0]["requires"] = [artifact_ref("missing-mod")]
         self.write_mod(mod)
-        errors = validate_repo(self.root)
-        self.assertTrue(any("dependency 'missing-mod'" in error for error in errors))
+        self.assert_validation_error("is not present in the catalog")
 
-    def test_dependency_minimum_version_is_checked(self) -> None:
-        dependency = sample_mod()
-        dependency["id"] = "base-mod"
-        self.write_mod(dependency)
-        mod = sample_mod()
-        mod["id"] = "dependent-mod"
-        mod["dependencies"] = [{"id": "base-mod", "minVersion": "2.0.0"}]
+    def test_dependency_minimum_and_maximum_versions_are_checked(self) -> None:
+        self.write_mod(sample_mod("base-mod", version="2.0.0"))
+        mod = sample_mod("dependent-mod")
+        mod["artifacts"][0]["requires"] = [artifact_ref("base-mod", version=">=3.0.0")]
         self.write_mod(mod)
-        errors = validate_repo(self.root)
-        self.assertTrue(any("requires >= 2.0.0" in error for error in errors))
+        self.assert_validation_error("requires 'base-mod/client-package' at '>=3.0.0'")
 
-    def test_dependency_and_conflict_cannot_name_the_same_mod(self) -> None:
-        dependency = sample_mod()
-        dependency["id"] = "base-mod"
-        self.write_mod(dependency)
-        mod = sample_mod()
-        mod["id"] = "dependent-mod"
-        mod["dependencies"] = [{"id": "base-mod"}]
-        mod["conflicts"] = [{"id": "base-mod"}]
+        mod["artifacts"][0]["requires"] = [
+            artifact_ref("base-mod", version=">=1.0.0 <2.0.0")
+        ]
         self.write_mod(mod)
-        errors = validate_repo(self.root)
+        self.assert_validation_error("the catalog contains 2.0.0")
+
+        mod["artifacts"][0]["requires"] = [
+            artifact_ref("base-mod", version="2.0.0")
+        ]
+        self.write_mod(mod)
+        self.assertEqual(validate_repo(self.root), [])
+
+    def test_dependency_cycle_is_rejected(self) -> None:
+        one = sample_mod("one-mod")
+        one["artifacts"][0]["requires"] = [
+            artifact_ref("two-mod", version=">=1.0.0")
+        ]
+        two = sample_mod("two-mod")
+        two["artifacts"][0]["requires"] = [
+            artifact_ref("one-mod", version=">=1.0.0")
+        ]
+        self.write_mod(one)
+        self.write_mod(two)
+        self.assert_validation_error("dependency cycle:")
+
+    def test_self_and_duplicate_references_are_rejected(self) -> None:
+        mod = sample_mod()
+        mod["artifacts"][0]["requires"] = [
+            artifact_ref("sample-mod"),
+            artifact_ref("sample-mod"),
+        ]
+        self.write_mod(mod)
+        self.assert_validation_error("cannot reference itself")
+        self.assert_validation_error("duplicate target")
+
+    def test_relationships_require_the_same_target_and_strategy(self) -> None:
+        self.write_mod(
+            sample_mod(
+                "server-base",
+                artifact=make_artifact("server-package", kind="tonga-plugin"),
+            )
+        )
+        mod = sample_mod("client-mod")
+        mod["artifacts"][0]["requires"] = [
+            artifact_ref("server-base", "server-package", version=">=1.0.0")
+        ]
+        self.write_mod(mod)
+        self.assert_validation_error("must use the same target and install strategy")
+
+    def test_incompatible_versions_are_range_scoped(self) -> None:
+        self.write_mod(sample_mod("base-mod", version="2.0.0"))
+        mod = sample_mod("other-mod")
+        mod["artifacts"][0]["incompatible"] = [
+            incompatible_ref("base-mod", version="<2.0.0")
+        ]
+        self.write_mod(mod)
+        self.assertEqual(validate_repo(self.root), [])
+
+        mod["artifacts"][0]["incompatible"] = [
+            incompatible_ref("base-mod", version=">=2.0.0")
+        ]
+        self.write_mod(mod)
+        self.assertEqual(validate_repo(self.root), [])
+
+    def test_required_and_incompatible_ranges_can_be_disjoint(self) -> None:
+        self.write_mod(sample_mod("base-mod", version="2.0.0"))
+        mod = sample_mod("dependent-mod")
+        artifact = mod["artifacts"][0]
+        artifact["requires"] = [
+            artifact_ref("base-mod", version=">=2.0.0")
+        ]
+        artifact["incompatible"] = [
+            incompatible_ref("base-mod", version="<2.0.0")
+        ]
+        self.write_mod(mod)
+        self.assertEqual(validate_repo(self.root), [])
+
+        artifact["incompatible"] = [
+            incompatible_ref("base-mod", version=">=1.0.0")
+        ]
+        self.write_mod(mod)
+        self.assert_validation_error("are declared incompatible")
+
+    def test_dependency_rejects_incompatibility_declared_by_target(self) -> None:
+        self.write_mod(sample_mod("base-mod"))
+        dependent = sample_mod("dependent-mod")
+        dependent["artifacts"][0]["requires"] = [
+            artifact_ref("base-mod", version=">=1.0.0")
+        ]
+        base = sample_mod("base-mod")
+        base["artifacts"][0]["incompatible"] = [
+            incompatible_ref("dependent-mod", version=">=1.0.0")
+        ]
+        self.write_mod(base)
+        self.write_mod(dependent)
+        self.assert_validation_error("are declared incompatible")
+
+    def test_incompatible_requires_reason_and_resolution(self) -> None:
+        mod = sample_mod()
+        mod["artifacts"][0]["incompatible"] = [
+            {
+                **artifact_ref("other-mod"),
+                "reason": {
+                    "zh-CN": "测试用互斥原因。",
+                    "en": "Test incompatibility reason.",
+                },
+            }
+        ]
+        errors = schema_errors(mod, schema_for(self.root, "mod.schema.json"))
+        self.assertTrue(any("'resolution' is a required property" in error for error in errors))
+
+    def test_load_order_cycle_is_rejected(self) -> None:
+        one = sample_mod("one-mod")
+        one["artifacts"][0]["loadAfter"] = [
+            artifact_ref("two-mod", version=">=1.0.0")
+        ]
+        two = sample_mod("two-mod")
+        two["artifacts"][0]["loadAfter"] = [
+            artifact_ref("one-mod", version=">=1.0.0")
+        ]
+        self.write_mod(one)
+        self.write_mod(two)
+        self.assert_validation_error("load-order cycle:")
+
+    def test_load_order_before_and_after_are_equivalent_edges(self) -> None:
+        one = sample_mod("one-mod")
+        one["artifacts"][0]["loadBefore"] = [
+            artifact_ref("two-mod", version=">=1.0.0")
+        ]
+        two = sample_mod("two-mod")
+        two["artifacts"][0]["loadAfter"] = [
+            artifact_ref("one-mod", version=">=1.0.0")
+        ]
+        self.write_mod(one)
+        self.write_mod(two)
+        self.assertEqual(validate_repo(self.root), [])
+
+    def test_collection_must_include_required_dependencies(self) -> None:
+        self.write_mod(sample_mod("base-mod"))
+        dependent = sample_mod("dependent-mod")
+        dependent["artifacts"][0]["requires"] = [
+            artifact_ref("base-mod", version=">=1.0.0")
+        ]
+        self.write_mod(dependent)
+        self.write_collection(
+            sample_collection(
+                members=[artifact_ref("dependent-mod", version=">=1.0.0")]
+            )
+        )
+        self.assert_validation_error("which is not a member")
+
+        self.write_collection(
+            sample_collection(
+                members=[
+                    artifact_ref("dependent-mod", version=">=1.0.0"),
+                    artifact_ref("base-mod", version=">=1.0.0"),
+                ],
+                order=[
+                    {"mod": "base-mod", "artifact": "client-package"},
+                    {"mod": "dependent-mod", "artifact": "client-package"},
+                ],
+            )
+        )
+        self.assertEqual(validate_repo(self.root), [])
+
+    def test_collection_rejects_incompatible_members(self) -> None:
+        self.write_mod(sample_mod("base-mod"))
+        other = sample_mod("other-mod")
+        other["artifacts"][0]["incompatible"] = [
+            incompatible_ref("base-mod", version=">=1.0.0")
+        ]
+        self.write_mod(other)
+        self.write_collection(
+            sample_collection(
+                members=[
+                    artifact_ref("base-mod", version=">=1.0.0"),
+                    artifact_ref("other-mod", version=">=1.0.0"),
+                ]
+            )
+        )
+        self.assert_validation_error("are incompatible")
+
+    def test_collection_version_and_target_must_match(self) -> None:
+        self.write_mod(sample_mod("base-mod", version="2.0.0"))
+        self.write_collection(
+            sample_collection(
+                members=[artifact_ref("base-mod", version="<2.0.0")]
+            )
+        )
+        self.assert_validation_error("requires version '<2.0.0'")
+
+        self.write_mod(
+            sample_mod(
+                "server-base",
+                artifact=make_artifact("server-package", kind="tonga-plugin"),
+            )
+        )
+        self.write_collection(
+            sample_collection(
+                members=[artifact_ref("server-base", "server-package", version="*")]
+            )
+        )
+        self.assert_validation_error("does not match collection target")
+
+    def test_collection_order_must_include_all_members_and_honor_constraints(self) -> None:
+        base = sample_mod("base-mod")
+        dependent = sample_mod("dependent-mod")
+        dependent["artifacts"][0]["loadAfter"] = [
+            artifact_ref("base-mod", version=">=1.0.0")
+        ]
+        self.write_mod(base)
+        self.write_mod(dependent)
+        self.write_collection(
+            sample_collection(
+                members=[
+                    artifact_ref("dependent-mod", version=">=1.0.0"),
+                    artifact_ref("base-mod", version=">=1.0.0"),
+                ],
+                order=[{"mod": "base-mod", "artifact": "client-package"}],
+            )
+        )
+        self.assert_validation_error("order is missing member")
+
+        self.write_collection(
+            sample_collection(
+                members=[
+                    artifact_ref("dependent-mod", version=">=1.0.0"),
+                    artifact_ref("base-mod", version=">=1.0.0"),
+                ],
+                order=[
+                    {"mod": "dependent-mod", "artifact": "client-package"},
+                    {"mod": "base-mod", "artifact": "client-package"},
+                ],
+            )
+        )
+        self.assert_validation_error("order violates loadAfter")
+
+    def test_collection_client_needs_tested_frosty_range(self) -> None:
+        collection = sample_collection()
+        del collection["compatibility"]["frostyVersions"]
+        errors = schema_errors(collection, schema_for(self.root, "collection.schema.json"))
         self.assertTrue(
-            any("both a dependency and a conflict" in error for error in errors)
+            any("'frostyVersions' is a required property" in error for error in errors)
         )
 
     def test_unsafe_filename_is_rejected(self) -> None:
         mod = sample_mod()
         mod["artifacts"][0]["fileName"] = "CON.fbmod"
         self.write_mod(mod)
-        errors = validate_repo(self.root)
-        self.assertTrue(any("unsafe fileName" in error for error in errors))
+        self.assert_validation_error("unsafe fileName")
 
     def test_placeholder_digest_is_rejected(self) -> None:
         mod = sample_mod()
         mod["artifacts"][0]["sha256"] = "0" * 64
         self.write_mod(mod)
-        errors = validate_repo(self.root)
-        self.assertTrue(any("placeholder SHA-256" in error for error in errors))
+        self.assert_validation_error("placeholder SHA-256")
 
     def test_placeholder_domain_is_rejected(self) -> None:
         mod = sample_mod()
         mod["artifacts"][0]["url"] = "https://example.com/sample-mod.fbmod"
         self.write_mod(mod)
-        errors = validate_repo(self.root)
-        self.assertTrue(any("placeholder domain" in error for error in errors))
+        self.assert_validation_error("placeholder domain")
 
     def test_artifact_kind_and_install_strategy_must_agree(self) -> None:
         mod = sample_mod()
@@ -184,6 +541,37 @@ class CatalogTestCase(unittest.TestCase):
         }
         errors = schema_errors(mod, schema_for(self.root, "mod.schema.json"))
         self.assertTrue(errors)
+
+    def test_duplicate_mod_id_is_rejected(self) -> None:
+        self.write_mod(sample_mod(), folder="sample-mod")
+        self.write_mod(sample_mod(), folder="other-folder")
+        self.assert_validation_error("duplicate mod id")
+
+    def test_version_constraint_parser(self) -> None:
+        self.assertTrue(version_constraint_satisfied("1.5.0", ">=1.0.0 <2.0.0"))
+        self.assertTrue(version_constraint_satisfied("1.0.0", "1.0.0"))
+        self.assertTrue(version_constraint_satisfied("2.0.0", "*"))
+        self.assertFalse(version_constraint_satisfied("2.0.0", ">=1.0.0 <2.0.0"))
+        self.assertTrue(
+            version_constraint_satisfied("1.0.0-rc.1", ">=1.0.0-rc.1 <1.0.0")
+        )
+        self.assertFalse(
+            version_constraint_satisfied("1.0.0-beta.1", ">=1.0.0")
+        )
+        for invalid in ("^1.0.0", "~1.0.0", "1.0.x", ">=1.0.0 || <2.0.0", "1.2.3 >=1.0.0"):
+            with self.subTest(constraint=invalid):
+                with self.assertRaises(CatalogError):
+                    parse_version_constraint(invalid)
+
+    def test_compatibility_pilot_uses_version_constraint_syntax(self) -> None:
+        mod = sample_mod()
+        mod["compatibility"]["pilot"] = "^1.0.0"
+        errors = schema_errors(mod, schema_for(self.root, "mod.schema.json"))
+        self.assertTrue(errors)
+
+        mod["compatibility"]["pilot"] = "1.0.0 >=1.0.0"
+        self.write_mod(mod)
+        self.assert_validation_error("compatibility.pilot has")
 
     def test_generated_revision_must_match(self) -> None:
         catalog = build_catalog(self.root)

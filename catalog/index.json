@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "d55bd13eb36a18dba603460ef23e9bf05403eb2f2e7686ec373b177af48aa462",
+  "revision": "1ad1a299adf54e46ac4a7ed5311613f0010416bdabb2624f9bc332c0ecd5e50a",
   "categories": [
     {
       "id": "weapons",
@@ -99,5 +99,6 @@
       }
     }
   ],
-  "mods": []
+  "mods": [],
+  "collections": []
 }

@@ -77,14 +77,18 @@ def main() -> int:
             return 1
         print(
             f"catalog/index.json is current "
-            f"({len(catalog['mods'])} mod(s), revision {catalog['revision'][:12]})."
+            f"({len(catalog['mods'])} mod(s), "
+            f"{len(catalog['collections'])} collection(s), "
+            f"revision {catalog['revision'][:12]})."
         )
         return 0
 
     write_catalog(ROOT, catalog)
     print(
         f"Wrote {output.relative_to(ROOT).as_posix()} "
-        f"({len(catalog['mods'])} mod(s), revision {catalog['revision'][:12]})."
+        f"({len(catalog['mods'])} mod(s), "
+        f"{len(catalog['collections'])} collection(s), "
+        f"revision {catalog['revision'][:12]})."
     )
     return 0
 

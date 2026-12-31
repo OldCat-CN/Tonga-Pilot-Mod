@@ -135,34 +135,7 @@
       ]
     },
     "compatibility": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "bfvDataHeads": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "pattern": "^[0-9]+$"
-          }
-        },
-        "frostyVersions": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$"
-          }
-        },
-        "pilot": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "notes": {
-          "$ref": "#/$defs/localizedText"
-        }
-      }
+      "$ref": "#/$defs/compatibility"
     },
     "artifacts": {
       "type": "array",
@@ -170,23 +143,6 @@
       "items": {
         "$ref": "#/$defs/artifact"
       }
-    },
-    "dependencies": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/dependency"
-      }
-    },
-    "conflicts": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/conflict"
-      }
-    },
-    "loadOrder": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 10000
     }
   },
   "$defs": {
@@ -354,7 +310,13 @@
         "url",
         "size",
         "sha256",
-        "install"
+        "install",
+        "requires",
+        "recommends",
+        "incompatible",
+        "loadAfter",
+        "loadBefore",
+        "defaultOrder"
       ],
       "properties": {
         "id": {
@@ -403,6 +365,49 @@
               "$ref": "#/$defs/installManual"
             }
           ]
+        },
+        "compatibility": {
+          "$ref": "#/$defs/compatibility"
+        },
+        "requires": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/artifactRef"
+          }
+        },
+        "recommends": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/artifactRef"
+          }
+        },
+        "incompatible": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/incompatibleRef"
+          }
+        },
+        "loadAfter": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/artifactRef"
+          }
+        },
+        "loadBefore": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/artifactRef"
+          }
+        },
+        "defaultOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
         }
       },
       "allOf": [
@@ -477,32 +482,88 @@
         }
       ]
     },
-    "dependency": {
+    "versionConstraint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^(?:\\*|(?:(?:<=|>=|<|>|=)?(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?)|(?:(?:<=|>=|<|>|=)(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?: +(?:<=|>=|<|>|=)(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?)+))$"
+    },
+    "artifactRef": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "id"
+        "mod",
+        "artifact",
+        "version"
       ],
       "properties": {
-        "id": {
+        "mod": {
           "$ref": "#/$defs/slug"
         },
-        "minVersion": {
-          "$ref": "#/$defs/semver"
+        "artifact": {
+          "$ref": "#/$defs/shortSlug"
+        },
+        "version": {
+          "$ref": "#/$defs/versionConstraint"
         }
       }
     },
-    "conflict": {
+    "incompatibleRef": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "id"
+        "mod",
+        "artifact",
+        "version",
+        "reason",
+        "resolution"
       ],
       "properties": {
-        "id": {
+        "mod": {
           "$ref": "#/$defs/slug"
         },
+        "artifact": {
+          "$ref": "#/$defs/shortSlug"
+        },
+        "version": {
+          "$ref": "#/$defs/versionConstraint"
+        },
         "reason": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "resolution": {
+          "enum": [
+            "choose-one",
+            "compatibility-patch",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bfvDataHeads": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "frostyVersions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$"
+          }
+        },
+        "pilot": {
+          "$ref": "#/$defs/versionConstraint"
+        },
+        "notes": {
           "$ref": "#/$defs/localizedText"
         }
       }

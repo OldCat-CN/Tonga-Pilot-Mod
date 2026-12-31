@@ -11,15 +11,15 @@
 ## 不可违反的不变量
 
 1. `catalog/index.json` 是生成产物，禁止手工编辑；修改源后运行 `python scripts/build_catalog.py`。
-2. `catalog/categories.json` 是分类源；`mods/<category>/<id>/mod.json` 是 Mod 元数据源。
+2. `catalog/categories.json` 是分类源；`mods/<category>/<id>/mod.json` 是 Mod 元数据源；`collections/<id>/collection.json` 是推荐组合源。
 3. 一个 Mod 只有一个主分类；跨领域信息用标签，安装技术类型用 `artifacts[].kind` 和 `install` 表达。
-4. 目录名 `category`、`id` 必须与清单中对应字段完全一致；`id` 是稳定身份，改分类时同步移动目录并保留原 `id`。
+4. Mod 的目录 `category`、`id` 和 Collection 的目录 `id` 必须与清单中对应字段完全一致；`id` 是稳定身份，改分类时同步移动目录并保留原 `id`。
 5. 安装包不提交到 `main`。只记录固定 HTTPS 地址、真实字节数和 SHA-256，不记录本地路径。
 6. 一个已发布版本的下载地址和字节内容不可变。修正包时发布新版本，不覆盖旧文件。
 7. 不删除旧版本文件或修改已发布摘要来“修好”索引；回退能力优先于目录干净。
 8. `main` 是默认目录入口，tag 是快照，Release 是文件存储。不要引入需要人工同步的长期 `release` 分支。
 9. 当前 CNB 工作流只镜像 Git 分支和标签，**不镜像 GitHub Release 附件**。不要声称 Release 下载地址已可通过 CNB 获取。
-10. 分类和 Mod 名称、简介均提供 `zh-CN` 与 `en`；缺少英文内容不是可接受的“稍后补”。
+10. 分类、Mod 和 Collection 的名称、简介均提供 `zh-CN` 与 `en`；缺少英文内容不是可接受的“稍后补”。
 11. 校验通过只表示数据和引用自洽，不代表游戏内验证、安全审计或官方认可。不要扩大声明范围。
 
 ## 目录与职责
@@ -29,13 +29,15 @@
 | `catalog/categories.json` | 分类 id、顺序、中英文名称和说明 |
 | `catalog/index.json` | 生成产物，启动器唯一读取入口 |
 | `mods/<category>/<id>/mod.json` | 每个 Mod 的维护清单 |
+| `collections/<id>/collection.json` | 每个推荐组合的维护清单 |
 | `schemas/mod.schema.json` | Mod 清单 JSON Schema |
+| `schemas/collection.schema.json` | Collection 清单 JSON Schema |
 | `schemas/catalog.schema.json` | 生成索引 JSON Schema |
 | `schemas/categories.schema.json` | 分类源 JSON Schema |
 | `scripts/catalog_lib.py` | 共用校验、构建、摘要逻辑 |
 | `scripts/validate_catalog.py` | 校验所有源文件 |
 | `scripts/build_catalog.py` | 生成索引；`--check` 检查是否过期 |
-| `templates/` | 可复制的 fbmod 与服务端插件清单模板 |
+| `templates/` | 可复制的 Mod、服务端插件与 Collection 清单模板 |
 | `tests/` | 离线单元测试 |
 | `docs/ARCHITECTURE.md` | 中文架构与协议 |
 | `docs/ARCHITECTURE.en.md` | 英文架构与协议 |
@@ -43,7 +45,7 @@
 | `.github/workflows/validate-catalog.yml` | PR/推送校验 |
 | `.github/workflows/sync-to-cnb.yml` | GitHub → CNB 引用镜像 |
 
-`mod.schema.json` 与 `catalog.schema.json` 各自保留完整的 Mod 定义，不跨文件引用。修改字段时必须同步这两份 Schema、模板和测试；生成器会去掉清单里的编辑器专用 `$schema` 字段。
+`mod.schema.json`、`collection.schema.json` 与 `catalog.schema.json` 各自保留所需完整定义，不跨文件引用。修改字段时必须同步三份 Schema、模板和测试；生成器会去掉清单里的编辑器专用 `$schema` 字段。
 
 ## 修改前先运行
 
@@ -56,7 +58,7 @@ python scripts/build_catalog.py --check
 python -m unittest discover -s tests -v
 ```
 
-仓库当前没有正式 Mod，因此“0 mod(s)”是合法状态。不要为了消除空目录而制造示例 Mod、伪造下载地址或提交测试二进制。
+仓库当前没有正式 Mod 或 Collection，因此“0 mod(s), 0 collection(s)”是合法状态。不要为了消除空目录而制造示例 Mod、伪造下载地址或提交样本包。
 
 ## 添加或更新 Mod
 
@@ -65,10 +67,19 @@ python -m unittest discover -s tests -v
 3. 放到 `mods/<category>/<id>/mod.json`；`category` 必须与目录分类一致，`id` 必须与目录名一致。
 4. 从实际发布文件取得 `size` 与 `sha256`。拒绝占位摘要、占位域名、虚构大小和未上传的地址。
 5. 填写真实作者、来源、许可证、兼容数据版本、Frosty 版本、成熟度和测试范围。只写真正验证过的内容；未覆盖的组合写入说明，不写成保证。
-6. 依赖和冲突只能引用当前目录中存在的 Mod；启动器会对称处理冲突。
+6. 在每个 `artifacts[]` 中声明 `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`。关系只能引用当前目录中存在的目标安装物，来源与目标必须使用相同 `target` 和 `install.strategy`。
 7. 运行校验、重建索引和测试，提交清单与索引的同一组变更。
 
 模板中的 `example.com`、零摘要和示例文本仅用于展示结构。校验会拒绝保留这些值的正式清单。
+
+## 添加或更新 Collection
+
+1. 先读架构文档 4.5 节和 `schemas/collection.schema.json`，从 `templates/collection.json` 复制到 `collections/<id>/collection.json`。
+2. 目录名与 `id` 一致；`target` 只能是 `client` 或 `server`，成员安装物必须与之匹配。
+3. `members` 写出具体 Mod、安装物和版本约束。所有成员必需依赖也必须列入，不得包含当前版本生效的硬互斥。
+4. 如需固定顺序，`order` 必须恰好包含每个成员一次，并满足成员的 `loadAfter` 与 `loadBefore`。
+5. `compatibility` 只填写实际测试过的环境；客户端组合必须填写实测 Frosty 版本。
+6. 运行校验、重建索引和测试。Collection 是经过整理的推荐选择，不是全兼容声明，也不替代启动器校验。
 
 ## 分类与字段规则
 
@@ -91,8 +102,11 @@ python -m unittest discover -s tests -v
 - `version`：SemVer；
 - `channel`：`stable` 或 `beta`；
 - `maturity`：`experimental`、`tested` 或 `stable`；
-- `dependencies[].minVersion`：最低依赖版本，必须可满足；
-- `loadOrder`：默认 100，同加载器内越小越靠前；
+- 关系目标和 `compatibility.pilot` 使用统一 SemVer 约束：`*`、精确版本，或空格分隔且全部满足的比较器（如 `>=1.0.0 <2.0.0`）；不支持 `||`、`^`、`~`、部分版本通配和连字符范围；
+- 每个安装物必须声明 `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`，无关系用空数组；
+- `requires` 缺失或当前版本不满足时阻止；`recommends` 不自动安装；`incompatible` 为对称且不传递的硬互斥，必须有中英文 `reason` 和 `resolution`；
+- `loadAfter`/`loadBefore` 只在两者同时启用且目标版本在范围内时生效，不隐含安装；`defaultOrder` 只是同作用域提示，并列按 Mod id、artifact id 稳定排序；
+- 资源重叠不是硬互斥，默认顺序不能解决硬互斥；`target: none` 的手动安装物关系仅供展示；
 - `license`、`source`：不能缺省，不能指向占位域名。
 
 ## 安装物与包格式
@@ -113,7 +127,7 @@ python -m unittest discover -s tests -v
 - 不含绝对路径、`..`、符号链接或设备文件；
 - 不要求覆盖玩家运行数据或作者本机配置。
 
-`registerInModList: true` 表示启动器维护 `plugins\modlist.txt` 并按 `loadOrder` 插入；维护时必须保留用户已有条目。
+`registerInModList: true` 表示启动器维护 `plugins\modlist.txt`，按明确的 `loadAfter`/`loadBefore` 约束和 `defaultOrder` 提示插入；维护时必须保留用户已有条目。
 
 Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不算生效。不要在本仓库声称“复制 `.fbmod` 就能加载”，不要编写未经验证的 Frosty 自动化步骤。
 
@@ -133,7 +147,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 
 ## 校验与 CI
 
-- `.github/workflows/validate-catalog.yml` 在相关路径变化时运行源校验、索引过期检查和单元测试。
+- `.github/workflows/validate-catalog.yml` 在 `mods`、`collections`、`schemas` 等相关路径变化时运行源校验、索引过期检查和单元测试。
 - `.github/workflows/sync-to-cnb.yml` 在推送分支/标签、定时和手动触发时镜像所有分支与标签，不带 Release 附件。
 - 校验与镜像由推送独立触发，镜像不会等待校验结果；需要强制合并门禁时，在 GitHub 仓库设置中把 `validate` 设为必需检查。
 - 不要绕过校验直接提交过期索引。`build_catalog.py --check` 要求字节级一致。
@@ -144,7 +158,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 
 - `README.md` 与 `README.en.md` 结构保持对应；新增用户可见章节时两边都更新。
 - 架构变更同步更新 `docs/ARCHITECTURE.md` 与 `docs/ARCHITECTURE.en.md`。
-- 字段、模板或发布流程变化时更新 `mods/README.md`、`mods/README.en.md` 和相关命令。
+- 字段、模板或发布流程变化时更新 `mods/README.md`、`mods/README.en.md`、`collections/README.md`、`collections/README.en.md` 和相关命令。
 - README 风格参考 Tonga-Pilot：居中标题、徽章、中英文切换、清晰的状态提示和边界声明。不要复制不属于本项目的截图、下载量或已验证声明。
 - 文档中已有文件使用相对链接；跨仓库链接使用真实 HTTPS 地址。
 - 保持“当前状态”准确：未实现的启动器功能标为计划，不写成已可用。
@@ -163,7 +177,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 
 一次仓库改动在以下条件全部满足时才算完成：
 
-- 源清单和分类符合 Schema；
+- Mod、Collection 源清单和分类符合 Schema；
 - `catalog/index.json` 已通过脚本重新生成；
 - `validate_catalog.py`、`build_catalog.py --check` 和全部单元测试通过；
 - 中英文文档与受影响的中英文 README 已同步；

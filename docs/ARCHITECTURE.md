@@ -12,11 +12,11 @@
 | --- | --- |
 | 分类、Mod 元数据、兼容性声明 | 按分类展示、搜索和筛选 |
 | 安装物类型、地址、大小与 SHA-256 | 下载、校验、缓存、安装与回滚 |
-| 依赖、冲突和加载顺序声明 | 解析依赖、生成安装计划并执行 |
+| 依赖、互斥、兼容性和加载顺序声明 | 解析依赖、生成安装计划并执行 |
 | Schema、生成器和 CI 校验 | 展示验证状态、处理失败并向用户说明 |
 | 记录来源与许可证信息 | 在应用前确认授权与使用边界 |
 
-仓库目前提供 Schema、校验流程和空目录索引，尚未收录正式 Mod；启动器的 Mod 页面也仍待接入。只有元数据通过校验，不代表安装包已通过游戏内验证。
+目录协议当前为 `schemaVersion: 1`，已包含安装物级关系、版本约束和 collection 规范；仓库尚未收录正式 Mod 或 collection，启动器的 Mod 页面也仍待接入。只有元数据通过校验，不代表安装包已通过游戏内验证。
 
 ## 2. 分发入口：main、tag 与 Release
 
@@ -65,9 +65,13 @@ GitHub Release 适合保存 `.fbmod`、插件 ZIP 等较大附件，也能作为
 ├─ mods/
 │  ├─ README.md
 │  └─ <category>/<mod-id>/mod.json
+├─ collections/
+│  ├─ README.md
+│  └─ <collection-id>/collection.json
 ├─ schemas/
 │  ├─ categories.schema.json
 │  ├─ mod.schema.json
+│  ├─ collection.schema.json
 │  └─ catalog.schema.json
 ├─ scripts/
 │  ├─ catalog_lib.py
@@ -83,6 +87,7 @@ GitHub Release 适合保存 `.fbmod`、插件 ZIP 等较大附件，也能作为
 | --- | --- | --- |
 | `catalog/categories.json` | 分类源 | 维护者 |
 | `mods/<category>/<id>/mod.json` | Mod 元数据源 | 提交者 |
+| `collections/<id>/collection.json` | 推荐组合元数据源 | 提交者 |
 | `catalog/index.json` | 完整索引 | 只由 `build_catalog.py` 生成 |
 | `schemas/*.json` | 机器可读契约 | 维护者 |
 | `assets/` | 图标等小文件 | 维护者 |
@@ -98,13 +103,14 @@ GitHub Release 适合保存 `.fbmod`、插件 ZIP 等较大附件，也能作为
 - `schemaVersion`：当前为 `1`；
 - `revision`：内容摘要，不是时间戳；
 - `categories`：分类及其显示名称、说明、顺序；
-- `mods`：完整的 Mod 元数据，启动器无需再逐个请求 `mod.json`。
+- `mods`：完整的 Mod 元数据，启动器无需再逐个请求 `mod.json`；
+- `collections`：完整的推荐组合元数据。
 
-`revision` 的计算方式是：取不含 `revision` 的索引对象（`schemaVersion`、`categories`、`mods`），以键排序、无多余空格、UTF-8 编码的 JSON 计算 SHA-256。启动器可用它判断缓存是否变化；它只证明内容一致，不是发布者签名。
+`revision` 的计算方式是：取不含 `revision` 的索引对象（`schemaVersion`、`categories`、`mods`、`collections`），以键排序、无多余空格、UTF-8 编码的 JSON 计算 SHA-256。启动器可用它判断缓存是否变化；它只证明内容一致，不是发布者签名。
 
 ## 4. 数据模型
 
-字段的完整约束在 [`schemas/mod.schema.json`](../schemas/mod.schema.json)。编辑器可以把 Mod 清单的 `$schema` 指向该文件；`$schema` 只是编辑提示，不会进入索引。
+Mod 字段的完整约束在 [`schemas/mod.schema.json`](../schemas/mod.schema.json)，组合字段在 [`schemas/collection.schema.json`](../schemas/collection.schema.json)。编辑器可以把清单的 `$schema` 指向对应文件；`$schema` 只是编辑提示，不会进入索引。
 
 ### 4.1 身份与展示
 
@@ -135,7 +141,8 @@ GitHub Release 适合保存 `.fbmod`、插件 ZIP 等较大附件，也能作为
 - `url`：HTTPS 绝对地址，不使用内嵌用户名或密码；
 - `size`：精确字节数；
 - `sha256`：小写十六进制摘要，不能是占位值；
-- `install`：与 kind 对应的策略。
+- `install`：与 kind 对应的策略；
+- `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`：安装物级关系与顺序声明，没有关系时使用空数组。
 
 一个 Mod 可以同时有一个客户端资源包和一个服务端插件。启动器要分别解析每个安装物，分别判断目标机器、依赖和失败回滚，不能把整个 Mod 简化成单一“启用”开关。
 
@@ -143,7 +150,7 @@ GitHub Release 适合保存 `.fbmod`、插件 ZIP 等较大附件，也能作为
 
 - `compatibility.bfvDataHeads`：实测过的 BFV 数据版本；
 - `compatibility.frostyVersions`：实测过的 Frosty 版本；
-- `compatibility.pilot`：启动器 SemVer 范围声明；
+- `compatibility.pilot`：启动器版本约束声明，使用 4.4 的同一语法；
 - `compatibility.notes`：范围之外的已知风险；
 - `channel`：`stable` 或 `beta`；
 - `maturity`：`experimental`、`tested`、`stable`；
@@ -151,15 +158,42 @@ GitHub Release 适合保存 `.fbmod`、插件 ZIP 等较大附件，也能作为
 
 这些字段是作者声明和维护者审阅的记录，不是自动检测结果。启动器应先按本机实际版本过滤并展示风险，不能把“文件能解压”当成“游戏内有效”。
 
-### 4.4 依赖、冲突与顺序
+安装物可以声明自己的 `compatibility`。启动器按字段覆盖 Mod 级对应字段：安装物有该字段时使用安装物声明，没有时才回退到 Mod 级；数组是整项替换，不做追加。安装物级声明用于客户端与服务端实测范围不同的情况。
 
-- `dependencies[].id`：当前目录中必须存在；
-- `minVersion`：依赖的最低 SemVer；
-- `conflicts[].id`：当前目录中必须存在，避免拼写错误的无效声明；
-- `conflicts[].reason`：建议给出中英文原因；
-- `loadOrder`：默认 100，数字越小越靠前，仅在同类加载器内比较。
+### 4.4 安装物关系与顺序
 
-校验脚本会拒绝未知依赖、未知冲突对象、自我依赖、自我冲突、重复项、同时声明为依赖和冲突的同一对象，以及不满足最低版本的依赖。反向冲突由启动器在安装计划中对称处理：A 声明与 B 冲突，选择 A 后也不能再启用 B。
+依赖、互斥和顺序关系都挂在具体安装物上。目标用 `mod`、`artifact`、`version` 三元组引用；`version` 必须是统一的 SemVer 约束：
+
+- `*` 表示任意版本；
+- 或一个精确版本（可写 `=1.2.3`）；
+- 或多个空格分隔、必须全部满足的比较器，例如 `>=1.0.0 <2.0.0`；
+- 不支持 `||`、`^`、`~`、部分版本通配或连字符范围；预发布版本按 SemVer 优先级参与比较。
+
+每个安装物都有以下字段，没有关系时使用空数组：
+
+- `requires`：必须存在、且当前目录版本满足约束的目标安装物；缺失或不满足时阻止启用；
+- `recommends`：可选建议，不默认安装，不阻止启用；
+- `incompatible`：硬互斥；每条包含中英文 `reason` 和 `resolution`，取值为 `choose-one`、`compatibility-patch` 或 `unknown`；
+- `loadAfter`、`loadBefore`：目标在当前版本范围内时，两者同时启用必须满足的先后约束，不隐含安装对方；
+- `defaultOrder`：同作用域内的默认顺序提示，数字越小越靠前；并列时按 Mod id、artifact id 的稳定次序决定。
+
+目标必须存在，且必须与来源使用相同的 `target` 和 `install.strategy`。校验脚本还会拒绝自引用、重复目标、无效的版本约束，以及 `requires` 当前版本不满足的情况。依赖环始终拒绝；顺序约束按同作用域计算，当前版本采用的保守规则是只要存在顺序环就拒绝，不借助硬互斥关系推断其无害。启动器仍要在实际启用的安装物集合上重新检查。
+
+必需依赖不能强制一组当前版本已声明硬互斥的安装物共存：即使互斥只由依赖目标声明，校验也会拒绝，因为互斥按对称关系处理。
+
+互斥是对称且不传递的：A 声明与 B 互斥，选择 A 后也不能启用 B；A 与 B 互斥、B 与 C 互斥，不代表 A 与 C 互斥。只有目标当前版本匹配声明范围时，`recommends`、互斥或顺序关系才在该快照中生效；不匹配时保留声明但不参与本次组合。`requires` 则必须由当前目录版本满足。
+
+默认顺序只是提示，不能覆盖明确的先后约束，也不能解决硬互斥。修改相同文件或资源只是重叠信号，不是硬互斥；后续能否由排序、合并或兼容补丁处理，需要相应加载器的实际证据。`target: none` 的手动安装物无法由启动器保证启用，其关系只作展示。
+
+### 4.5 推荐组合（Collection）
+
+collection 源文件位于 `collections/<id>/collection.json`，Schema 为 [`schemas/collection.schema.json`](../schemas/collection.schema.json)。完整索引在 `collections` 数组中提供所有有效组合。
+
+每个 collection 必须包含唯一 `id`、中英文名称和简介、至少一名维护者、目标侧 `target`、至少一个 `members` 和一个 `compatibility`。`target` 只能是 `client` 或 `server`，每个成员必须引用具体 Mod、安装物和版本约束，且目标侧一致。`order` 可选；提供时必须恰好包含每个成员一次。组合的兼容范围必须写明实际测试过的数据版本和启动器版本，客户端组合还必须写明实测 Frosty 版本。
+
+collection 是自包含的推荐选择：成员所需的依赖也必须列入 `members`；成员之间不能存在当前版本生效的硬互斥；若提供 `order`，其顺序必须满足成员的 `loadAfter` 与 `loadBefore`。所有成员版本约束都必须由当前目录满足。
+
+collection 不代表“所有兼容组合”，也不替代启动器对依赖、互斥、顺序和本机环境的检查。当前目录只提供每个 Mod 的当前版本，collection 不提供历史版本锁定或自动降级。
 
 ## 5. 校验、生成与发布
 
@@ -177,9 +211,9 @@ python -m unittest discover -s tests -v
 
 发布流程：
 
-1. 按分类在 `mods/<category>/<id>/mod.json` 新建或更新清单，可复制 `templates/` 中的模板。
+1. 按分类在 `mods/<category>/<id>/mod.json` 新建或更新 Mod 清单，或在 `collections/<id>/collection.json` 新建或更新推荐组合；可复制 `templates/` 中的模板。
 2. 上传安装包到不可变 HTTPS 地址，取得真实大小和 SHA-256。
-3. 填写来源、许可证、兼容性、成熟度、依赖与冲突，只声明实际测试过的范围。
+3. 填写来源、许可证、兼容性、成熟度，以及安装物级依赖、互斥、顺序或 collection 成员，只声明实际测试过的范围。
 4. 运行校验、重建并检查索引。
 5. 通过 Pull Request 合并。校验工作流和 CNB 镜像都由推送独立触发，镜像不会等待校验结果；合并前应确认校验通过，并在仓库设置中启用必需检查。
 
@@ -196,7 +230,7 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 - `ModCatalogDocument`：严格映射当前 `schemaVersion` 的只读模型；
 - `ModCatalogClient`：条件请求、缓存、备用来源、校验 schema 与 revision；
 - `ModPackageStore`：临时下载、流式哈希、精确大小检查、内容寻址缓存；
-- `ModResolver`：SemVer 范围、依赖、冲突、本机兼容性和配置档；
+- `ModResolver`：版本约束、安装物关系、互斥、顺序、本机兼容性和配置档；
 - `ModInstallPlan`：每个安装物的目标、策略、顺序和回滚点；
 - `FrostyApplyAdapter`：应用客户端资源包的唯一出口；
 - `TongaPluginInstaller`：服务端插件解压、登记和更新；
@@ -244,7 +278,7 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 - 不包含绝对路径、`..`、符号链接或设备文件；
 - 不把玩家的运行数据或作者本机配置作为覆盖目标。
 
-启动器把内容解压到暂存区，检查后安装到 BFV 的 `plugins\<pluginDirectory>`。`registerInModList: true` 时维护 `plugins\modlist.txt`，按 `loadOrder` 排列，并保留用户原有条目；更新时保留插件运行数据、用户配置和已有手动安装，除非用户明确确认替换。只有服务端或房主需要这份插件，玩家客户端不自动安装。
+启动器把内容解压到暂存区，检查后安装到 BFV 的 `plugins\<pluginDirectory>`。`registerInModList: true` 时维护 `plugins\modlist.txt`，按安装物的明确先后约束和 `defaultOrder` 提示排列，并保留用户原有条目；更新时保留插件运行数据、用户配置和已有手动安装，除非用户明确确认替换。只有服务端或房主需要这份插件，玩家客户端不自动安装。
 
 如果目标目录存在不是启动器安装的文件，应视为“用户管理的插件”，不要静默接管或覆盖。
 
@@ -256,9 +290,9 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 
 用户明确选择的流程可以是：
 
-> 选择 Mod → 解析依赖与冲突 → 下载并校验 → 生成安装计划 → 用户确认应用 → 关闭游戏 → 适配器应用 → 启动游戏
+> 选择 Mod 或 Collection → 解析依赖、互斥与顺序 → 下载并校验 → 生成安装计划 → 用户确认应用 → 关闭游戏 → 适配器应用 → 启动游戏
 
-不应在每次启动器启动时自动下载并应用所有目录内容。配置档用于冻结一组已选择和已排序的 Mod；切换配置档前要检查依赖与冲突，应用失败时保留旧配置档。
+不应在每次启动器启动时自动下载并应用所有目录内容。配置档用于冻结一组已选择和已排序的 Mod；切换配置档或采用 collection 前要检查依赖、互斥和顺序，应用失败时保留旧配置档。
 
 ## 8. 分类体系
 
@@ -281,7 +315,7 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 - 分类名称和说明是数据，不写死在界面里；改显示名称不必移动文件；
 - 启动器遇到未知分类时使用 `other` 分组并保留原 slug，不能丢弃 Mod；
 - 空分类可以存在，但不要为了凑分类创建没有内容的 Mod；
-- 综合整合包不等于一种技术类型，未来使用独立的 Collection 或 Preset 表达，不新增一个与全部分类并列的“整合包”主分类。
+- 综合整合包不等于一种技术类型，使用独立的 Collection 表达，不新增一个与全部分类并列的“整合包”主分类。
 
 当前没有 `other` 分类源条目；它是启动器对未知分类的保底展示，不应写入正常 Mod 的 `category`。
 
@@ -296,14 +330,14 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 
 ## 10. 演进
 
-`schemaVersion` 只在不兼容变更时递增。新增可选字段可以先扩展 Schema 和文档；启动器必须拒绝不认识的未来主版本，不能猜测含义。
+`schemaVersion` 只在不兼容变更时递增。当前 `schemaVersion: 1` 尚未发布；在首次公开承诺前可以直接在本版本内定稿安装物关系与 collection 结构，一旦公开依赖，再改变字段语义、声明对象或安全约束就必须提升主版本，不能让旧启动器静默忽略。启动器必须拒绝不认识的未来主版本，不能猜测含义。
 
 建议分阶段实现启动器改造：
 
 1. 目录读取、缓存、分类与详情，只展示和下载，不修改游戏；
 2. 下载校验、本地包缓存、已下载/已安装状态分离；
 3. 服务端插件安装与回滚；Frosty 适配器完成客户端资源包的应用；
-4. 配置档、依赖/冲突规划、更新与回退；
+4. 配置档、依赖/互斥/顺序规划、collection、更新与回退；
 5. 需要时再增加索引签名、远程文件可用性定时检查、图片/截图分发和 CNB 附件镜像。
 
 在此之前，先把目录内容和校验流程稳定下来，比在启动器里硬编码 Mod 地址更重要。

@@ -16,12 +16,12 @@
 </p>
 
 > [!NOTE]
-> **当前状态**：仓库已具备分类、清单 Schema、索引生成器、CI 校验和发布规范，但还没有收录正式 Mod。Tonga-Pilot 的 Mod 分类页面与安装器仍待接入；本仓库本身不会安装 Mod，也不会修改游戏文件。
+> **当前状态**：仓库已具备分类、Mod 与 Collection 的 Schema、安装物级依赖/互斥/顺序约束、索引生成器、CI 校验和发布规范，但还没有收录正式 Mod 或 Collection。Tonga-Pilot 的 Mod 分类页面与安装器仍待接入；本仓库本身不会安装 Mod，也不会修改游戏文件。
 
 ## 这是什么
 
 - **一份机器可读目录**：启动器只读取一个 [`catalog/index.json`](catalog/index.json)，不需要克隆仓库或枚举文件夹。
-- **一套可校验的数据契约**：每个 Mod 在 `mods/<分类>/<id>/` 中维护清单，CI 检查分类、版本、依赖、文件名、下载信息和索引是否一致。
+- **一套可校验的数据契约**：每个 Mod 在 `mods/<分类>/<id>/` 中维护清单，推荐组合在 `collections/<id>/` 中维护清单；CI 检查分类、版本、安装物级依赖、互斥、顺序、文件名、下载信息和索引是否一致。
 - **一个清晰的分发边界**：元数据留在 `main`，安装包放在不可变 HTTPS 地址，启动器下载后校验大小与 SHA-256。
 - **一套可回退的规则**：区分“已下载、已安装、已启用、已应用”，安装失败时恢复旧文件和旧配置。
 - **一份中英文社区规范**：分类、Mod 名称、简介和兼容性说明都可同时提供中文与英文。
@@ -43,7 +43,7 @@
 | **界面与体验** | HUD、菜单、输入、界面和易用性改进 |
 | **服务端与工具** | 服务端插件、管理工具、安装器和辅助程序 |
 
-综合整合包未来使用独立的 Collection 或 Preset 表达，不作为并列的主分类。完整分类标识见 [`catalog/categories.json`](catalog/categories.json) 与[架构说明](docs/ARCHITECTURE.md#8-分类体系)。
+综合整合包使用独立的 Collection 表达，不作为并列的主分类。完整分类标识见 [`catalog/categories.json`](catalog/categories.json) 与[架构说明](docs/ARCHITECTURE.md#8-分类体系)。
 
 ## 安装物类型
 
@@ -66,14 +66,18 @@
 ├─ mods/
 │  └─ <category>/<mod-id>/
 │     └─ mod.json              # 维护者编写的 Mod 清单
+├─ collections/
+│  └─ <collection-id>/
+│     └─ collection.json       # 维护者编写的推荐组合
 ├─ schemas/
 │  ├─ categories.schema.json
 │  ├─ mod.schema.json
+│  ├─ collection.schema.json
 │  └─ catalog.schema.json
 ├─ scripts/
 │  ├─ validate_catalog.py      # 校验源文件
 │  └─ build_catalog.py         # 生成索引；--check 检查是否过期
-├─ templates/                  # fbmod 与服务端插件清单模板
+├─ templates/                  # Mod、服务端插件与 Collection 模板
 ├─ tests/                      # 离线校验与生成测试
 ├─ docs/                       # 中英文架构说明
 └─ .github/workflows/          # 目录校验与 CNB 镜像
@@ -85,7 +89,7 @@
 
 1. 将安装包上传到固定 HTTPS 地址，记录真实文件大小和 SHA-256。
 2. 复制 [`templates/fbmod-mod.json`](templates/fbmod-mod.json) 或 [`templates/tonga-plugin-mod.json`](templates/tonga-plugin-mod.json)，放到 `mods/<category>/<id>/mod.json`。目录名必须与清单的 `category`、`id` 一致。
-3. 填写中英文名称与简介、作者、来源、许可证、测试过的兼容版本、依赖与冲突。替换模板中的全部示例域名、大小、暂存哈希和占位文本。
+3. 填写中英文名称与简介、作者、来源、许可证、测试过的兼容版本，以及安装物级依赖、互斥和顺序。替换模板中的全部示例域名、大小、暂存哈希和占位文本。需要提供固定推荐组合时，按 [`collections/README.md`](collections/README.md) 另行添加 collection，不要用分类代替。
 4. 在仓库根目录执行：
 
 ```powershell
@@ -106,7 +110,7 @@ python -m unittest discover -s tests -v
 
 启动器不应在每次启动时克隆目录或下载全部 Mod。推荐流程是：
 
-> 浏览分类 → 选择 Mod → 解析依赖与冲突 → 下载并校验 → 确认应用 → 关闭游戏 → 通过适配器安装 → 启动游戏
+> 浏览分类 → 选择 Mod 或 Collection → 解析依赖、互斥与顺序 → 下载并校验 → 确认应用 → 关闭游戏 → 通过适配器安装 → 启动游戏
 
 完整模块划分、状态机、回滚和安全边界见：
 
@@ -118,6 +122,8 @@ python -m unittest discover -s tests -v
 - [架构说明](docs/ARCHITECTURE.md)：数据模型、`main` 与 Release 的分工、启动器接入、安装与回滚合同
 - [Architecture](docs/ARCHITECTURE.en.md)：English version of the architecture document
 - [Mod 目录说明](mods/README.md)：提交前需要检查的事项
+- [Collection 目录说明](collections/README.md)：推荐组合的成员、顺序和测试范围
+- [兼容性优化方案](docs/Mod兼容性优化方案.md)与[启动器交接说明](docs/启动器兼容性交接说明.md)：设计与后续启动器边界
 - [AGENTS.md](AGENTS.md)：面向自动化协作者与维护者的操作约束
 - [GitHub 仓库](https://github.com/OldCat-CN/Tonga-Pilot-Mod) · [CNB 镜像](https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod)
 

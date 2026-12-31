@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate category and mod source files without changing the repository."""
+"""Validate category, mod, and collection source files without changing the repository."""
 
 from __future__ import annotations
 
@@ -27,7 +27,11 @@ def main() -> int:
         )
         return 1
     mod_count = len(list((ROOT / "mods").glob("*/*/mod.json")))
-    print(f"Catalog sources are valid ({mod_count} mod(s)).")
+    collection_count = len(list((ROOT / "collections").glob("*/collection.json")))
+    print(
+        f"Catalog sources are valid "
+        f"({mod_count} mod(s), {collection_count} collection(s))."
+    )
     return 0
 
 

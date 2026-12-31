@@ -16,12 +16,12 @@
 </p>
 
 > [!NOTE]
-> **Status**: the repository now has categories, manifest schemas, a catalog generator, CI validation, and publication rules, but does not yet list production mods. The Tonga-Pilot Mod page and installer are still planned. This repository never installs mods or modifies game files.
+> **Status**: the repository now has categories, schemas for mods and collections, artifact-level dependency/incompatibility/order constraints, a catalog generator, CI validation, and publication rules, but does not yet list production mods or collections. The Tonga-Pilot Mod page and installer are still planned. This repository never installs mods or modifies game files.
 
 ## What this is
 
 - **A machine-readable catalog**: the launcher reads one [`catalog/index.json`](catalog/index.json). It does not clone the repository or enumerate directories.
-- **A validated data contract**: each mod keeps a manifest under `mods/<category>/<id>/`; CI checks categories, versions, dependencies, filenames, download metadata, and whether the generated index is current.
+- **A validated data contract**: each mod keeps a manifest under `mods/<category>/<id>/`, and each curated selection keeps one under `collections/<id>/`; CI checks categories, versions, artifact-level dependencies, incompatibilities, order, filenames, download metadata, and whether the generated index is current.
 - **A clean distribution boundary**: metadata lives on `main`; packages live at immutable HTTPS URLs; the launcher checks size and SHA-256 after downloading.
 - **Rollback-aware semantics**: “downloaded,” “installed,” “enabled,” and “applied” are separate states; failures restore old files and configuration.
 - **Bilingual community metadata**: categories, names, summaries, and compatibility notes can provide Chinese and English together.
@@ -43,7 +43,7 @@ Categories are for browsing. Installation mechanics are described separately. A 
 | **UI & Quality of Life** | HUD, menus, input, interface, usability |
 | **Server & Tools** | Server plugins, administration tools, installers, utilities |
 
-Integration packs will be represented by a separate Collection or Preset, not as a peer category. See [`catalog/categories.json`](catalog/categories.json) and the [architecture document](docs/ARCHITECTURE.en.md#8-categories) for stable category identifiers.
+Integration packs are represented by a Collection, not as a peer category. See [`catalog/categories.json`](catalog/categories.json) and the [architecture document](docs/ARCHITECTURE.en.md#8-categories) for stable category identifiers.
 
 ## Artifact types
 
@@ -66,14 +66,18 @@ A mod can contain both a client resource package and a server plugin. The launch
 ├─ mods/
 │  └─ <category>/<mod-id>/
 │     └─ mod.json              # contributor-authored manifest
+├─ collections/
+│  └─ <collection-id>/
+│     └─ collection.json       # contributor-authored curated selection
 ├─ schemas/
 │  ├─ categories.schema.json
 │  ├─ mod.schema.json
+│  ├─ collection.schema.json
 │  └─ catalog.schema.json
 ├─ scripts/
 │  ├─ validate_catalog.py      # validate source files
 │  └─ build_catalog.py         # generate, or --check for staleness
-├─ templates/                  # fbmod and server-plugin manifest templates
+├─ templates/                  # mod, server-plugin, and collection templates
 ├─ tests/                      # offline validation and generation tests
 ├─ docs/                       # bilingual architecture documents
 └─ .github/workflows/          # catalog validation and CNB mirror
@@ -85,7 +89,7 @@ Packages are not committed to `main`. The repository records URLs, byte sizes, a
 
 1. Upload the package to a fixed HTTPS URL and record its exact size and SHA-256.
 2. Copy [`templates/fbmod-mod.json`](templates/fbmod-mod.json) or [`templates/tonga-plugin-mod.json`](templates/tonga-plugin-mod.json) to `mods/<category>/<id>/mod.json`. The directory names must match the manifest's `category` and `id`.
-3. Fill in bilingual names and summaries, author, source, license, tested compatibility, dependencies, and conflicts. Replace every example domain, size, placeholder digest, and placeholder text.
+3. Fill in bilingual names and summaries, author, source, license, tested compatibility, and artifact-level dependencies, incompatibilities, and order constraints. Replace every example domain, size, placeholder digest, and placeholder text. To provide a fixed recommendation, add a collection according to [`collections/README.en.md`](collections/README.en.md); do not use a category as a substitute.
 4. Run from the repository root:
 
 ```powershell
@@ -106,7 +110,7 @@ Fetch `catalog/index.json` as a static file, cache it with `ETag` / `If-None-Mat
 
 The launcher should not clone the catalog or download every mod at startup. The recommended flow is:
 
-> browse categories → choose mods → resolve dependencies/conflicts → download and verify → confirm apply → close the game → install through adapters → launch the game
+> browse categories → choose mods or a collection → resolve dependencies, incompatibilities, and order → download and verify → confirm apply → close the game → install through adapters → launch the game
 
 For module boundaries, state, rollback, and security boundaries, read:
 
@@ -118,6 +122,8 @@ For module boundaries, state, rollback, and security boundaries, read:
 - [Architecture](docs/ARCHITECTURE.en.md): data model, `main` vs. Releases, launcher integration, installation and rollback contract
 - [架构说明](docs/ARCHITECTURE.md): Chinese version
 - [Mod directory notes](mods/README.en.md): checks before submitting
+- [Collection directory notes](collections/README.en.md): members, order, and tested scope for a curated selection
+- [Compatibility design](docs/Mod兼容性优化方案.md) and [launcher handoff](docs/启动器兼容性交接说明.md): design record and future launcher boundary (Chinese)
 - [AGENTS.md](AGENTS.md): operating constraints for automated collaborators and maintainers
 - [GitHub repository](https://github.com/OldCat-CN/Tonga-Pilot-Mod) · [CNB mirror](https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod)
 

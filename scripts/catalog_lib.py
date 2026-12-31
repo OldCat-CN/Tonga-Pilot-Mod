@@ -50,6 +50,14 @@ WINDOWS_RESERVED_NAMES = {
     "LPT9",
 }
 WINDOWS_FORBIDDEN_FILENAME_CHARS = set('<>:"/\\|?*')
+RELATION_FIELDS = (
+    "requires",
+    "recommends",
+    "incompatible",
+    "loadAfter",
+    "loadBefore",
+)
+ArtifactKey = tuple[str, str]
 
 
 class CatalogError(Exception):
@@ -200,6 +208,144 @@ def compare_semver(left: str, right: str) -> int:
     return -1 if left_pre < right_pre else 1
 
 
+def parse_version_constraint(value: str) -> list[tuple[str, str]]:
+    """Parse the supported SemVer constraint syntax.
+
+    ``*`` matches any version. Otherwise a constraint is either one exact
+    version (optionally prefixed with ``=``) or whitespace-separated
+    comparators, each prefixed with one of ``>=``, ``<=``, ``>``, ``<``, ``=``.
+    All comparators must match. Chained OR, caret, tilde and hyphen ranges are
+    intentionally not accepted.
+    """
+
+    if not isinstance(value, str) or not value:
+        raise CatalogError("invalid version constraint: expected a non-empty string")
+    if value != value.strip():
+        raise CatalogError(f"invalid version constraint: {value!r}")
+    if value == "*":
+        return []
+
+    tokens = value.split()
+    if not tokens:
+        raise CatalogError(f"invalid version constraint: {value!r}")
+    if len(tokens) > 1:
+        for token in tokens:
+            if not token.startswith((">=", "<=", ">", "<", "=")):
+                raise CatalogError(
+                    f"invalid version constraint {value!r}: every comparator "
+                    "must have an explicit operator"
+                )
+
+    comparators: list[tuple[str, str]] = []
+    for token in tokens:
+        operator = "="
+        version = token
+        for candidate in (">=", "<=", ">", "<", "="):
+            if token.startswith(candidate):
+                operator = candidate
+                version = token[len(candidate):]
+                break
+        if not version:
+            raise CatalogError(f"invalid version constraint: {value!r}")
+        try:
+            _parse_semver(version)
+        except CatalogError:
+            raise CatalogError(
+                f"invalid version constraint {value!r}: {version!r} is not SemVer"
+            ) from None
+        comparators.append((operator, version))
+    return comparators
+
+
+def _version_constraint_matches(
+    version: str,
+    comparators: list[tuple[str, str]],
+) -> bool:
+    _parse_semver(version)
+    for operator, expected in comparators:
+        comparison = compare_semver(version, expected)
+        if operator == "=" and comparison != 0:
+            return False
+        if operator == ">" and comparison <= 0:
+            return False
+        if operator == ">=" and comparison < 0:
+            return False
+        if operator == "<" and comparison >= 0:
+            return False
+        if operator == "<=" and comparison > 0:
+            return False
+    return True
+
+
+def version_constraint_satisfied(version: str, constraint: str) -> bool:
+    """Return whether ``version`` satisfies the supported constraint syntax."""
+
+    return _version_constraint_matches(version, parse_version_constraint(constraint))
+
+
+def _validate_compatibility(
+    compatibility: Any,
+    location: str,
+    errors: list[str],
+) -> None:
+    if not isinstance(compatibility, dict):
+        return
+    if "notes" in compatibility and not _non_blank_localized(
+        compatibility["notes"]
+    ):
+        errors.append(f"{location}: compatibility.notes must not contain blank text")
+    pilot = compatibility.get("pilot")
+    if isinstance(pilot, str):
+        try:
+            parse_version_constraint(pilot)
+        except CatalogError as exc:
+            errors.append(f"{location}: compatibility.pilot has {exc}")
+
+
+def _artifact_scope(artifact: dict[str, Any]) -> tuple[Any, Any]:
+    install = artifact.get("install")
+    strategy = install.get("strategy") if isinstance(install, dict) else None
+    return artifact.get("target"), strategy
+
+
+def _artifact_ref_key(reference: dict[str, Any]) -> ArtifactKey:
+    return reference.get("mod"), reference.get("artifact")
+
+
+def _format_artifact_key(key: ArtifactKey) -> str:
+    return f"{key[0]}/{key[1]}"
+
+
+def _find_cycle(graph: dict[ArtifactKey, set[ArtifactKey]]) -> list[ArtifactKey] | None:
+    state: dict[ArtifactKey, int] = {}
+    stack: list[ArtifactKey] = []
+
+    def visit(node: ArtifactKey) -> list[ArtifactKey] | None:
+        state[node] = 1
+        stack.append(node)
+        for neighbour in sorted(graph.get(node, set())):
+            if state.get(neighbour, 0) == 0:
+                cycle = visit(neighbour)
+                if cycle:
+                    return cycle
+            elif state.get(neighbour) == 1:
+                start = stack.index(neighbour)
+                return stack[start:] + [neighbour]
+        stack.pop()
+        state[node] = 2
+        return None
+
+    nodes = set(graph)
+    for edges in graph.values():
+        nodes.update(edges)
+    for node in sorted(nodes):
+        if state.get(node, 0) == 0:
+            cycle = visit(node)
+            if cycle:
+                return cycle
+    return None
+
+
 def _load_categories(root: Path, errors: list[str]) -> list[dict[str, Any]]:
     path = root / "catalog" / "categories.json"
     try:
@@ -303,14 +449,12 @@ def _load_mods(
             if field in value and not _non_blank_localized(value[field]):
                 errors.append(f"{relative}: {field} must not contain blank localized text")
 
-        compatibility = value.get("compatibility")
-        if isinstance(compatibility, dict):
-            if "notes" in compatibility and not _non_blank_localized(
-                compatibility["notes"]
-            ):
-                errors.append(
-                    f"{relative}: compatibility.notes must not contain blank localized text"
-                )
+        if "compatibility" in value:
+            _validate_compatibility(
+                value["compatibility"],
+                f"{relative}",
+                errors,
+            )
 
         source = value.get("source")
         if isinstance(source, dict) and isinstance(source.get("url"), str):
@@ -378,50 +522,407 @@ def _load_mods(
                             f"{relative}: artifact {artifact_id!r} must use a .zip file"
                         )
 
-        dependencies = value.get("dependencies", [])
-        conflicts = value.get("conflicts", [])
-        if isinstance(dependencies, list):
-            seen_dependencies: set[str] = set()
-            for dependency in dependencies:
-                if not isinstance(dependency, dict):
-                    continue
-                dependency_id = dependency.get("id")
-                if dependency_id in seen_dependencies:
-                    errors.append(f"{relative}: duplicate dependency: {dependency_id}")
-                elif isinstance(dependency_id, str):
-                    seen_dependencies.add(dependency_id)
-                if dependency_id == value.get("id"):
-                    errors.append(f"{relative}: a mod cannot depend on itself")
-        if isinstance(conflicts, list):
-            seen_conflicts: set[str] = set()
-            for conflict in conflicts:
-                if not isinstance(conflict, dict):
-                    continue
-                conflict_id = conflict.get("id")
-                if conflict_id in seen_conflicts:
-                    errors.append(f"{relative}: duplicate conflict: {conflict_id}")
-                elif isinstance(conflict_id, str):
-                    seen_conflicts.add(conflict_id)
-                if conflict_id == value.get("id"):
-                    errors.append(f"{relative}: a mod cannot conflict with itself")
-        if isinstance(dependencies, list) and isinstance(conflicts, list):
-            dependency_ids = {
-                dependency.get("id")
-                for dependency in dependencies
-                if isinstance(dependency, dict) and isinstance(dependency.get("id"), str)
-            }
-            conflict_ids = {
-                conflict.get("id")
-                for conflict in conflicts
-                if isinstance(conflict, dict) and isinstance(conflict.get("id"), str)
-            }
-            for both_id in sorted(dependency_ids & conflict_ids):
-                errors.append(
-                    f"{relative}: {both_id!r} cannot be both a dependency and a conflict"
-                )
+                if isinstance(artifact.get("compatibility"), dict):
+                    _validate_compatibility(
+                        artifact["compatibility"],
+                        f"{relative}: artifact {artifact_id!r}",
+                        errors,
+                    )
 
         mods.append((path, value))
     return mods
+
+
+def _load_collections(
+    root: Path,
+    errors: list[str],
+) -> list[tuple[Path, dict[str, Any]]]:
+    collections: list[tuple[Path, dict[str, Any]]] = []
+    collections_root = root / "collections"
+    if not collections_root.exists():
+        return collections
+
+    schema = schema_for(root, "collection.schema.json")
+    for path in sorted(collections_root.glob("*/collection.json")):
+        relative = path.relative_to(root).as_posix()
+        try:
+            value = load_json(path)
+        except CatalogError as exc:
+            errors.append(str(exc))
+            continue
+        if not isinstance(value, dict):
+            errors.append(f"{relative}: collection must be a JSON object")
+            continue
+
+        for message in schema_errors(value, schema):
+            errors.append(f"{relative}: {message}")
+
+        folder_id = path.parent.name
+        if value.get("id") != folder_id:
+            errors.append(
+                f"{relative}: id {value.get('id')!r} does not match folder name {folder_id!r}"
+            )
+        for field in ("name", "summary", "description"):
+            if field in value and not _non_blank_localized(value[field]):
+                errors.append(
+                    f"{relative}: {field} must not contain blank localized text"
+                )
+        if "compatibility" in value:
+            _validate_compatibility(
+                value["compatibility"],
+                relative,
+                errors,
+            )
+        collections.append((path, value))
+    return collections
+
+
+def _build_artifact_index(
+    mods: list[tuple[Path, dict[str, Any]]],
+) -> tuple[
+    dict[ArtifactKey, tuple[Path, dict[str, Any], dict[str, Any]]],
+    dict[str, tuple[Path, dict[str, Any]]],
+]:
+    by_mod_id: dict[str, tuple[Path, dict[str, Any]]] = {}
+    artifacts: dict[ArtifactKey, tuple[Path, dict[str, Any], dict[str, Any]]] = {}
+    for path, mod in mods:
+        mod_id = mod.get("id")
+        if not isinstance(mod_id, str):
+            continue
+        if mod_id not in by_mod_id:
+            by_mod_id[mod_id] = (path, mod)
+        for artifact in mod.get("artifacts", []) or []:
+            if not isinstance(artifact, dict):
+                continue
+            artifact_id = artifact.get("id")
+            if isinstance(artifact_id, str):
+                artifacts.setdefault(
+                    (mod_id, artifact_id),
+                    (path, mod, artifact),
+                )
+    return artifacts, by_mod_id
+
+
+def _validate_mod_relations(
+    root: Path,
+    mods: list[tuple[Path, dict[str, Any]]],
+    artifact_index: dict[
+        ArtifactKey,
+        tuple[Path, dict[str, Any], dict[str, Any]],
+    ],
+    errors: list[str],
+) -> None:
+    dependency_graph: dict[ArtifactKey, set[ArtifactKey]] = {}
+    order_graph: dict[ArtifactKey, set[ArtifactKey]] = {}
+    conflict_pairs: set[tuple[ArtifactKey, ArtifactKey]] = set()
+
+    for path, mod in mods:
+        relative = path.relative_to(root).as_posix()
+        mod_id = mod.get("id")
+        artifacts = mod.get("artifacts", []) or []
+        for artifact in artifacts:
+            if not isinstance(artifact, dict):
+                continue
+            artifact_id = artifact.get("id")
+            if not isinstance(mod_id, str) or not isinstance(artifact_id, str):
+                continue
+            source_key = (mod_id, artifact_id)
+            source_scope = _artifact_scope(artifact)
+
+            for relation in RELATION_FIELDS:
+                references = artifact.get(relation, [])
+                if not isinstance(references, list):
+                    continue
+                seen_targets: set[ArtifactKey] = set()
+                for reference_index, reference in enumerate(references):
+                    if not isinstance(reference, dict):
+                        continue
+                    target_key = _artifact_ref_key(reference)
+                    location = (
+                        f"{relative}: artifact {artifact_id!r} "
+                        f"{relation}[{reference_index}]"
+                    )
+                    if target_key in seen_targets:
+                        errors.append(
+                            f"{location}: duplicate target {_format_artifact_key(target_key)!r}"
+                        )
+                        continue
+                    seen_targets.add(target_key)
+                    if target_key == source_key:
+                        errors.append(
+                            f"{location}: an artifact cannot reference itself"
+                        )
+                        continue
+
+                    constraint = reference.get("version")
+                    try:
+                        comparators = parse_version_constraint(constraint)
+                    except CatalogError as exc:
+                        errors.append(f"{location}: {exc}")
+                        continue
+
+                    target_entry = artifact_index.get(target_key)
+                    if target_entry is None:
+                        errors.append(
+                            f"{location}: target artifact {_format_artifact_key(target_key)!r} "
+                            "is not present in the catalog"
+                        )
+                        continue
+                    _, target_mod, target_artifact = target_entry
+                    if _artifact_scope(target_artifact) != source_scope:
+                        errors.append(
+                            f"{location}: target {_format_artifact_key(target_key)!r} "
+                            "must use the same target and install strategy"
+                        )
+                        continue
+
+                    target_version = target_mod.get("version")
+                    if not isinstance(target_version, str):
+                        continue
+                    try:
+                        matches = _version_constraint_matches(
+                            target_version,
+                            comparators,
+                        )
+                    except CatalogError as exc:
+                        errors.append(
+                            f"{location}: cannot evaluate catalog version "
+                            f"{target_version!r}: {exc}"
+                        )
+                        continue
+
+                    if relation == "requires":
+                        if not matches:
+                            errors.append(
+                                f"{location}: requires {_format_artifact_key(target_key)!r} "
+                                f"at {constraint!r}, but the catalog contains {target_version}"
+                            )
+                        else:
+                            dependency_graph.setdefault(source_key, set()).add(target_key)
+                    elif relation == "incompatible":
+                        if matches:
+                            conflict_pairs.add(tuple(sorted((source_key, target_key))))
+                    elif relation in ("loadAfter", "loadBefore") and matches:
+                        if relation == "loadAfter":
+                            order_graph.setdefault(target_key, set()).add(source_key)
+                        else:
+                            order_graph.setdefault(source_key, set()).add(target_key)
+
+    required_pairs: set[tuple[ArtifactKey, ArtifactKey]] = set()
+    for source_key, targets in dependency_graph.items():
+        for target_key in targets:
+            required_pairs.add(tuple(sorted((source_key, target_key))))
+    for pair in sorted(required_pairs & conflict_pairs):
+        first, second = pair
+        errors.append(
+            f"required artifacts {_format_artifact_key(first)!r} and "
+            f"{_format_artifact_key(second)!r} are declared incompatible "
+            "in the current catalog"
+        )
+
+    dependency_cycle = _find_cycle(dependency_graph)
+    if dependency_cycle:
+        chain = " -> ".join(_format_artifact_key(key) for key in dependency_cycle)
+        errors.append(f"dependency cycle: {chain}")
+    order_cycle = _find_cycle(order_graph)
+    if order_cycle:
+        chain = " -> ".join(_format_artifact_key(key) for key in order_cycle)
+        errors.append(f"load-order cycle: {chain}")
+
+
+def _validate_collections(
+    root: Path,
+    collections: list[tuple[Path, dict[str, Any]]],
+    artifact_index: dict[
+        ArtifactKey,
+        tuple[Path, dict[str, Any], dict[str, Any]],
+    ],
+    errors: list[str],
+) -> None:
+    seen_collection_ids: set[str] = set()
+    for path, collection in collections:
+        relative = path.relative_to(root).as_posix()
+        collection_id = collection.get("id")
+        if isinstance(collection_id, str):
+            if collection_id in seen_collection_ids:
+                errors.append(f"{relative}: duplicate collection id: {collection_id!r}")
+            else:
+                seen_collection_ids.add(collection_id)
+
+        target = collection.get("target")
+        members: dict[ArtifactKey, dict[str, Any]] = {}
+        member_artifacts: dict[ArtifactKey, dict[str, Any]] = {}
+        for reference_index, reference in enumerate(collection.get("members", []) or []):
+            if not isinstance(reference, dict):
+                continue
+            key = _artifact_ref_key(reference)
+            location = f"{relative}: members[{reference_index}]"
+            if key in members:
+                errors.append(
+                    f"{location}: duplicate member {_format_artifact_key(key)!r}"
+                )
+                continue
+            members[key] = reference
+            constraint = reference.get("version")
+            try:
+                comparators = parse_version_constraint(constraint)
+            except CatalogError as exc:
+                errors.append(f"{location}: {exc}")
+                continue
+            target_entry = artifact_index.get(key)
+            if target_entry is None:
+                errors.append(
+                    f"{location}: target artifact {_format_artifact_key(key)!r} "
+                    "is not present in the catalog"
+                )
+                continue
+            _, target_mod, target_artifact = target_entry
+            member_artifacts[key] = target_artifact
+            if target_artifact.get("target") != target:
+                errors.append(
+                    f"{location}: member target {target_artifact.get('target')!r} "
+                    f"does not match collection target {target!r}"
+                )
+            target_version = target_mod.get("version")
+            if isinstance(target_version, str):
+                try:
+                    matches = _version_constraint_matches(target_version, comparators)
+                except CatalogError as exc:
+                    errors.append(
+                        f"{location}: cannot evaluate catalog version "
+                        f"{target_version!r}: {exc}"
+                    )
+                    continue
+                if not matches:
+                    errors.append(
+                        f"{location}: requires version {constraint!r}, "
+                        f"but the catalog contains {target_version}"
+                    )
+
+        # A curated collection is self-contained: every required dependency of
+        # an included artifact must also be a member.
+        for source_key, artifact in sorted(member_artifacts.items()):
+            for reference_index, reference in enumerate(artifact.get("requires", []) or []):
+                if not isinstance(reference, dict):
+                    continue
+                target_key = _artifact_ref_key(reference)
+                constraint = reference.get("version")
+                try:
+                    comparators = parse_version_constraint(constraint)
+                except CatalogError:
+                    continue
+                target_entry = artifact_index.get(target_key)
+                if target_entry is None:
+                    continue
+                _, target_mod, target_artifact = target_entry
+                if _artifact_scope(target_artifact) != _artifact_scope(artifact):
+                    continue
+                target_version = target_mod.get("version")
+                if not isinstance(target_version, str):
+                    continue
+                try:
+                    matches = _version_constraint_matches(
+                        target_version,
+                        comparators,
+                    )
+                except CatalogError:
+                    continue
+                if matches and target_key not in members:
+                    errors.append(
+                        f"{relative}: {source_key[0]}/{source_key[1]} requires "
+                        f"{_format_artifact_key(target_key)!r}, which is not a member"
+                    )
+
+        for source_key, artifact in sorted(member_artifacts.items()):
+            for reference in artifact.get("incompatible", []) or []:
+                if not isinstance(reference, dict):
+                    continue
+                target_key = _artifact_ref_key(reference)
+                if target_key not in members:
+                    continue
+                target_entry = artifact_index.get(target_key)
+                if target_entry is None:
+                    continue
+                _, target_mod, _ = target_entry
+                target_version = target_mod.get("version")
+                constraint = reference.get("version")
+                try:
+                    if isinstance(target_version, str) and version_constraint_satisfied(
+                        target_version, constraint
+                    ):
+                        errors.append(
+                            f"{relative}: members {source_key[0]}/{source_key[1]} and "
+                            f"{_format_artifact_key(target_key)!r} are incompatible"
+                        )
+                except CatalogError:
+                    continue
+
+        order = collection.get("order")
+        if isinstance(order, list):
+            ordered_keys: list[ArtifactKey] = []
+            seen_order_targets: set[ArtifactKey] = set()
+            for reference_index, reference in enumerate(order):
+                if not isinstance(reference, dict):
+                    continue
+                key = _artifact_ref_key(reference)
+                if key in seen_order_targets:
+                    errors.append(
+                        f"{relative}: duplicate order entry "
+                        f"{_format_artifact_key(key)!r} at index {reference_index}"
+                    )
+                    continue
+                seen_order_targets.add(key)
+                if key not in members:
+                    errors.append(
+                        f"{relative}: order entry {_format_artifact_key(key)!r} "
+                        "is not a member"
+                    )
+                    continue
+                ordered_keys.append(key)
+
+            missing = set(members) - set(ordered_keys)
+            for missing_key in sorted(missing):
+                errors.append(
+                    f"{relative}: order is missing member "
+                    f"{_format_artifact_key(missing_key)!r}"
+                )
+            if not missing and len(ordered_keys) == len(members):
+                position = {key: index for index, key in enumerate(ordered_keys)}
+                for source_key, artifact in sorted(member_artifacts.items()):
+                    for relation in ("loadAfter", "loadBefore"):
+                        for reference in artifact.get(relation, []) or []:
+                            if not isinstance(reference, dict):
+                                continue
+                            target_key = _artifact_ref_key(reference)
+                            if target_key not in members:
+                                continue
+                            target_entry = artifact_index.get(target_key)
+                            if target_entry is None:
+                                continue
+                            _, target_mod, _ = target_entry
+                            target_version = target_mod.get("version")
+                            try:
+                                active = (
+                                    isinstance(target_version, str)
+                                    and version_constraint_satisfied(
+                                        target_version,
+                                        reference.get("version"),
+                                    )
+                                )
+                            except CatalogError:
+                                active = False
+                            if not active:
+                                continue
+                            if relation == "loadAfter":
+                                satisfied = position[target_key] < position[source_key]
+                            else:
+                                satisfied = position[source_key] < position[target_key]
+                            if not satisfied:
+                                errors.append(
+                                    f"{relative}: order violates {relation} for "
+                                    f"{source_key[0]}/{source_key[1]} and "
+                                    f"{_format_artifact_key(target_key)!r}"
+                                )
 
 
 def validate_repo(root: Path) -> list[str]:
@@ -435,58 +936,52 @@ def validate_repo(root: Path) -> list[str]:
         if isinstance(category, dict) and isinstance(category.get("id"), str)
     }
     mods = _load_mods(root, category_ids, errors)
+    collections = _load_collections(root, errors)
 
-    by_id: dict[str, tuple[Path, dict[str, Any]]] = {}
+    artifact_index, mods_by_id = _build_artifact_index(mods)
     for path, mod in mods:
         mod_id = mod.get("id")
         if not isinstance(mod_id, str):
             continue
-        if mod_id in by_id:
-            other_path, _ = by_id[mod_id]
+        if mod_id in mods_by_id and mods_by_id[mod_id][0] != path:
+            other_path, _ = mods_by_id[mod_id]
             errors.append(
                 f"duplicate mod id {mod_id!r}: "
                 f"{other_path.relative_to(root).as_posix()} and "
                 f"{path.relative_to(root).as_posix()}"
             )
-        else:
-            by_id[mod_id] = (path, mod)
 
-    for path, mod in mods:
-        relative = path.relative_to(root).as_posix()
-        for dependency in mod.get("dependencies", []) or []:
-            if not isinstance(dependency, dict):
-                continue
-            dependency_id = dependency.get("id")
-            if dependency_id not in by_id:
-                errors.append(
-                    f"{relative}: dependency {dependency_id!r} is not present in the catalog"
-                )
-                continue
-            target_mod = by_id[dependency_id][1]
-            minimum = dependency.get("minVersion")
-            target_version = target_mod.get("version")
-            if isinstance(minimum, str) and isinstance(target_version, str):
-                try:
-                    if compare_semver(target_version, minimum) < 0:
-                        errors.append(
-                            f"{relative}: dependency {dependency_id!r} requires "
-                            f">= {minimum}, but the catalog contains {target_version}"
-                        )
-                except CatalogError:
-                    pass
-        for conflict in mod.get("conflicts", []) or []:
-            if not isinstance(conflict, dict):
-                continue
-            conflict_id = conflict.get("id")
-            if conflict_id not in by_id:
-                errors.append(
-                    f"{relative}: conflict {conflict_id!r} is not present in the catalog"
-                )
-            if "reason" in conflict and not _non_blank_localized(conflict["reason"]):
-                errors.append(
-                    f"{relative}: conflict {conflict_id!r} reason must not contain blank text"
-                )
+    _validate_mod_relations(root, mods, artifact_index, errors)
+    _validate_collections(root, collections, artifact_index, errors)
     return errors
+
+
+def _source_mods(root: Path) -> list[dict[str, Any]]:
+    mods: list[dict[str, Any]] = []
+    mods_root = root / "mods"
+    if not mods_root.exists():
+        return mods
+    for path in sorted(mods_root.glob("*/*/mod.json")):
+        manifest = load_json(path)
+        if not isinstance(manifest, dict):
+            raise CatalogError(f"{path}: manifest must be a JSON object")
+        mods.append({key: value for key, value in manifest.items() if key != "$schema"})
+    return mods
+
+
+def _source_collections(root: Path) -> list[dict[str, Any]]:
+    collections: list[dict[str, Any]] = []
+    collections_root = root / "collections"
+    if not collections_root.exists():
+        return collections
+    for path in sorted(collections_root.glob("*/collection.json")):
+        manifest = load_json(path)
+        if not isinstance(manifest, dict):
+            raise CatalogError(f"{path}: collection must be a JSON object")
+        collections.append(
+            {key: value for key, value in manifest.items() if key != "$schema"}
+        )
+    return collections
 
 
 def build_catalog(root: Path) -> dict[str, Any]:
@@ -498,22 +993,18 @@ def build_catalog(root: Path) -> dict[str, Any]:
         category["id"]: category["order"] for category in sorted_categories
     }
 
-    mods: list[dict[str, Any]] = []
-    for path in sorted((root / "mods").glob("*/*/mod.json")):
-        manifest = load_json(path)
-        if not isinstance(manifest, dict):
-            raise CatalogError(f"{path}: manifest must be a JSON object")
-        public_mod = {key: value for key, value in manifest.items() if key != "$schema"}
-        mods.append(public_mod)
+    mods = _source_mods(root)
     sorted_mods = sorted(
         mods,
         key=lambda item: (category_order.get(item.get("category"), 1_000_000), item["id"]),
     )
+    sorted_collections = sorted(_source_collections(root), key=lambda item: item["id"])
 
     body = {
         "schemaVersion": SCHEMA_VERSION,
         "categories": sorted_categories,
         "mods": sorted_mods,
+        "collections": sorted_collections,
     }
     revision = hashlib.sha256(canonical_json(body).encode("utf-8")).hexdigest()
     return {
@@ -521,6 +1012,7 @@ def build_catalog(root: Path) -> dict[str, Any]:
         "revision": revision,
         "categories": sorted_categories,
         "mods": sorted_mods,
+        "collections": sorted_collections,
     }
 
 
@@ -535,7 +1027,7 @@ def validate_generated_catalog(root: Path, catalog: dict[str, Any]) -> list[str]
     if isinstance(catalog, dict):
         body = {
             key: catalog[key]
-            for key in ("schemaVersion", "categories", "mods")
+            for key in ("schemaVersion", "categories", "mods", "collections")
             if key in catalog
         }
         expected = hashlib.sha256(canonical_json(body).encode("utf-8")).hexdigest()

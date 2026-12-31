@@ -14,11 +14,14 @@ mods/<category>/<mod-id>/mod.json
 - 八个分类目录已用 `.gitkeep` 占位；首个 Mod 入库后可以删除对应占位文件。
 - 可从 [`templates/fbmod-mod.json`](../templates/fbmod-mod.json) 或 [`templates/tonga-plugin-mod.json`](../templates/tonga-plugin-mod.json) 开始。
 - `mod.json` 必须同时提供简体中文和英文名称、简介；测试与兼容范围要写明实际验证到的内容。
+- 每个 `artifacts[]` 都要填写 `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`；没有关系时使用空数组。
+- 关系目标是 `{ "mod", "artifact", "version" }` 三元组，目标必须存在，并与来源使用相同的 `target` 和安装策略。`version` 使用架构文档 4.4 的统一 SemVer 约束语法。
+- `requires` 的当前目录版本必须满足约束；`incompatible` 必须给出中英文原因和 `resolution`。互斥、顺序和资源重叠不是同一个概念。
 - `artifacts[].sha256` 和 `artifacts[].size` 必须对应最终发布文件，不能填写占位值。
 - 第三方 Mod 必须标明作者、来源和许可证；仓库的 GPLv3 不会自动覆盖它。
 - 安装包放在 GitHub Release、对象存储或其他不可变 HTTPS 地址，不提交到 `main`。
 
-分类定义在 [`catalog/categories.json`](../catalog/categories.json)，字段规则见 [`schemas/mod.schema.json`](../schemas/mod.schema.json)。
+分类定义在 [`catalog/categories.json`](../catalog/categories.json)，字段规则见 [`schemas/mod.schema.json`](../schemas/mod.schema.json)，关系与版本约束的完整语义见[架构文档](../docs/ARCHITECTURE.md#44-安装物关系与顺序)。
 
 发布前在仓库根目录执行：
 

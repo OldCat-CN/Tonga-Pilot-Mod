@@ -57,10 +57,13 @@
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "install": {
         "strategy": "frosty-pack"
-      }
+      },
+      "requires": [],
+      "recommends": [],
+      "incompatible": [],
+      "loadAfter": [],
+      "loadBefore": [],
+      "defaultOrder": 100
     }
-  ],
-  "dependencies": [],
-  "conflicts": [],
-  "loadOrder": 100
+  ]
 }

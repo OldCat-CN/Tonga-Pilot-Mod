@@ -10,11 +10,11 @@ This repository is a **mod catalog and distribution specification** for Battlefi
 | --- | --- |
 | Categories, mod metadata, compatibility declarations | Browsing, search, filtering, and display |
 | Artifact types, URLs, byte sizes, SHA-256 digests | Downloading, verification, caching, installation, rollback |
-| Dependency, conflict, and load-order declarations | Resolving dependencies and executing an install plan |
+| Dependency, incompatibility, compatibility, and load-order declarations | Resolving dependencies and executing an install plan |
 | Schemas, generators, and CI validation | Presenting maturity and handling failures |
 | Source and license metadata | Checking authorization and usage boundaries before applying |
 
-The repository currently contains schemas, validation, and an empty catalog. It does not yet list production mods, and the launcher's Mod page is still planned. Valid metadata does not mean that an archive has passed an in-game test.
+The catalog protocol is currently `schemaVersion: 1` and includes artifact-level relationships, version constraints, and collections. The repository does not yet list production mods or collections, and the launcher's Mod page is still planned. Valid metadata does not mean that an archive has passed an in-game test.
 
 ## 2. Distribution: main, tags, and Releases
 
@@ -59,9 +59,13 @@ Use one `main` entry initially. A trial channel can use a separate index or bran
 ├─ mods/
 │  ├─ README.md
 │  └─ <category>/<mod-id>/mod.json
+├─ collections/
+│  ├─ README.md
+│  └─ <collection-id>/collection.json
 ├─ schemas/
 │  ├─ categories.schema.json
 │  ├─ mod.schema.json
+│  ├─ collection.schema.json
 │  └─ catalog.schema.json
 ├─ scripts/
 │  ├─ catalog_lib.py
@@ -77,6 +81,7 @@ Use one `main` entry initially. A trial channel can use a separate index or bran
 | --- | --- | --- |
 | `catalog/categories.json` | Category source | Maintainers |
 | `mods/<category>/<id>/mod.json` | Mod metadata source | Contributors |
+| `collections/<id>/collection.json` | Curated selection metadata source | Contributors |
 | `catalog/index.json` | Complete catalog | `build_catalog.py` only |
 | `schemas/*.json` | Machine-readable contract | Maintainers |
 | `assets/` | Icons and other small assets | Maintainers |
@@ -87,13 +92,13 @@ Packages are not committed to `main`. Git and the CNB ref mirror handle text wel
 
 ### 3.1 Index contents
 
-The index contains `schemaVersion` (currently `1`), a deterministic `revision`, ordered `categories`, and complete `mods`. The launcher does not need one request per `mod.json`.
+The index contains `schemaVersion` (currently `1`), a deterministic `revision`, ordered `categories`, complete `mods`, and complete `collections`. The launcher does not need one request per `mod.json` or `collection.json`.
 
-`revision` is the SHA-256 of the UTF-8, key-sorted, compact JSON representation of the index without `revision`. It detects content changes; it is **not** a publisher signature.
+`revision` is the SHA-256 of the UTF-8, key-sorted, compact JSON representation of the index without `revision`, including `collections`. It detects content changes; it is **not** a publisher signature.
 
 ## 4. Data model
 
-The complete constraints live in [`schemas/mod.schema.json`](../schemas/mod.schema.json). A manifest may use `$schema` as an editor hint; that property is removed from the generated catalog.
+The complete mod constraints live in [`schemas/mod.schema.json`](../schemas/mod.schema.json), and collection constraints live in [`schemas/collection.schema.json`](../schemas/collection.schema.json). A manifest may use `$schema` as an editor hint; that property is removed from the generated catalog.
 
 ### 4.1 Identity and display
 
@@ -117,7 +122,7 @@ A mod has at least one artifact. Kind and install strategy are paired so a launc
 | `external-tool` | `none` | `manual` | Tool shown with instructions; never auto-installed |
 | `manual-archive` | `none` | `manual` | Archive without a reliable automatic installer |
 
-Every artifact records an id unique within the mod, a basename-only `fileName`, an HTTPS `url` without embedded credentials, the exact byte `size`, and a non-placeholder `sha256`.
+Every artifact records an id unique within the mod, a basename-only `fileName`, an HTTPS `url` without embedded credentials, the exact byte `size`, and a non-placeholder `sha256`. It also declares `requires`, `recommends`, `incompatible`, `loadAfter`, `loadBefore`, and `defaultOrder`; relationship arrays are empty when unused.
 
 A mod may contain both a client `.fbmod` and a server plugin. The launcher resolves targets, dependencies, and rollback separately; “enabled” must not collapse these distinct actions into one switch.
 
@@ -125,7 +130,7 @@ A mod may contain both a client `.fbmod` and a server plugin. The launcher resol
 
 - `compatibility.bfvDataHeads`: tested Battlefield V data heads;
 - `compatibility.frostyVersions`: tested Frosty versions;
-- `compatibility.pilot`: a SemVer range for the launcher;
+- `compatibility.pilot`: a launcher version constraint using the same syntax as 4.4;
 - `compatibility.notes`: known limits outside the tested range;
 - `channel`: `stable` or `beta`;
 - `maturity`: `experimental`, `tested`, or `stable`;
@@ -133,15 +138,42 @@ A mod may contain both a client `.fbmod` and a server plugin. The launcher resol
 
 These are author declarations and maintainer review records, not automatic runtime results. The launcher filters against the installed versions and surfaces risk. “The archive opens” is not “the mod works in game.”
 
-### 4.4 Dependencies, conflicts, and order
+An artifact may declare its own `compatibility`. The launcher overrides the corresponding mod-level property field by field: use the artifact value when present, otherwise fall back to the mod value; arrays replace the whole value and are never appended. This supports different tested client and server ranges.
 
-- `dependencies[].id` must exist in the catalog.
-- `minVersion`, when present, is the minimum acceptable dependency version.
-- `conflicts[].id` must exist so typos do not create silent no-op rules.
-- `conflicts[].reason` should be localized.
-- `loadOrder` defaults to 100; lower values apply first within the same loader.
+### 4.4 Artifact relationships and order
 
-Validation rejects unknown targets, self-dependencies, self-conflicts, duplicates, the same mod declared as both a dependency and a conflict, and dependencies that do not meet their minimum version. The launcher applies conflicts symmetrically: if A conflicts with B, selecting A prevents enabling B.
+Dependencies, incompatibilities, and order constraints belong to concrete artifacts. Targets use a `mod`, `artifact`, `version` triple, where `version` is a unified SemVer constraint:
+
+- `*` matches any version;
+- a single exact version (optionally written `=1.2.3`); or
+- one or more space-separated comparators that must all match, such as `>=1.0.0 <2.0.0`;
+- `||`, `^`, `~`, partial-version wildcards, and hyphen ranges are not supported. Prereleases participate using SemVer precedence.
+
+Every artifact declares these fields, using empty arrays when there is no relationship:
+
+- `requires`: a target that must exist and whose current catalog version satisfies the constraint; otherwise enabling is blocked;
+- `recommends`: an optional suggestion that is neither installed by default nor blocking;
+- `incompatible`: a hard incompatibility with localized Chinese and English `reason` and a `resolution` of `choose-one`, `compatibility-patch`, or `unknown`;
+- `loadAfter` and `loadBefore`: an order constraint when both artifacts are enabled and the target's current version is in range; this does not imply installation;
+- `defaultOrder`: a default order hint within the same scope; lower values go first. Ties use a stable mod-id, artifact-id order.
+
+Targets must exist and use the same `target` and `install.strategy` as the source. Validation rejects self-references, duplicate targets, invalid version constraints, and a `requires` that the current catalog version does not satisfy. Dependency cycles are always rejected. Order constraints are evaluated within a scope; the current conservative rule rejects any order cycle rather than inferring that a declared incompatibility makes it harmless. The launcher still rechecks the actually enabled artifact set.
+
+Required dependencies cannot force a set of artifacts whose current versions declare a hard incompatibility. Validation rejects the combination even when only the dependency target declares the incompatibility, because incompatibility is symmetric.
+
+Incompatibility is symmetric and non-transitive: if A declares B incompatible, enabling A also prevents enabling B. A-B and B-C incompatibility does not imply A-C incompatibility. `recommends`, incompatibility, and order constraints apply in the current snapshot only when the target's current version matches the range; a non-matching declaration remains stored but does not affect this combination. `requires` must be satisfied by the current catalog version.
+
+Default order is only a hint. It neither overrides explicit order constraints nor resolves a hard incompatibility. Modifying the same file or resource is only an overlap signal, not a hard incompatibility; whether sorting, merging, or a compatibility patch can resolve it requires evidence from the relevant loader. For `target: none` manual artifacts, the launcher cannot guarantee activation, so their relationships are informational only.
+
+### 4.5 Collections
+
+A collection source lives at `collections/<id>/collection.json`; its schema is [`schemas/collection.schema.json`](../schemas/collection.schema.json). The complete index exposes all valid collections in its `collections` array.
+
+Every collection requires a unique `id`, localized Chinese and English name and summary, at least one maintainer, a `target`, at least one `members` entry, and a `compatibility` object. `target` is `client` or `server`, and every member must reference a concrete mod, artifact, and version constraint with the same target. `order` is optional; when present it must list every member exactly once. Compatibility must state the actually tested data heads and launcher range, and client collections must also state tested Frosty versions.
+
+A collection is self-contained: required dependencies of every member must also be listed in `members`; no two included members may have an active hard incompatibility; and an explicit `order` must satisfy the members' `loadAfter` and `loadBefore` constraints. Every member version constraint must be satisfied by the current catalog.
+
+A collection is not “all compatible combinations,” and does not replace the launcher's dependency, incompatibility, order, or local-environment checks. The catalog exposes only the current version of each mod, so collections provide neither historical version pinning nor automatic downgrade.
 
 ## 5. Validation and publication
 
@@ -159,9 +191,9 @@ python -m unittest discover -s tests -v
 
 To publish:
 
-1. Create or update `mods/<category>/<id>/mod.json`; start from `templates/` when useful.
+1. Create or update `mods/<category>/<id>/mod.json`, or a recommendation at `collections/<id>/collection.json`; start from `templates/` when useful.
 2. Upload the package to an immutable HTTPS URL and obtain its real size and SHA-256.
-3. Fill in provenance, license, compatibility, maturity, dependencies, and conflicts. Only claim tested versions.
+3. Fill in provenance, license, compatibility, maturity, and artifact-level dependencies, incompatibilities, order constraints, or collection members. Only claim tested versions.
 4. Validate, regenerate, and check the index.
 5. Merge through a pull request after validation. Validation and the CNB mirror run independently on push; the mirror does not wait for validation. Configure branch protection to require `validate`.
 
@@ -178,7 +210,7 @@ Suggested `TongaPilot.Core` responsibilities:
 - `ModCatalogDocument`: strict initial model for the supported `schemaVersion`;
 - `ModCatalogClient`: conditional requests, cache, mirrors, schema and revision checks;
 - `ModPackageStore`: streamed download, exact size and digest checks, content-addressed cache;
-- `ModResolver`: SemVer ranges, dependencies, conflicts, compatibility, and profiles;
+- `ModResolver`: version constraints, artifact relationships, incompatibilities, order, compatibility, and profiles;
 - `ModInstallPlan`: artifacts, target paths, strategy, ordering, and rollback points;
 - `FrostyApplyAdapter`: the only path that applies client resources;
 - `TongaPluginInstaller`: safe extraction, registration, updates, and preservation of data;
@@ -226,7 +258,7 @@ A server plugin ZIP must:
 - contain no absolute paths, `..`, symlinks, or device files;
 - not require overwriting player runtime data or author-local configuration.
 
-Extract to staging, inspect it, then install under BFV `plugins\<pluginDirectory>`. When `registerInModList` is true, maintain `plugins\modlist.txt` in `loadOrder` while preserving existing entries. Updates preserve runtime data, user configuration, and manually installed copies unless the user explicitly replaces them. Only the server or host needs this artifact; clients do not install it automatically.
+Extract to staging, inspect it, then install under BFV `plugins\<pluginDirectory>`. When `registerInModList` is true, maintain `plugins\modlist.txt` using explicit artifact order constraints and `defaultOrder` hints while preserving existing entries. Updates preserve runtime data, user configuration, and manually installed copies unless the user explicitly replaces them. Only the server or host needs this artifact; clients do not install it automatically.
 
 If an existing non-launcher directory occupies the target, show it as “user-managed” and never take it over silently.
 
@@ -238,9 +270,9 @@ Show source, provenance, digest, and instructions. The user performs the install
 
 An explicit flow may be:
 
-> choose mods → resolve dependencies and conflicts → download and verify → build plan → confirm → close game → apply → launch game
+> choose mods or a collection → resolve dependencies, incompatibilities, and order → download and verify → build plan → confirm → close game → apply → launch game
 
-Do not download and apply the entire catalog on every launcher start. Profiles freeze a selected, ordered set. Check dependencies and conflicts before switching profiles and retain the previous profile if apply fails.
+Do not download and apply the entire catalog on every launcher start. Profiles freeze a selected, ordered set. Check dependencies, incompatibilities, and order before switching profiles or applying a collection, and retain the previous profile if apply fails.
 
 ## 8. Categories
 
@@ -263,7 +295,7 @@ Rules:
 - localized labels are data, not UI source constants; renaming a label does not move files;
 - unknown future categories go into an `other` group while retaining their original slug;
 - empty categories are allowed, but do not invent filler mods;
-- an integration pack is a future Collection or Preset, not a peer category that overlaps every other category.
+- an integration pack is a Collection, not a peer category that overlaps every other category.
 
 There is intentionally no `other` source category. It is only a launcher fallback for unknown categories and must not be assigned to normal mods.
 
@@ -278,14 +310,14 @@ There is intentionally no `other` source category. It is only a launcher fallbac
 
 ## 10. Evolution
 
-Increment `schemaVersion` only for incompatible changes. Optional fields may be added while keeping the major version; launchers must reject unknown future major versions instead of guessing.
+Increment `schemaVersion` only for incompatible changes. `schemaVersion: 1` has not been published yet; before the first public compatibility commitment, artifact relationships and collections may still be finalized within this version. Once consumers depend on it, changing field semantics, declaration scope, or safety constraints requires a new major version so older launchers cannot silently ignore the change. Launchers must reject unknown future major versions instead of guessing.
 
 Suggested launcher milestones:
 
 1. catalog fetch, cache, categories, details; download only, no game changes;
 2. download verification, local package cache, separate installed/applied states;
 3. server plugin install and rollback; Frosty adapter applies client resources;
-4. profiles, dependency/conflict planning, updates, and rollback;
+4. profiles, dependency/incompatibility/order planning, collections, updates, and rollback;
 5. signatures, scheduled remote-object checks, screenshot hosting, and CNB asset mirroring when needed.
 
 Stabilizing the catalog and validation before hard-coding mod URLs in the launcher is deliberate.
