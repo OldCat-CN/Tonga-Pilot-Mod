@@ -33,6 +33,11 @@
     "url": "https://cnb.cool/gjrxl-bfv/bfv-mod-assistant/-/releases/tag/uv3-source",
     "revision": "74095e1c48cec78706f1025e7af75f82e263c3ca"
   },
+  "icon": {
+    "path": "icons/uv-appearance-hud.png",
+    "sha256": "21fb9de9a5479bdfd2c35ab873166e715f1e97c3e0f2847ceace557f80b6c45c",
+    "size": 5362
+  },
   "updatedAt": "2026-12-31T20:58:50+08:00",
   "publishedAt": "2026-12-31T20:54:48+08:00",
   "channel": "beta",

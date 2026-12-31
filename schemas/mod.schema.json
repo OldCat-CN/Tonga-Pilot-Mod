@@ -113,6 +113,9 @@
     "homepage": {
       "$ref": "#/$defs/httpsUrl"
     },
+    "icon": {
+      "$ref": "#/$defs/icon"
+    },
     "updatedAt": {
       "type": "string",
       "format": "date-time"
@@ -170,6 +173,32 @@
       "type": "string",
       "format": "uri",
       "pattern": "^https://"
+    },
+    "icon": {
+      "type": "object",
+      "description": "Optional square PNG thumbnail of the mod icon. path is resolved relative to the catalog directory that contains index.json, so the launcher can use the same catalog source host.",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "size"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 160,
+          "pattern": "^icons/[a-z0-9]+(?:-[a-z0-9]+)*\\.png$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        }
+      }
     },
     "localizedName": {
       "type": "object",

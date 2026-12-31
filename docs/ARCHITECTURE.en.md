@@ -71,6 +71,7 @@ Use one `main` entry initially. A trial channel can use a separate index or bran
 .
 ├─ catalog/
 │  ├─ categories.json        # hand-maintained category source
+│  ├─ icons/                 # optional square PNG thumbnails
 │  └─ index.json             # generated launcher entry point
 ├─ mods/
 │  ├─ README.md
@@ -99,6 +100,7 @@ Use one `main` entry initially. A trial channel can use a separate index or bran
 | --- | --- | --- |
 | `catalog/categories.json` | Category source | Maintainers |
 | `mods/<category>/<id>/mod.json` | Mod metadata source | Contributors |
+| `catalog/icons/<mod-id>.png` | Optional square thumbnails (≤128×128 PNG) | Contributors/maintainers |
 | `collections/<id>/collection.json` | Curated selection metadata source | Contributors |
 | `catalog/index.json` | Complete catalog | `build_catalog.py` only |
 | `schemas/*.json` | Machine-readable contract | Maintainers |
@@ -110,7 +112,7 @@ Packages are not committed to `main`. Git and the CNB ref mirror handle text wel
 
 ### 3.1 Index contents
 
-The index contains `schemaVersion` (currently `1`), a deterministic `revision`, ordered `categories`, complete `mods`, and complete `collections`. The launcher does not need one request per `mod.json` or `collection.json`.
+The index contains `schemaVersion` (currently `1`), a deterministic `revision`, ordered `categories`, complete `mods`, and complete `collections`. The launcher does not need one request per `mod.json` or `collection.json`. A mod entry may include an optional `icon` object (`path`, `sha256`, `size`); `path` is relative to `catalog/`, for example `icons/uv-vehicles.png`.
 
 `revision` is the SHA-256 of the UTF-8, key-sorted, compact JSON representation of the index without `revision`, including `collections`. It detects content changes; it is **not** a publisher signature.
 
@@ -125,7 +127,8 @@ The complete mod constraints live in [`schemas/mod.schema.json`](../schemas/mod.
 - `name`, `summary`, and `description` must provide both `zh-CN` and `en`;
 - `category` is one primary category;
 - `tags` adds up to 12 cross-cutting slugs;
-- `authors`, `license`, `source`, and `homepage` record provenance and rights.
+- `authors`, `license`, `source`, and `homepage` record provenance and rights;
+- `icon` (optional): `path`, `sha256`, and `size` for a square PNG thumbnail of the mod icon (96×96 recommended; at most 128×128 and 256 KiB). It is not the original icon inside the package. `path` is relative to `catalog/` (the URL directory of `index.json`), and the launcher resolves it against the active catalog source.
 
 The primary category answers “what is this mainly?” Tags answer “what else does it touch?” A bot mod can be in `gameplay` with `server` and `ai` tags while its artifact is still a server plugin.
 
@@ -209,6 +212,8 @@ python -m unittest discover -s tests -v
 
 `validate_catalog.py` checks sources. `build_catalog.py` writes the index only after validation succeeds. `--check` requires the committed index to match regenerated output byte for byte. CI runs all of these checks and the unit tests.
 
+`validate_catalog.py` also checks every `catalog/icons/*.png` referenced by an `icon` offline: the file exists, its size and SHA-256 match the manifest, and it is a square PNG no larger than 128×128 pixels.
+
 Authors can use `scripts/check_mod_submission.py` as described in the [mod author submission guide](MOD_AUTHOR_GUIDE.en.md). The script requires the manifest at `mods/<category>/<id>/mod.json` and reuses the full repository validation and stale-index checks. `--package` can match an artifact by `fileName` or use `ARTIFACT_ID=PATH`; it also checks the final local file's size, SHA-256, and the server-plugin ZIP layout rules. `--update-package-metadata` fills only the measured size and digest and does not rebuild the index. The script does not use the network, run package contents, or extract package contents.
 
 To publish:
@@ -247,6 +252,7 @@ Suggested `TongaPilot.Core` responsibilities:
 3. On primary failure, keep the valid cache and try a mirror. A mirror response must be complete and valid too.
 4. The UI consumes only the committed local snapshot. A failed refresh never clears the current list.
 5. Never clone or pull the whole repository, enumerate directories, or download every mod at startup.
+6. Load thumbnails only when their card is visible: resolve `icon.path` against the active index URL (the GitHub primary and CNB mirror each use their own `catalog/icons/`), verify size and SHA-256, and cache by digest. On a missing image or a download/decode failure, fall back to the category placeholder without blocking browsing or downloads.
 
 ### 6.3 Download and state
 
@@ -330,6 +336,7 @@ There is intentionally no `other` source category. It is only a launcher fallbac
 - Never put tokens, cookies, account data, personal paths, or private contact information in a manifest.
 - Never execute downloaded executables, scripts, or plugin fragments automatically. A server plugin executes code on the host; users must understand its source and privileges.
 - Third-party mods keep their own licenses, attribution, and redistribution terms. The repository's GPLv3 does not automatically cover them, and listing an address is not a redistribution license.
+- `icon` thumbnails come from mod icons and remain subject to the corresponding author's rights and license; they are display metadata only and do not grant redistribution rights for mod content or game assets.
 - Tonga-Pilot and these mods are only for TONGA servers and authorized private-LAN environments. They must not be used on official or official-community servers. This repository provides no anti-cheat or access-control bypass.
 - Remove local paths, IP addresses, accounts, and tokens from public logs and error reports.
 
@@ -343,6 +350,6 @@ Suggested launcher milestones:
 2. download verification, local package cache, separate installed/applied states;
 3. server plugin install and rollback; Frosty adapter applies client resources;
 4. profiles, dependency/incompatibility/order planning, collections, updates, and rollback;
-5. signatures, scheduled remote-object checks, and screenshot hosting when needed.
+5. signatures, scheduled remote-object checks, and larger screenshot/preview hosting when needed.
 
 Stabilizing the catalog and validation before hard-coding mod URLs in the launcher is deliberate.

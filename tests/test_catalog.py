@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -205,6 +207,48 @@ class CatalogTestCase(unittest.TestCase):
         self.assertEqual(schema_errors(value, collection_schema), [])
         self.assertEqual(schema_errors(sample_mod(), mod_schema), [])
         self.assertEqual(schema_errors(sample_collection(), collection_schema), [])
+
+    def test_manifest_icon_must_match_catalog_thumbnail(self) -> None:
+        index = json.loads((ROOT / "catalog" / "index.json").read_text(encoding="utf-8"))
+        icon = copy.deepcopy(index["mods"][0]["icon"])
+        mod = sample_mod()
+        mod["icon"] = icon
+        self.write_mod(mod)
+        self.assertEqual(validate_repo(self.root), [])
+
+        bad_size = copy.deepcopy(mod)
+        bad_size["icon"]["size"] = icon["size"] + 1
+        self.write_mod(bad_size)
+        self.assert_validation_error("icon.size does not match")
+
+        bad_hash = copy.deepcopy(mod)
+        bad_hash["icon"]["sha256"] = "b" * 64
+        self.write_mod(bad_hash)
+        self.assert_validation_error("icon.sha256 does not match")
+
+        missing = copy.deepcopy(mod)
+        missing["icon"]["path"] = "icons/missing.png"
+        self.write_mod(missing)
+        self.assert_validation_error("icon file not found")
+
+        header = (
+            b"\x89PNG\r\n\x1a\n"
+            + b"\x00\x00\x00\r"
+            + b"IHDR"
+            + struct.pack(">IIBBBBB", 256, 256, 8, 6, 0, 0, 0)
+            + b"\x00" * 8
+        )
+        oversized_file = self.root / "catalog" / "icons" / "oversized.png"
+        oversized_file.parent.mkdir(parents=True, exist_ok=True)
+        oversized_file.write_bytes(header)
+        oversized = copy.deepcopy(mod)
+        oversized["icon"] = {
+            "path": "icons/oversized.png",
+            "sha256": hashlib.sha256(header).hexdigest(),
+            "size": len(header),
+        }
+        self.write_mod(oversized)
+        self.assert_validation_error("icon must be square and at most 128x128 pixels")
 
     def test_catalog_schema_embeds_source_definitions(self) -> None:
         mod_schema = schema_for(ROOT, "mod.schema.json")

@@ -20,6 +20,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 SCHEMA_VERSION = 1
 PROJECT_ID = "tonga-pilot-mod"
+MAX_ICON_EDGE = 128
 SEMVER_PATTERN = re.compile(
     r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
     r"(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
@@ -392,6 +393,50 @@ def _load_categories(root: Path, errors: list[str]) -> list[dict[str, Any]]:
     return categories
 
 
+def _validate_icon(
+    root: Path,
+    relative: str,
+    icon: dict[str, Any],
+    errors: list[str],
+) -> None:
+    path_value = icon.get("path")
+    if not isinstance(path_value, str):
+        return
+    catalog_root = (root / "catalog").resolve()
+    icon_file = (catalog_root / path_value).resolve()
+    try:
+        icon_file.relative_to(catalog_root)
+    except ValueError:
+        errors.append(f"{relative}: icon.path must stay inside the catalog directory")
+        return
+    if not icon_file.is_file():
+        errors.append(f"{relative}: icon file not found: catalog/{path_value}")
+        return
+    try:
+        data = icon_file.read_bytes()
+    except OSError as exc:
+        errors.append(f"{relative}: icon file could not be read: {exc}")
+        return
+    digest = icon.get("sha256")
+    if digest == "0" * 64:
+        errors.append(f"{relative}: icon still has the placeholder SHA-256")
+    elif isinstance(digest, str) and hashlib.sha256(data).hexdigest() != digest:
+        errors.append(f"{relative}: icon.sha256 does not match catalog/{path_value}")
+    size = icon.get("size")
+    if isinstance(size, int) and len(data) != size:
+        errors.append(f"{relative}: icon.size does not match catalog/{path_value}")
+    if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) < 33 or data[12:16] != b"IHDR":
+        errors.append(f"{relative}: icon must be a PNG image")
+        return
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    if width != height or not 1 <= width <= MAX_ICON_EDGE:
+        errors.append(
+            f"{relative}: icon must be square and at most "
+            f"{MAX_ICON_EDGE}x{MAX_ICON_EDGE} pixels"
+        )
+
+
 def _load_mods(
     root: Path,
     category_ids: set[str],
@@ -474,6 +519,10 @@ def _load_mods(
                 errors.append(f"{relative}: license.url must be a valid HTTPS URL")
             elif placeholder_url(license_value["url"]):
                 errors.append(f"{relative}: license.url still uses a placeholder domain")
+
+        icon_value = value.get("icon")
+        if isinstance(icon_value, dict):
+            _validate_icon(root, relative, icon_value, errors)
 
         artifacts = value.get("artifacts")
         if isinstance(artifacts, list):

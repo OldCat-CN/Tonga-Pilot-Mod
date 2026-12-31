@@ -27,6 +27,7 @@
 | 路径 | 职责 |
 | --- | --- |
 | `catalog/categories.json` | 分类 id、顺序、中英文名称和说明 |
+| `catalog/icons/<mod-id>.png` | 可选的方形 PNG 缩略图；与 `mod.json` 的 `icon` 路径、大小和 SHA-256 对应 |
 | `catalog/index.json` | 生成产物，启动器唯一读取入口 |
 | `mods/<category>/<id>/mod.json` | 每个 Mod 的维护清单 |
 | `collections/<id>/collection.json` | 每个推荐组合的维护清单 |
@@ -111,7 +112,8 @@ python -m unittest discover -s tests -v
 - `requires` 缺失或当前版本不满足时阻止；`recommends` 不自动安装；`incompatible` 为对称且不传递的硬互斥，必须有中英文 `reason` 和 `resolution`；
 - `loadAfter`/`loadBefore` 只在两者同时启用且目标版本在范围内时生效，不隐含安装；`defaultOrder` 只是同作用域提示，并列按 Mod id、artifact id 稳定排序；
 - 资源重叠不是硬互斥，默认顺序不能解决硬互斥；`target: none` 的手动安装物关系仅供展示；
-- `license`、`source`：不能缺省，不能指向占位域名。
+- `license`、`source`：不能缺省，不能指向占位域名；
+- `icon`（可选）：`path` 相对 `catalog/`（例如 `icons/<id>.png`），`sha256`/`size` 必须与实际文件一致；文件必须是正方形、最大 128×128 像素、不超过 256 KiB 的 PNG 缩略图，不提交原始 256×256 图标或把图片嵌入索引。
 
 ## 安装物与包格式
 
@@ -142,6 +144,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 - 启动器只获取静态 `catalog/index.json`；不 clone、不枚举目录、不依赖 GitHub API 配额；
 - 使用 `ETag` / `If-None-Match` 缓存，完整解析并校验后才整体替换；
 - 来源或备用镜像失败时保留有效缓存，不混合不同快照；
+- `icon.path` 相对当前生效的索引 URL 解析，缩略图只在卡片可见时按需加载并按 SHA-256 缓存，缺失或失败时回退分类占位，不据此下载安装包；
 - 下载按选定索引中的固定 URL、大小、SHA-256 执行，不在中途重读 `main`；
 - “已下载、已安装、已启用、已应用”是不同状态；
 - 修改游戏前确认游戏退出，先暂存再提交，失败回滚；
@@ -174,7 +177,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 - 不在仓库中提交令牌、Cookie、账号、个人路径、内网地址或私钥。
 - 不自动执行下载的脚本或可执行文件；`external-tool` 和 `manual-archive` 只能人工处理。
 - SHA-256 只用于完整性校验，不是发布者身份证明。不要把它描述成安全签名。
-- 不随意修改 `LICENSE`，也不要把本仓库 GPLv3 扩展为对第三方 Mod 的授权。
+- 不随意修改 `LICENSE`，也不要把本仓库 GPLv3 扩展为对第三方 Mod 的授权；`catalog/icons/` 缩略图来自 Mod 图标，仍受对应 Mod 作者许可约束。
 - 收录第三方 Mod 必须有作者、来源、许可证或再分发依据；不确定时先不收录，不用临时占位代替。
 - 所有内容仅面向 TONGA 服务器与已获授权的局域网私有服务器；不得加入官方服务器使用指导、反作弊绕过或访问控制绕过。
 - 不编造测试结果、兼容版本、下载数量或社区认可。未知就写明未知。
@@ -184,6 +187,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 一次仓库改动在以下条件全部满足时才算完成：
 
 - Mod、Collection 源清单和分类符合 Schema；
+- 所有 `icon` 引用的缩略图文件存在，大小、SHA-256 和方形 PNG 尺寸通过校验；
 - `catalog/index.json` 已通过脚本重新生成；
 - `validate_catalog.py`、`build_catalog.py --check` 和全部单元测试通过；
 - 中英文文档与受影响的中英文 README 已同步；

@@ -30,6 +30,11 @@
   "source": {
     "url": "https://example.com/source"
   },
+  "icon": {
+    "path": "icons/replace-with-mod-id.png",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "size": 1
+  },
   "updatedAt": "2026-01-01T00:00:00Z",
   "channel": "beta",
   "maturity": "experimental",

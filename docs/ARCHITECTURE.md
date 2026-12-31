@@ -77,6 +77,7 @@ https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json
 .
 ├─ catalog/
 │  ├─ categories.json        # 手工维护的分类源
+│  ├─ icons/                 # 可选的方形 PNG 缩略图
 │  └─ index.json             # 生成产物，启动器唯一入口
 ├─ mods/
 │  ├─ README.md
@@ -105,6 +106,7 @@ https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json
 | --- | --- | --- |
 | `catalog/categories.json` | 分类源 | 维护者 |
 | `mods/<category>/<id>/mod.json` | Mod 元数据源 | 提交者 |
+| `catalog/icons/<mod-id>.png` | 可选的方形缩略图（≤128×128 PNG） | 提交者/维护者 |
 | `collections/<id>/collection.json` | 推荐组合元数据源 | 提交者 |
 | `catalog/index.json` | 完整索引 | 只由 `build_catalog.py` 生成 |
 | `schemas/*.json` | 机器可读契约 | 维护者 |
@@ -121,7 +123,7 @@ https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json
 - `schemaVersion`：当前为 `1`；
 - `revision`：内容摘要，不是时间戳；
 - `categories`：分类及其显示名称、说明、顺序；
-- `mods`：完整的 Mod 元数据，启动器无需再逐个请求 `mod.json`；
+- `mods`：完整的 Mod 元数据，启动器无需再逐个请求 `mod.json`；每个 Mod 可带可选的 `icon` 对象（`path`、`sha256`、`size`），`path` 相对 `catalog/`，例如 `icons/uv-vehicles.png`；
 - `collections`：完整的推荐组合元数据。
 
 `revision` 的计算方式是：取不含 `revision` 的索引对象（`schemaVersion`、`categories`、`mods`、`collections`），以键排序、无多余空格、UTF-8 编码的 JSON 计算 SHA-256。启动器可用它判断缓存是否变化；它只证明内容一致，不是发布者签名。
@@ -137,7 +139,8 @@ Mod 字段的完整约束在 [`schemas/mod.schema.json`](../schemas/mod.schema.j
 - `name`、`summary`、`description`：均必须同时有 `zh-CN` 与 `en`；
 - `category`：唯一主分类；
 - `tags`：最多 12 个稳定 slug，用于表达多个侧面；
-- `authors`、`license`、`source`、`homepage`：来源和权利信息。
+- `authors`、`license`、`source`、`homepage`：来源和权利信息；
+- `icon`（可选）：`path`、`sha256`、`size`；是 Mod 图标的方形 PNG 缩略图（推荐 96×96，最大 128×128、256 KiB），不是安装包内的原图。`path` 相对 `catalog/`（即 `index.json` 所在 URL），启动器从当前索引来源解析它。
 
 主分类回答“它主要是什么”，标签回答“它还涉及什么”。一个人机 Mod 的主分类可以是 `gameplay`，同时带 `server`、`ai` 标签，而安装类型仍是服务端插件。
 
@@ -229,6 +232,8 @@ python -m unittest discover -s tests -v
 
 `validate_catalog.py` 校验源文件；`build_catalog.py` 只有在源文件通过后才写入索引；`--check` 语义上要求已提交索引与重新生成的结果逐字节一致。CI 同时运行这三类检查以及单元测试。
 
+`validate_catalog.py` 还会离线检查每个 `icon` 引用的 `catalog/icons/*.png`：文件存在、大小与 SHA-256 和清单一致，并且是正方形、不超过 128×128 像素的 PNG；整个校验不联网。
+
 作者提交前可按[模组作者提交指南](模组作者提交指南.md)使用 `scripts/check_mod_submission.py`。脚本要求清单已位于 `mods/<category>/<id>/mod.json`，复用全仓库校验和索引过期检查；`--package` 可按 `fileName` 自动匹配安装物，也可写成 `ARTIFACT_ID=PATH`，并核对本地最终文件的字节数、SHA-256 和服务端插件 ZIP 的目录安全要求。`--update-package-metadata` 只回填实测大小与摘要，不重建索引。脚本默认不联网，也不执行或解包安装包内容。
 
 发布流程：
@@ -267,6 +272,7 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 3. 主来源失败时先保留有效缓存，再尝试备用来源；备用索引同样必须完整有效。
 4. 界面只使用已提交到本地的那一份索引；刷新失败不能清空当前列表。
 5. 不对整个仓库执行 clone、pull 或按目录枚举，也不在启动时下载所有 Mod。
+6. 缩略图只在对应卡片可见时按需加载：`icon.path` 相对当前生效的索引 URL 解析（GitHub 主源与 CNB 镜像分别使用自己的 `catalog/icons/`），校验大小和 SHA-256 后按摘要缓存；缺失、下载或解码失败时回退为分类占位，不阻断目录浏览或 Mod 下载。
 
 ### 6.3 下载与状态
 
@@ -350,6 +356,7 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 - 不在清单中存放令牌、Cookie、账号信息、个人路径或联系信息。
 - 不自动运行下载的可执行文件、脚本和插件配置片段。服务端插件会在服务器上执行代码，安装前必须让用户知道来源和权限。
 - 第三方 Mod 的许可证、署名和再分发授权独立于本仓库的 GPLv3。未获授权的资源不能因为“只是列一个地址”就默认可以收录。
+- `icon` 缩略图取自 Mod 图标，仍受对应 Mod 作者的权利和许可约束；它只用于目录展示，不构成对 Mod 内容或游戏资源的再分发授权。
 - 启动器和 Mod 只允许用于 TONGA 服务器与已获得授权的私有局域网环境，禁止用于官方服务器或官方社区服务器；仓库不提供绕过反作弊或访问控制的能力。
 - 日志和错误报告在公开前应隐藏本机路径、IP、账号和令牌。
 
@@ -363,6 +370,6 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 2. 下载校验、本地包缓存、已下载/已安装状态分离；
 3. 服务端插件安装与回滚；Frosty 适配器完成客户端资源包的应用；
 4. 配置档、依赖/互斥/顺序规划、collection、更新与回退；
-5. 需要时再增加索引签名、远程文件可用性定时检查和图片/截图分发。
+5. 需要时再增加索引签名、远程文件可用性定时检查和更大尺寸的截图/预览图分发。
 
 在此之前，先把目录内容和校验流程稳定下来，比在启动器里硬编码 Mod 地址更重要。
