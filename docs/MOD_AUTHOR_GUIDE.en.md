@@ -64,7 +64,7 @@ A server-plugin ZIP must also:
 - contain no symbolic links, device files, or other special entries;
 - exclude player runtime data, local configuration, logs, and secrets.
 
-Host packages on GitHub Releases, object storage, or another HTTPS service you control. The current [CNB mirror](../.github/workflows/sync-to-cnb.yml) mirrors Git references only and does not mirror GitHub Release assets. SHA-256 verifies integrity; it does not prove publisher identity.
+Host packages on GitHub Releases, object storage, or another HTTPS service you control. The [CNB mirror workflow](../.github/workflows/sync-to-cnb.yml) mirrors published GitHub Releases and their assets to CNB. If you do not use GitHub Releases, you must still provide a stable, publicly downloadable HTTPS URL. A mirrored CNB download URL has the form `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>`; only put it in a manifest after confirming the sync completed. Draft Releases are not mirrored, and published assets must not be replaced; SHA-256 verifies integrity, not publisher identity.
 
 ## 4. Add relationships only when needed
 

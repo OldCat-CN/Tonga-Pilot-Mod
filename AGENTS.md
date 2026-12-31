@@ -18,7 +18,7 @@
 6. 一个已发布版本的下载地址和字节内容不可变。修正包时发布新版本，不覆盖旧文件。
 7. 不删除旧版本文件或修改已发布摘要来“修好”索引；回退能力优先于目录干净。
 8. `main` 是默认目录入口，tag 是快照，Release 是文件存储。不要引入需要人工同步的长期 `release` 分支。
-9. 当前 CNB 工作流只镜像 Git 分支和标签，**不镜像 GitHub Release 附件**。不要声称 Release 下载地址已可通过 CNB 获取。
+9. CNB 工作流镜像 Git 分支、标签，以及 GitHub 上已发布的 Release 和附件。以 GitHub 为唯一上游：草稿 Release 不同步；CNB 上的 Release 修改会被下一次同步覆盖，GitHub 删除 Release 或退回草稿时 CNB 对应 Release 会被删除。同步后的下载地址为 `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>`；只有同步成功后才能声称该地址可用。
 10. 分类、Mod 和 Collection 的名称、简介均提供 `zh-CN` 与 `en`；缺少英文内容不是可接受的“稍后补”。
 11. 校验通过只表示数据和引用自洽，不代表游戏内验证、安全审计或官方认可。不要扩大声明范围。
 
@@ -38,6 +38,7 @@
 | `scripts/validate_catalog.py` | 校验所有源文件 |
 | `scripts/build_catalog.py` | 生成索引；`--check` 检查是否过期 |
 | `scripts/check_mod_submission.py` | 作者提交前检查单个 Mod、匹配安装包并可按需回填大小和摘要 |
+| `scripts/sync_releases_to_cnb.py` | 把已发布的 GitHub Release 和附件同步到 CNB |
 | `templates/` | 可复制的 Mod、服务端插件与 Collection 清单模板 |
 | `tests/` | 离线单元测试 |
 | `docs/ARCHITECTURE.md` | 中文架构与协议 |
@@ -46,7 +47,7 @@
 | `docs/MOD_AUTHOR_GUIDE.en.md` | 英文模组作者提交指南 |
 | `assets/branding/` | README 图标 |
 | `.github/workflows/validate-catalog.yml` | PR/推送校验 |
-| `.github/workflows/sync-to-cnb.yml` | GitHub → CNB 引用镜像 |
+| `.github/workflows/sync-to-cnb.yml` | GitHub → CNB 引用、Release 与附件镜像 |
 
 `mod.schema.json`、`collection.schema.json` 与 `catalog.schema.json` 各自保留所需完整定义，不跨文件引用。修改字段时必须同步三份 Schema、模板和测试；生成器会去掉清单里的编辑器专用 `$schema` 字段。
 
@@ -151,7 +152,8 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 ## 校验与 CI
 
 - `.github/workflows/validate-catalog.yml` 在 `mods`、`collections`、`schemas` 等相关路径变化时运行源校验、索引过期检查和单元测试。
-- `.github/workflows/sync-to-cnb.yml` 在推送分支/标签、定时和手动触发时镜像所有分支与标签，不带 Release 附件。
+- `.github/workflows/sync-to-cnb.yml` 在推送分支/标签、Release 事件、每小时定时和手动触发时执行；先镜像所有分支与标签，再在 Release 事件、定时或手动触发时同步已发布的 Release 和附件。GitHub Release 附件的新增/替换/删除不会单独触发 `release` 事件，因此依赖定时全量对齐或手动触发。
+- CNB Release 同步以 GitHub 为准：创建时先建 CNB 草稿，附件对齐后再发布；附件使用永久保留（`ttl=0`）；未变化的附件不重复上传；GitHub 删除或退回草稿的 Release 会从 CNB 删除。同步需要 `CNB_TOKEN` 具备现有 Git 写入权限和 `repo-release:rw`。
 - 校验与镜像由推送独立触发，镜像不会等待校验结果；需要强制合并门禁时，在 GitHub 仓库设置中把 `validate` 设为必需检查。
 - 不要绕过校验直接提交过期索引。`build_catalog.py --check` 要求字节级一致。
 - 若改变校验规则，先补单元测试；不要为了通过测试放宽安全约束。

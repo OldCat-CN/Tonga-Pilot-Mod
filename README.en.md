@@ -77,14 +77,17 @@ A mod can contain both a client resource package and a server plugin. The launch
 ├─ scripts/
 │  ├─ validate_catalog.py      # validate source files
 │  ├─ build_catalog.py         # generate, or --check for staleness
-│  └─ check_mod_submission.py  # author preflight for one mod and local packages
+│  ├─ check_mod_submission.py  # author preflight for one mod and local packages
+│  └─ sync_releases_to_cnb.py  # mirror published GitHub Releases and assets to CNB
 ├─ templates/                  # mod, server-plugin, and collection templates
 ├─ tests/                      # offline validation and generation tests
 ├─ docs/                       # bilingual architecture and author guides
 └─ .github/workflows/          # catalog validation and CNB mirror
 ```
 
-Packages are not committed to `main`. The repository records URLs, byte sizes, and SHA-256 digests only. GitHub Releases may hold packages, but the current CNB workflow mirrors Git branches and tags only; it **does not mirror Release assets**.
+Packages are not committed to `main`. The repository records URLs, byte sizes, and SHA-256 digests only. GitHub Releases hold the package files. Besides branches and tags, the CNB workflow mirrors published GitHub Releases and their assets; draft GitHub Releases are not mirrored. The fixed mirrored download URL is `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>`, which a manifest may use as its domestic download mirror.
+
+CNB is read-only output: manual Release or asset changes made on CNB are overwritten or deleted by the next sync. Deleting a GitHub Release or returning it to draft deletes the corresponding CNB Release. GitHub Release asset uploads, replacements, and removals do not emit a separate `release` event, so the workflow also reconciles hourly and supports manual dispatch. The repository's `CNB_TOKEN` needs the existing Git write access plus `repo-release:rw`.
 
 ## Publishing a mod
 

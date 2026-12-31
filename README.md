@@ -77,14 +77,17 @@
 ├─ scripts/
 │  ├─ validate_catalog.py      # 校验源文件
 │  ├─ build_catalog.py         # 生成索引；--check 检查是否过期
-│  └─ check_mod_submission.py  # 作者提交前检查单个 Mod 和本地安装包
+│  ├─ check_mod_submission.py  # 作者提交前检查单个 Mod 和本地安装包
+│  └─ sync_releases_to_cnb.py  # 同步已发布的 GitHub Release 和附件到 CNB
 ├─ templates/                  # Mod、服务端插件与 Collection 模板
 ├─ tests/                      # 离线校验与生成测试
 ├─ docs/                       # 中英文架构说明与作者指南
 └─ .github/workflows/          # 目录校验与 CNB 镜像
 ```
 
-安装包不提交到 `main`。仓库只记录文件地址、字节数和 SHA-256；GitHub Release 可以作为文件存储，但当前 CNB 工作流只镜像 Git 分支和标签，**不会镜像 Release 附件**。
+安装包不提交到 `main`。仓库只记录文件地址、字节数和 SHA-256；GitHub Release 作为文件存储。CNB 工作流除分支和标签外，还会同步 GitHub 上已发布的 Release 和附件（草稿不同步）。同步后的固定下载地址为 `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>`；需要国内下载镜像时可以在清单中使用它。
+
+CNB 是只读镜像：在 CNB 手动修改 Release 或附件，会在下一次同步时被覆盖或删除；GitHub 删除 Release 或将其退回草稿时，CNB 对应 Release 也会被删除。GitHub Release 附件的新增、替换和删除不会单独触发 `release` 事件，因此工作流除 Release 事件外，还会每小时全量对齐，并支持手动触发。仓库的 `CNB_TOKEN` 需要现有 Git 写入权限和 `repo-release:rw`。
 
 ## 发布一个 Mod
 

@@ -35,11 +35,19 @@ The index may advance with `main`. Every package it references must remain fixed
 
 Do not assume `main` is unchanged between two requests. Cache one complete index and use that snapshot for the operation. The package URL and digest come from that snapshot, not from a fresh read of `main` during download.
 
-### 2.3 Releases hold files, not discovery
+### 2.3 Releases hold files and are mirrored to CNB
 
 GitHub Releases are suitable for `.fbmod` files, plugin ZIPs, and version archives. They are not the catalog discovery mechanism. Tags mark reproducible catalog snapshots.
 
-**The current CNB workflow mirrors Git refs only; it does not upload GitHub Release assets.** A release-only download URL would therefore be unavailable through CNB unless assets are mirrored separately or hosted elsewhere.
+Besides branches and tags, the [CNB mirror workflow](../.github/workflows/sync-to-cnb.yml) mirrors published GitHub Releases (including prereleases) and their assets to the same-name CNB repository. Draft GitHub Releases are not mirrored. For a domestic mirror, a manifest may use the fixed CNB Release URL:
+
+```text
+https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>
+```
+
+GitHub is the sole upstream. Manual Release or asset changes made on CNB are overwritten or deleted by the next sync. Deleting a GitHub Release or returning it to draft deletes the corresponding CNB Release. Deleting a Release does not separately delete its Git tag; the branch and tag mirror still maintains tags. The sync creates CNB releases as drafts, aligns assets, then publishes; assets use permanent retention (`ttl=0`), and unchanged assets are not uploaded again. GitHub Release asset uploads, replacements, and removals do not emit a separate `release` event, so the workflow also reconciles hourly and supports manual dispatch. The repository's `CNB_TOKEN` needs Git write access plus `repo-release:rw`.
+
+Only treat the CNB URL as available after the sync actually succeeds. The manifest still relies on its chosen fixed URL, size, and SHA-256; do not assume a mirror has completed between two requests.
 
 Base endpoints should be configurable in the launcher. A failed primary request may fall back to a still-valid local cache and then to a configured mirror. Never combine categories, mods, and package URLs from different snapshots into one catalog.
 
@@ -71,7 +79,8 @@ Use one `main` entry initially. A trial channel can use a separate index or bran
 │  ├─ catalog_lib.py
 │  ├─ validate_catalog.py
 │  ├─ build_catalog.py
-│  └─ check_mod_submission.py
+│  ├─ check_mod_submission.py
+│  └─ sync_releases_to_cnb.py
 ├─ templates/
 ├─ tests/
 ├─ docs/
@@ -89,7 +98,7 @@ Use one `main` entry initially. A trial channel can use a separate index or bran
 
 Category directories are for maintainers and reviewers. The launcher derives categories, ordering, and localized labels from the index, not from directory names.
 
-Packages are not committed to `main`. Git and the CNB ref mirror handle text well; they are not a durable binary delivery layer, and they do not mirror Release attachments.
+Packages are not committed to `main`. Git and the CNB ref mirror handle text well; they are not a durable binary delivery layer. Release assets are mirrored by the separate Release sync task and do not enter Git history.
 
 ### 3.1 Index contents
 
@@ -200,7 +209,7 @@ To publish:
 2. Upload the package to an immutable HTTPS URL and obtain its real size and SHA-256.
 3. Fill in provenance, license, compatibility, maturity, and artifact-level dependencies, incompatibilities, order constraints, or collection members. Only claim tested versions.
 4. Validate, regenerate, and check the index.
-5. Merge through a pull request after validation. Validation and the CNB mirror run independently on push; the mirror does not wait for validation. Configure branch protection to require `validate`.
+5. Merge through a pull request after validation. Validation runs on relevant pushes and pull requests; the CNB mirror runs independently on pushes, release events, its schedule, and manual dispatch. The mirror does not wait for validation. Configure branch protection to require `validate`.
 
 CI does not download packages by default. A release step may later verify remote size and hash. A green check means the sources and references are self-consistent; it is not a security audit or an in-game acceptance test.
 
@@ -325,6 +334,6 @@ Suggested launcher milestones:
 2. download verification, local package cache, separate installed/applied states;
 3. server plugin install and rollback; Frosty adapter applies client resources;
 4. profiles, dependency/incompatibility/order planning, collections, updates, and rollback;
-5. signatures, scheduled remote-object checks, screenshot hosting, and CNB asset mirroring when needed.
+5. signatures, scheduled remote-object checks, and screenshot hosting when needed.
 
 Stabilizing the catalog and validation before hard-coding mod URLs in the launcher is deliberate.

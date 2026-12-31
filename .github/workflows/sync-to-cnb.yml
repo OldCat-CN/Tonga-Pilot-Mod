@@ -1,17 +1,22 @@
 name: Sync to CNB
 
 # One-way mirror from GitHub to https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod
-# Mirrors every branch and tag (force-updated, no deletions).
-# Release assets are not mirrored; host or mirror them separately.
-# Required repository secret: CNB_TOKEN (CNB access token with repo write).
+# Mirrors every branch and tag (force-updated, no deletions), plus every
+# published GitHub Release and its assets. Draft GitHub Releases are not
+# mirrored. CNB is read-only output: the next run overwrites release metadata
+# and assets, and deletes CNB releases that are no longer published on GitHub.
+# Required repository secret: CNB_TOKEN with Git write access and repo-release:rw.
 
 on:
   push:
     branches: ["**"]
     tags: ["**"]
+  release:
+    types: [published, edited, deleted, released, prereleased, unpublished]
   schedule:
-    # Re-sync once a day in case a push-triggered run was missed.
-    - cron: "37 3 * * *"
+    # Full reconciliation also catches release asset uploads/removals, which do
+    # not emit a GitHub Actions release event. Manual dispatch can run it sooner.
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -73,3 +78,28 @@ jobs:
               push --force "${CNB_REPO_URL}" \
               "${refspecs[@]}" \
               'refs/tags/*:refs/tags/*'
+
+  releases:
+    needs: mirror
+    if: github.event_name == 'release' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Mirror GitHub Releases to CNB
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          CNB_REPO: OldCat-CN/Tonga-Pilot-Mod
+        run: python scripts/sync_releases_to_cnb.py
