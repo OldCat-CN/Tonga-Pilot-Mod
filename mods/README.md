@@ -23,13 +23,16 @@ mods/<category>/<mod-id>/mod.json
 
 分类定义在 [`catalog/categories.json`](../catalog/categories.json)，字段规则见 [`schemas/mod.schema.json`](../schemas/mod.schema.json)，关系与版本约束的完整语义见[架构文档](../docs/ARCHITECTURE.md#44-安装物关系与顺序)。
 
-发布前在仓库根目录执行：
+完整的打包、填写和 PR 流程见 [Mod 作者提交指南](../docs/MOD_AUTHOR_GUIDE.md)。发布前在仓库根目录执行：
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-python scripts/validate_catalog.py
 python scripts/build_catalog.py
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package client-package=dist/my-mod-1.0.0.fbmod
+python scripts/validate_catalog.py
 python scripts/build_catalog.py --check
 ```
+
+`check_mod_submission.py` 也可以省略 `--package`，或为多个安装物重复传入；它不会联网或执行安装包。
 
 不要直接编辑 `catalog/index.json`。完整约束、安装包格式和启动器接入方式见[架构说明](../docs/ARCHITECTURE.md)。

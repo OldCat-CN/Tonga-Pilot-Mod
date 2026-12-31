@@ -1036,3 +1036,23 @@ def validate_generated_catalog(root: Path, catalog: dict[str, Any]) -> list[str]
                 "$.revision: catalog revision does not match its canonical content"
             )
     return errors
+
+
+def catalog_index_errors(root: Path, catalog: dict[str, Any]) -> list[str]:
+    """Check that the committed index is present and current byte for byte."""
+
+    output = root / "catalog" / "index.json"
+    if not output.exists():
+        return [
+            "catalog/index.json is missing; run python scripts/build_catalog.py"
+        ]
+    try:
+        actual = output.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        return [f"cannot read catalog/index.json: {exc}"]
+    if actual != render_json(catalog):
+        return [
+            "catalog/index.json is stale; run python scripts/build_catalog.py "
+            "and commit the result"
+        ]
+    return []

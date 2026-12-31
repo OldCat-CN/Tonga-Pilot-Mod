@@ -76,7 +76,8 @@ GitHub Release 适合保存 `.fbmod`、插件 ZIP 等较大附件，也能作为
 ├─ scripts/
 │  ├─ catalog_lib.py
 │  ├─ validate_catalog.py
-│  └─ build_catalog.py
+│  ├─ build_catalog.py
+│  └─ check_mod_submission.py
 ├─ templates/
 ├─ tests/
 ├─ docs/
@@ -209,6 +210,8 @@ python -m unittest discover -s tests -v
 
 `validate_catalog.py` 校验源文件；`build_catalog.py` 只有在源文件通过后才写入索引；`--check` 语义上要求已提交索引与重新生成的结果逐字节一致。CI 同时运行这三类检查以及单元测试。
 
+作者提交前可按[Mod 作者提交指南](MOD_AUTHOR_GUIDE.md)使用 `scripts/check_mod_submission.py`。脚本要求清单已位于 `mods/<category>/<id>/mod.json`，复用全仓库校验和索引过期检查；传入 `--package ARTIFACT_ID=PATH` 时，还会核对本地最终文件的字节数、SHA-256 和服务端插件 ZIP 的目录安全要求。脚本默认不联网，也不执行或解包安装包内容。
+
 发布流程：
 
 1. 按分类在 `mods/<category>/<id>/mod.json` 新建或更新 Mod 清单，或在 `collections/<id>/collection.json` 新建或更新推荐组合；可复制 `templates/` 中的模板。
@@ -273,9 +276,11 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 
 服务端插件 ZIP 的格式要求：
 
-- 压缩包只有一个顶层目录，名称与 `install.pluginDirectory` 相同；
+- 压缩包可以正常打开，且至少包含一个条目；
+- 压缩包只有一个顶层目录，名称与 `install.pluginDirectory` 相同，所有文件都位于其中；
+- 路径使用 `/` 分隔，不包含绝对路径、盘符、`..`、`.` 或空路径段；
 - 目录内保留插件运行所需文件；
-- 不包含绝对路径、`..`、符号链接或设备文件；
+- 不包含符号链接、设备文件或其他特殊文件；
 - 不把玩家的运行数据或作者本机配置作为覆盖目标。
 
 启动器把内容解压到暂存区，检查后安装到 BFV 的 `plugins\<pluginDirectory>`。`registerInModList: true` 时维护 `plugins\modlist.txt`，按安装物的明确先后约束和 `defaultOrder` 提示排列，并保留用户原有条目；更新时保留插件运行数据、用户配置和已有手动安装，除非用户明确确认替换。只有服务端或房主需要这份插件，玩家客户端不自动安装。

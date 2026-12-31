@@ -76,10 +76,11 @@
 │  └─ catalog.schema.json
 ├─ scripts/
 │  ├─ validate_catalog.py      # 校验源文件
-│  └─ build_catalog.py         # 生成索引；--check 检查是否过期
+│  ├─ build_catalog.py         # 生成索引；--check 检查是否过期
+│  └─ check_mod_submission.py  # 作者提交前检查单个 Mod 和本地安装包
 ├─ templates/                  # Mod、服务端插件与 Collection 模板
 ├─ tests/                      # 离线校验与生成测试
-├─ docs/                       # 中英文架构说明
+├─ docs/                       # 中英文架构说明与作者指南
 └─ .github/workflows/          # 目录校验与 CNB 镜像
 ```
 
@@ -94,15 +95,18 @@
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-python scripts/validate_catalog.py
 python scripts/build_catalog.py
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package client-package=dist/my-mod-1.0.0.fbmod
+python scripts/validate_catalog.py
 python scripts/build_catalog.py --check
 python -m unittest discover -s tests -v
 ```
 
+`check_mod_submission.py` 还会核对本地安装包的大小、SHA-256 和服务端 ZIP 结构；完整用法见 [Mod 作者提交指南](docs/MOD_AUTHOR_GUIDE.md)。
+
 5. 提交 Pull Request。不要手工编辑 `catalog/index.json`；它只由生成脚本维护。
 
-服务端插件的 ZIP 必须只有一个顶层目录，目录名等于清单里的 `install.pluginDirectory`，不能带绝对路径、`..` 或符号链接。字段和打包约定见[架构说明](docs/ARCHITECTURE.md#7-安装与回滚合同)。
+服务端插件的 ZIP 必须只有一个顶层目录，目录名等于清单里的 `install.pluginDirectory`；路径使用 `/`，不能带绝对路径、盘符、`..`、`.`、空路径段、符号链接或特殊文件。字段和打包约定见[架构说明](docs/ARCHITECTURE.md#7-安装与回滚合同)。
 
 ## 启动器如何读取
 
@@ -119,6 +123,7 @@ python -m unittest discover -s tests -v
 
 ## 文档与协作
 
+- [Mod 作者提交指南](docs/MOD_AUTHOR_GUIDE.md)：从打包、填写清单到本地检查和 PR 的完整流程
 - [架构说明](docs/ARCHITECTURE.md)：数据模型、`main` 与 Release 的分工、启动器接入、安装与回滚合同
 - [Architecture](docs/ARCHITECTURE.en.md)：English version of the architecture document
 - [Mod 目录说明](mods/README.md)：提交前需要检查的事项

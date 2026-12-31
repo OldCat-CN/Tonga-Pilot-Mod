@@ -76,10 +76,11 @@ A mod can contain both a client resource package and a server plugin. The launch
 │  └─ catalog.schema.json
 ├─ scripts/
 │  ├─ validate_catalog.py      # validate source files
-│  └─ build_catalog.py         # generate, or --check for staleness
+│  ├─ build_catalog.py         # generate, or --check for staleness
+│  └─ check_mod_submission.py  # author preflight for one mod and local packages
 ├─ templates/                  # mod, server-plugin, and collection templates
 ├─ tests/                      # offline validation and generation tests
-├─ docs/                       # bilingual architecture documents
+├─ docs/                       # bilingual architecture and author guides
 └─ .github/workflows/          # catalog validation and CNB mirror
 ```
 
@@ -94,15 +95,18 @@ Packages are not committed to `main`. The repository records URLs, byte sizes, a
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-python scripts/validate_catalog.py
 python scripts/build_catalog.py
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package client-package=dist/my-mod-1.0.0.fbmod
+python scripts/validate_catalog.py
 python scripts/build_catalog.py --check
 python -m unittest discover -s tests -v
 ```
 
+`check_mod_submission.py` also verifies local package size, SHA-256, and server-plugin ZIP structure; see the [mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md) for full usage.
+
 5. Open a pull request. Do not hand-edit `catalog/index.json`; the build script owns it.
 
-A server-plugin ZIP must have exactly one top-level directory whose name equals `install.pluginDirectory`. It must not contain absolute paths, `..`, or symlinks. See the install contract in the [architecture document](docs/ARCHITECTURE.en.md#7-install-and-rollback-contract).
+A server-plugin ZIP must have exactly one top-level directory whose name equals `install.pluginDirectory`. Paths use `/` and must not contain absolute paths, drive letters, `..`, `.`, empty segments, symlinks, or special files. See the install contract in the [architecture document](docs/ARCHITECTURE.en.md#7-install-and-rollback-contract).
 
 ## How the launcher reads it
 
@@ -119,6 +123,7 @@ For module boundaries, state, rollback, and security boundaries, read:
 
 ## Documentation and collaboration
 
+- [Mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md): packaging, manifest fields, local checks, and the pull request process
 - [Architecture](docs/ARCHITECTURE.en.md): data model, `main` vs. Releases, launcher integration, installation and rollback contract
 - [架构说明](docs/ARCHITECTURE.md): Chinese version
 - [Mod directory notes](mods/README.en.md): checks before submitting

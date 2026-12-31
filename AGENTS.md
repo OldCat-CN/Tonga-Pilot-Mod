@@ -37,10 +37,13 @@
 | `scripts/catalog_lib.py` | 共用校验、构建、摘要逻辑 |
 | `scripts/validate_catalog.py` | 校验所有源文件 |
 | `scripts/build_catalog.py` | 生成索引；`--check` 检查是否过期 |
+| `scripts/check_mod_submission.py` | 作者提交前检查单个 Mod、索引和本地安装包 |
 | `templates/` | 可复制的 Mod、服务端插件与 Collection 清单模板 |
 | `tests/` | 离线单元测试 |
 | `docs/ARCHITECTURE.md` | 中文架构与协议 |
 | `docs/ARCHITECTURE.en.md` | 英文架构与协议 |
+| `docs/MOD_AUTHOR_GUIDE.md` | 中文 Mod 作者提交指南 |
+| `docs/MOD_AUTHOR_GUIDE.en.md` | 英文 Mod 作者提交指南 |
 | `assets/branding/` | README 图标 |
 | `.github/workflows/validate-catalog.yml` | PR/推送校验 |
 | `.github/workflows/sync-to-cnb.yml` | GitHub → CNB 引用镜像 |
@@ -153,6 +156,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 - 不要绕过校验直接提交过期索引。`build_catalog.py --check` 要求字节级一致。
 - 若改变校验规则，先补单元测试；不要为了通过测试放宽安全约束。
 - 默认校验不访问网络。新增联网校验必须是显式步骤，限制目标为 HTTPS，不能执行下载内容。
+- `check_mod_submission.py` 是作者本地预检，复用仓库校验，不上传或提交安装包；修改其行为时同步更新 `tests/test_check_mod_submission.py` 和中英文作者指南。
 
 ## 文档与本地化
 

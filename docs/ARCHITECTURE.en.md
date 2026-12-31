@@ -70,7 +70,8 @@ Use one `main` entry initially. A trial channel can use a separate index or bran
 ├─ scripts/
 │  ├─ catalog_lib.py
 │  ├─ validate_catalog.py
-│  └─ build_catalog.py
+│  ├─ build_catalog.py
+│  └─ check_mod_submission.py
 ├─ templates/
 ├─ tests/
 ├─ docs/
@@ -189,6 +190,8 @@ python -m unittest discover -s tests -v
 
 `validate_catalog.py` checks sources. `build_catalog.py` writes the index only after validation succeeds. `--check` requires the committed index to match regenerated output byte for byte. CI runs all of these checks and the unit tests.
 
+Authors can use `scripts/check_mod_submission.py` as described in the [mod author submission guide](MOD_AUTHOR_GUIDE.en.md). The script requires the manifest at `mods/<category>/<id>/mod.json` and reuses the full repository validation and stale-index checks. With `--package ARTIFACT_ID=PATH`, it also checks the final local file's size, SHA-256, and the server-plugin ZIP layout rules. It does not use the network, run package contents, or extract package contents.
+
 To publish:
 
 1. Create or update `mods/<category>/<id>/mod.json`, or a recommendation at `collections/<id>/collection.json`; start from `templates/` when useful.
@@ -253,9 +256,11 @@ The launcher should use a supported Frosty integration, pin a compatible tool ve
 
 A server plugin ZIP must:
 
-- have exactly one top-level directory whose name equals `install.pluginDirectory`;
+- open successfully and contain at least one entry;
+- have exactly one top-level directory whose name equals `install.pluginDirectory`, containing every file;
+- use `/` path separators, with no absolute path, drive letter, `..`, `.`, or empty path segment;
 - contain the files the plugin needs under that directory;
-- contain no absolute paths, `..`, symlinks, or device files;
+- contain no symlinks, device files, or other special entries;
 - not require overwriting player runtime data or author-local configuration.
 
 Extract to staging, inspect it, then install under BFV `plugins\<pluginDirectory>`. When `registerInModList` is true, maintain `plugins\modlist.txt` using explicit artifact order constraints and `defaultOrder` hints while preserving existing entries. Updates preserve runtime data, user configuration, and manually installed copies unless the user explicitly replaces them. Only the server or host needs this artifact; clients do not install it automatically.

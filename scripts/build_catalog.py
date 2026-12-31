@@ -10,7 +10,7 @@ from pathlib import Path
 from catalog_lib import (
     CatalogError,
     build_catalog,
-    render_json,
+    catalog_index_errors,
     validate_generated_catalog,
     validate_repo,
     write_catalog,
@@ -58,22 +58,11 @@ def main() -> int:
         return 1
 
     output = ROOT / "catalog" / "index.json"
-    expected = render_json(catalog)
     if args.check:
-        if not output.exists():
-            print(
-                "ERROR: catalog/index.json is missing; run "
-                "python scripts/build_catalog.py",
-                file=sys.stderr,
-            )
-            return 1
-        actual = output.read_text(encoding="utf-8")
-        if actual != expected:
-            print(
-                "ERROR: catalog/index.json is stale; run "
-                "python scripts/build_catalog.py and commit the result",
-                file=sys.stderr,
-            )
+        index_errors = catalog_index_errors(ROOT, catalog)
+        if index_errors:
+            for error in index_errors:
+                print(f"ERROR: {error}", file=sys.stderr)
             return 1
         print(
             f"catalog/index.json is current "
