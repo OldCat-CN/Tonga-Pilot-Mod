@@ -33,7 +33,7 @@
     "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
     "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
   },
-  "updatedAt": "2027-01-01T02:28:05+08:00",
+  "updatedAt": "2027-01-01T03:20:07+08:00",
   "publishedAt": "2027-01-01T02:00:18+08:00",
   "channel": "beta",
   "maturity": "experimental",
@@ -52,8 +52,8 @@
       "kind": "fbmod",
       "target": "client",
       "fileName": "VehicleSpecs_Stack_V1.fbmod",
-      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Stack_V1.fbmod",
-      "releaseTag": "bfv-3635338-20261219",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/vehicle-specs-all-v1/VehicleSpecs_Stack_V1.fbmod",
+      "releaseTag": "vehicle-specs-all-v1",
       "size": 611259,
       "sha256": "4eb8a22042520f82239755b84fd796dc5e2a77fb5d4c7ffff2747db941f27235",
       "install": {
@@ -82,7 +82,7 @@
         "en": "Vehicle All-Specializations Guide (Single Vehicle)"
       },
       "fileName": "VehicleSpecs_Single_usage_zh-CN.txt",
-      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Single_usage_zh-CN.txt",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/vehicle-specs-all-v1/VehicleSpecs_Single_usage_zh-CN.txt",
       "size": 1360,
       "sha256": "5ded52ed222b139fe7e96aef6d1afe24d85e60a13cc5954eccc33a63aa39416b",
       "description": {

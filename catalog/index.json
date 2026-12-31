@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "e83b45843db41272aa6343fe945498ddfdcf303f046d996d72c2ff9e80357010",
+  "revision": "a205a9657b8f49e10695dfa17acf9856e9730e32b06750437ea2f261fc4f55f0",
   "categories": [
     {
       "id": "weapons",
@@ -134,7 +134,7 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T02:28:05+08:00",
+      "updatedAt": "2027-01-01T03:20:07+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
       "channel": "beta",
       "maturity": "tested",
@@ -153,8 +153,8 @@
           "kind": "fbmod",
           "target": "client",
           "fileName": "M37_v17_Single_CN.fbmod",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_v17_Single_CN.fbmod",
-          "releaseTag": "bfv-3635338-20261219",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/m37-he-v17-v21/M37_v17_Single_CN.fbmod",
+          "releaseTag": "m37-he-v17-v21",
           "size": 400694,
           "sha256": "a4fe1fdca7f89cbce3bcb0b124149985ae53df8f418a7a3ee95e43b80be1490f",
           "install": {
@@ -208,7 +208,7 @@
             "en": "M37 High-Explosive Usage Guide"
           },
           "fileName": "M37_usage_zh-CN.txt",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_usage_zh-CN.txt",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/m37-he-v17-v21/M37_usage_zh-CN.txt",
           "size": 1133,
           "sha256": "93f4b0840f11d9b26bd7524b9fd4772f969926d1daa55a09f39e208e7a776794",
           "description": {
@@ -254,7 +254,7 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T02:28:05+08:00",
+      "updatedAt": "2027-01-01T03:20:07+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
       "channel": "beta",
       "maturity": "experimental",
@@ -273,8 +273,8 @@
           "kind": "fbmod",
           "target": "client",
           "fileName": "M37_v21_Triple_AAFX_CN.fbmod",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_v21_Triple_AAFX_CN.fbmod",
-          "releaseTag": "bfv-3635338-20261219",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/m37-he-v17-v21/M37_v21_Triple_AAFX_CN.fbmod",
+          "releaseTag": "m37-he-v17-v21",
           "size": 400728,
           "sha256": "62ce751ec1e8a9270c79562c0934a6b0145b2ff61068d2ed1bba8dd9fe6e04c2",
           "install": {
@@ -328,7 +328,7 @@
             "en": "M37 High-Explosive Usage Guide"
           },
           "fileName": "M37_usage_zh-CN.txt",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_usage_zh-CN.txt",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/m37-he-v17-v21/M37_usage_zh-CN.txt",
           "size": 1133,
           "sha256": "93f4b0840f11d9b26bd7524b9fd4772f969926d1daa55a09f39e208e7a776794",
           "description": {
@@ -379,7 +379,7 @@
         "sha256": "0de12aa4177aca3a7f48c04239992f883dc24aad0a9bfd4473e6fc130c9ac278",
         "size": 4357
       },
-      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "updatedAt": "2027-01-01T03:20:07+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
       "channel": "beta",
       "maturity": "experimental",
@@ -398,8 +398,8 @@
           "kind": "fbmod",
           "target": "client",
           "fileName": "Tonga_PIAT380_Lunge4000_V1.fbmod",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_PIAT380_Lunge4000_V1.fbmod",
-          "releaseTag": "bfv-3635338-20261219",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/piat380-lunge4000-v1/Tonga_PIAT380_Lunge4000_V1.fbmod",
+          "releaseTag": "piat380-lunge4000-v1",
           "size": 1046120,
           "sha256": "550d0079e47c2c1a89da74c6fb374f0d6a1d7bdb46135539e8f3d25126ca4782",
           "install": {
@@ -659,7 +659,7 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T02:28:05+08:00",
+      "updatedAt": "2027-01-01T03:20:07+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
       "channel": "beta",
       "maturity": "experimental",
@@ -678,8 +678,8 @@
           "kind": "fbmod",
           "target": "client",
           "fileName": "VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
-          "releaseTag": "bfv-3635338-20261219",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/vehicle-specs-aircraft-pairs-v1/VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
+          "releaseTag": "vehicle-specs-aircraft-pairs-v1",
           "size": 618203,
           "sha256": "1652d28e298eb55d2a1dc25091f6ca373857ad1e05369418f495d0488ef4a482",
           "install": {
@@ -713,7 +713,7 @@
             "en": "Vehicle All-Specializations Guide (Aircraft Pairs)"
           },
           "fileName": "VehicleSpecs_AircraftPairs_usage_zh-CN.txt",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_AircraftPairs_usage_zh-CN.txt",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/vehicle-specs-aircraft-pairs-v1/VehicleSpecs_AircraftPairs_usage_zh-CN.txt",
           "size": 1521,
           "sha256": "2eae486ca74456b2823a474cd7c24ed2569a3359f0616acc26c9751981204e9a",
           "description": {
@@ -759,7 +759,7 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T02:28:05+08:00",
+      "updatedAt": "2027-01-01T03:20:07+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
       "channel": "beta",
       "maturity": "experimental",
@@ -778,8 +778,8 @@
           "kind": "fbmod",
           "target": "client",
           "fileName": "VehicleSpecs_Stack_V1.fbmod",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Stack_V1.fbmod",
-          "releaseTag": "bfv-3635338-20261219",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/vehicle-specs-all-v1/VehicleSpecs_Stack_V1.fbmod",
+          "releaseTag": "vehicle-specs-all-v1",
           "size": 611259,
           "sha256": "4eb8a22042520f82239755b84fd796dc5e2a77fb5d4c7ffff2747db941f27235",
           "install": {
@@ -813,7 +813,7 @@
             "en": "Vehicle All-Specializations Guide (Single Vehicle)"
           },
           "fileName": "VehicleSpecs_Single_usage_zh-CN.txt",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Single_usage_zh-CN.txt",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/vehicle-specs-all-v1/VehicleSpecs_Single_usage_zh-CN.txt",
           "size": 1360,
           "sha256": "5ded52ed222b139fe7e96aef6d1afe24d85e60a13cc5954eccc33a63aa39416b",
           "description": {
@@ -960,7 +960,7 @@
         "sha256": "270e3a62bb5c3c4ddbb42bda79d1ee3232db629d035a933199c9647e44e1e66b",
         "size": 5861
       },
-      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "updatedAt": "2027-01-01T03:20:07+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
       "channel": "beta",
       "maturity": "experimental",
@@ -979,8 +979,8 @@
           "kind": "fbmod",
           "target": "client",
           "fileName": "Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
-          "releaseTag": "bfv-3635338-20261219",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/gadgets-resupply-v1-1/Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
+          "releaseTag": "gadgets-resupply-v1-1",
           "size": 3016850,
           "sha256": "6628a739a561821af9c4471370ff02a50ca174e08a4fecc341f60f5177f6fd8a",
           "install": {
@@ -1070,7 +1070,7 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "updatedAt": "2027-01-01T03:20:07+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
       "channel": "beta",
       "maturity": "experimental",
@@ -1089,8 +1089,8 @@
           "kind": "fbmod",
           "target": "client",
           "fileName": "Tonga_MapSpot_3635338_Public_v02.fbmod",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_MapSpot_3635338_Public_v02.fbmod",
-          "releaseTag": "bfv-3635338-20261219",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/map-spot-v2/Tonga_MapSpot_3635338_Public_v02.fbmod",
+          "releaseTag": "map-spot-v2",
           "size": 8534,
           "sha256": "d8b38c0752444de7e52f7cd7342772d7a6d6789b6a8b4991e5bd9b921d463595",
           "install": {
@@ -1262,7 +1262,7 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T02:28:05+08:00",
+      "updatedAt": "2027-01-01T03:20:07+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
       "channel": "beta",
       "maturity": "experimental",
@@ -1281,8 +1281,8 @@
           "kind": "fbmod",
           "target": "client",
           "fileName": "Tonga_Self_Pouch_AutoRefill_v01.fbmod",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_Self_Pouch_AutoRefill_v01.fbmod",
-          "releaseTag": "bfv-3635338-20261219",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/m37-he-v17-v21/Tonga_Self_Pouch_AutoRefill_v01.fbmod",
+          "releaseTag": "m37-he-v17-v21",
           "size": 11714,
           "sha256": "00ffc5d28d3a36f788216e0a06761e3be93c20515fccdd6f448c43687af85d77",
           "install": {
@@ -1336,7 +1336,7 @@
             "en": "M37 High-Explosive Usage Guide"
           },
           "fileName": "M37_usage_zh-CN.txt",
-          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_usage_zh-CN.txt",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/m37-he-v17-v21/M37_usage_zh-CN.txt",
           "size": 1133,
           "sha256": "93f4b0840f11d9b26bd7524b9fd4772f969926d1daa55a09f39e208e7a776794",
           "description": {

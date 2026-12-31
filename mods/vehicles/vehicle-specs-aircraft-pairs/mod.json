@@ -32,7 +32,7 @@
     "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
     "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
   },
-  "updatedAt": "2027-01-01T02:28:05+08:00",
+  "updatedAt": "2027-01-01T03:20:07+08:00",
   "publishedAt": "2027-01-01T02:00:18+08:00",
   "channel": "beta",
   "maturity": "experimental",
@@ -51,8 +51,8 @@
       "kind": "fbmod",
       "target": "client",
       "fileName": "VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
-      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
-      "releaseTag": "bfv-3635338-20261219",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/vehicle-specs-aircraft-pairs-v1/VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
+      "releaseTag": "vehicle-specs-aircraft-pairs-v1",
       "size": 618203,
       "sha256": "1652d28e298eb55d2a1dc25091f6ca373857ad1e05369418f495d0488ef4a482",
       "install": {
@@ -81,7 +81,7 @@
         "en": "Vehicle All-Specializations Guide (Aircraft Pairs)"
       },
       "fileName": "VehicleSpecs_AircraftPairs_usage_zh-CN.txt",
-      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_AircraftPairs_usage_zh-CN.txt",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/vehicle-specs-aircraft-pairs-v1/VehicleSpecs_AircraftPairs_usage_zh-CN.txt",
       "size": 1521,
       "sha256": "2eae486ca74456b2823a474cd7c24ed2569a3359f0616acc26c9751981204e9a",
       "description": {

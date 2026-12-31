@@ -38,7 +38,7 @@
     "sha256": "0de12aa4177aca3a7f48c04239992f883dc24aad0a9bfd4473e6fc130c9ac278",
     "size": 4357
   },
-  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "updatedAt": "2027-01-01T03:20:07+08:00",
   "publishedAt": "2027-01-01T02:00:18+08:00",
   "channel": "beta",
   "maturity": "experimental",
@@ -57,8 +57,8 @@
       "kind": "fbmod",
       "target": "client",
       "fileName": "Tonga_PIAT380_Lunge4000_V1.fbmod",
-      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_PIAT380_Lunge4000_V1.fbmod",
-      "releaseTag": "bfv-3635338-20261219",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/piat380-lunge4000-v1/Tonga_PIAT380_Lunge4000_V1.fbmod",
+      "releaseTag": "piat380-lunge4000-v1",
       "size": 1046120,
       "sha256": "550d0079e47c2c1a89da74c6fb374f0d6a1d7bdb46135539e8f3d25126ca4782",
       "install": {

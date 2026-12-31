@@ -38,7 +38,7 @@
     "sha256": "270e3a62bb5c3c4ddbb42bda79d1ee3232db629d035a933199c9647e44e1e66b",
     "size": 5861
   },
-  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "updatedAt": "2027-01-01T03:20:07+08:00",
   "publishedAt": "2027-01-01T02:00:18+08:00",
   "channel": "beta",
   "maturity": "experimental",
@@ -57,8 +57,8 @@
       "kind": "fbmod",
       "target": "client",
       "fileName": "Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
-      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
-      "releaseTag": "bfv-3635338-20261219",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/gadgets-resupply-v1-1/Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
+      "releaseTag": "gadgets-resupply-v1-1",
       "size": 3016850,
       "sha256": "6628a739a561821af9c4471370ff02a50ca174e08a4fecc341f60f5177f6fd8a",
       "install": {

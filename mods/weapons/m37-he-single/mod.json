@@ -33,7 +33,7 @@
     "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
     "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
   },
-  "updatedAt": "2027-01-01T02:28:05+08:00",
+  "updatedAt": "2027-01-01T03:20:07+08:00",
   "publishedAt": "2027-01-01T02:00:18+08:00",
   "channel": "beta",
   "maturity": "tested",
@@ -52,8 +52,8 @@
       "kind": "fbmod",
       "target": "client",
       "fileName": "M37_v17_Single_CN.fbmod",
-      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_v17_Single_CN.fbmod",
-      "releaseTag": "bfv-3635338-20261219",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/m37-he-v17-v21/M37_v17_Single_CN.fbmod",
+      "releaseTag": "m37-he-v17-v21",
       "size": 400694,
       "sha256": "a4fe1fdca7f89cbce3bcb0b124149985ae53df8f418a7a3ee95e43b80be1490f",
       "install": {
@@ -102,7 +102,7 @@
         "en": "M37 High-Explosive Usage Guide"
       },
       "fileName": "M37_usage_zh-CN.txt",
-      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_usage_zh-CN.txt",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/m37-he-v17-v21/M37_usage_zh-CN.txt",
       "size": 1133,
       "sha256": "93f4b0840f11d9b26bd7524b9fd4772f969926d1daa55a09f39e208e7a776794",
       "description": {
