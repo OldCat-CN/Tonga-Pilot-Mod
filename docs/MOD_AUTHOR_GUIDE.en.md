@@ -2,7 +2,7 @@
 
 This guide is for authors preparing to submit a mod to the Tonga-Pilot Mod catalog. It covers package publication, completing `mod.json`, local checks, and the pull request process.
 
-简体中文: [MOD_AUTHOR_GUIDE.md](MOD_AUTHOR_GUIDE.md)
+Simplified Chinese: [MOD_AUTHOR_GUIDE.md](MOD_AUTHOR_GUIDE.md)
 
 The complete field and relationship definitions come from [`schemas/mod.schema.json`](../schemas/mod.schema.json), the [architecture document](ARCHITECTURE.en.md), and [`scripts/catalog_lib.py`](../scripts/catalog_lib.py). This guide explains how to satisfy those rules. It does not change the data format and does not mean maintainers have completed a security, rights, or in-game review of a mod.
 

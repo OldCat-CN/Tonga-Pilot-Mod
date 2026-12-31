@@ -23,7 +23,7 @@ mods/<category>/<mod-id>/mod.json
 
 分类定义在 [`catalog/categories.json`](../catalog/categories.json)，字段规则见 [`schemas/mod.schema.json`](../schemas/mod.schema.json)，关系与版本约束的完整语义见[架构文档](../docs/ARCHITECTURE.md#44-安装物关系与顺序)。
 
-完整的打包、填写和 PR 流程见 [Mod 作者提交指南](../docs/MOD_AUTHOR_GUIDE.md)。发布前在仓库根目录执行：
+完整的打包、填写和 PR 流程见 [模组作者提交指南](../docs/MOD_AUTHOR_GUIDE.md)。发布前在仓库根目录执行：
 
 ```powershell
 python -m pip install -r requirements-dev.txt

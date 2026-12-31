@@ -1,8 +1,8 @@
-# Mod 作者提交指南
+# 模组作者提交指南
 
 本文面向准备向 Tonga-Pilot Mod 目录提交作品的 Mod 作者，说明安装包的发布要求、`mod.json` 的填写方法、本地检查流程和 Pull Request 的提交方式。
 
-English: [MOD_AUTHOR_GUIDE.en.md](MOD_AUTHOR_GUIDE.en.md)
+英文版本：[MOD_AUTHOR_GUIDE.en.md](MOD_AUTHOR_GUIDE.en.md)
 
 字段和关系的完整定义以 [`schemas/mod.schema.json`](../schemas/mod.schema.json)、[架构说明](ARCHITECTURE.md)和 [`scripts/catalog_lib.py`](../scripts/catalog_lib.py) 为准。本指南说明作者应如何满足这些规范；它不改变数据结构，也不代表维护者已对某个 Mod 完成安全、权利或游戏内验证。
 
