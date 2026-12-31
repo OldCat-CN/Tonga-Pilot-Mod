@@ -210,7 +210,7 @@ python -m unittest discover -s tests -v
 
 `validate_catalog.py` 校验源文件；`build_catalog.py` 只有在源文件通过后才写入索引；`--check` 语义上要求已提交索引与重新生成的结果逐字节一致。CI 同时运行这三类检查以及单元测试。
 
-作者提交前可按[模组作者提交指南](MOD_AUTHOR_GUIDE.md)使用 `scripts/check_mod_submission.py`。脚本要求清单已位于 `mods/<category>/<id>/mod.json`，复用全仓库校验和索引过期检查；传入 `--package ARTIFACT_ID=PATH` 时，还会核对本地最终文件的字节数、SHA-256 和服务端插件 ZIP 的目录安全要求。脚本默认不联网，也不执行或解包安装包内容。
+作者提交前可按[模组作者提交指南](模组作者提交指南.md)使用 `scripts/check_mod_submission.py`。脚本要求清单已位于 `mods/<category>/<id>/mod.json`，复用全仓库校验和索引过期检查；传入 `--package ARTIFACT_ID=PATH` 时，还会核对本地最终文件的字节数、SHA-256 和服务端插件 ZIP 的目录安全要求。脚本默认不联网，也不执行或解包安装包内容。
 
 发布流程：
 

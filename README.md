@@ -102,7 +102,7 @@ python scripts/build_catalog.py --check
 python -m unittest discover -s tests -v
 ```
 
-`check_mod_submission.py` 还会核对本地安装包的大小、SHA-256 和服务端 ZIP 结构；完整用法见 [模组作者提交指南](docs/MOD_AUTHOR_GUIDE.md)。
+`check_mod_submission.py` 还会核对本地安装包的大小、SHA-256 和服务端 ZIP 结构；完整用法见 [模组作者提交指南](docs/模组作者提交指南.md)。
 
 5. 提交 Pull Request。不要手工编辑 `catalog/index.json`；它只由生成脚本维护。
 
@@ -123,7 +123,7 @@ python -m unittest discover -s tests -v
 
 ## 文档与协作
 
-- [模组作者提交指南](docs/MOD_AUTHOR_GUIDE.md)：从打包、填写清单到本地检查和 PR 的完整流程
+- [模组作者提交指南](docs/模组作者提交指南.md)：从打包、填写清单到本地检查和 PR 的完整流程
 - [架构说明](docs/ARCHITECTURE.md)：数据模型、`main` 与 Release 的分工、启动器接入、安装与回滚合同
 - [Architecture](docs/ARCHITECTURE.en.md)：English version of the architecture document
 - [Mod 目录说明](mods/README.md)：提交前需要检查的事项

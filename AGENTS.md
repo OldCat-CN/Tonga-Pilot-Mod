@@ -42,7 +42,7 @@
 | `tests/` | 离线单元测试 |
 | `docs/ARCHITECTURE.md` | 中文架构与协议 |
 | `docs/ARCHITECTURE.en.md` | 英文架构与协议 |
-| `docs/MOD_AUTHOR_GUIDE.md` | 中文模组作者提交指南 |
+| `docs/模组作者提交指南.md` | 中文模组作者提交指南 |
 | `docs/MOD_AUTHOR_GUIDE.en.md` | 英文模组作者提交指南 |
 | `assets/branding/` | README 图标 |
 | `.github/workflows/validate-catalog.yml` | PR/推送校验 |
