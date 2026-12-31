@@ -1,0 +1,74 @@
+name: Sync to CNB
+
+# One-way mirror from GitHub to https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod
+# Mirrors every branch and tag (force-updated, no deletions).
+# Required repository secret: CNB_TOKEN (CNB access token with repo write).
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  schedule:
+    # Re-sync once a day in case a push-triggered run was missed.
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: cnb-mirror
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Mirror branches and tags to CNB
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          CNB_REPO_URL: https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod.git
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+
+          if [ -z "${CNB_TOKEN:-}" ]; then
+            echo "::error::Repository secret CNB_TOKEN is missing. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+          # Fetch every branch and tag with full history.
+          git fetch origin --prune --tags '+refs/heads/*:refs/remotes/origin/*'
+
+          # Build explicit refspecs and skip origin/HEAD (a symref, not a branch),
+          # otherwise it would be mirrored as a branch literally named "HEAD".
+          refspecs=()
+          while IFS= read -r ref; do
+            name="${ref#refs/remotes/origin/}"
+            if [ "${name}" = "HEAD" ]; then
+              continue
+            fi
+            refspecs+=("${ref}:refs/heads/${name}")
+          done < <(git for-each-ref --format='%(refname)' refs/remotes/origin)
+
+          if [ "${#refspecs[@]}" -eq 0 ]; then
+            echo "::error::No branches found to mirror."
+            exit 1
+          fi
+
+          # CNB HTTPS auth: username is always "cnb", password is the access token.
+          # Send it as a header so the token never appears in the remote URL.
+          AUTH="$(printf 'cnb:%s' "${CNB_TOKEN}" | base64 | tr -d '\n')"
+          git -c credential.helper= \
+              -c "http.extraHeader=Authorization: Basic ${AUTH}" \
+              push --force "${CNB_REPO_URL}" \
+              "${refspecs[@]}" \
+              'refs/tags/*:refs/tags/*'
