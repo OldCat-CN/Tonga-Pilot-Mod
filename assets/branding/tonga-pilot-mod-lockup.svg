@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" width="800" height="240" role="img" aria-labelledby="title desc">
+  <title id="title">Tonga-Pilot Mod</title>
+  <desc id="desc">The original Tonga-Pilot TP and V icon, the original TONGA PILOT wordmark, and a slanted ember-orange MOD HUD badge at the upper right of the wordmark.</desc>
+  <metadata>Tonga-Pilot icon and wordmark: OldCat-CN/Tonga-Pilot (GPL-3.0). Wordmark letterforms: Chakra Petch Bold by The Chakra Petch Project Authors, SIL Open Font License 1.1. See SOURCE.md and ChakraPetch-OFL.txt in this directory.</metadata>
+
+  <defs>
+    <linearGradient id="modHudFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD795"/>
+      <stop offset="0.48" stop-color="#FFA24A"/>
+      <stop offset="1" stop-color="#EF6A24"/>
+    </linearGradient>
+    <filter id="modHudShadow" x="-30%" y="-50%" width="160%" height="200%">
+      <feDropShadow dx="0" dy="3.2" stdDeviation="3.2" flood-color="#000000" flood-opacity="0.36"/>
+    </filter>
+  </defs>
+
+  <!-- Original Tonga-Pilot launcher icon -->
+  <svg x="8" y="20" width="200" height="200" viewBox="0 0 512 512">
+    <defs>
+      <linearGradient id="tileFill" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0D2636"/>
+        <stop offset="0.46" stop-color="#07141E"/>
+        <stop offset="1" stop-color="#02070C"/>
+      </linearGradient>
+      <radialGradient id="tileCool" cx="0.3" cy="0.18" r="0.88">
+        <stop offset="0" stop-color="#22D6F2" stop-opacity="0.32"/>
+        <stop offset="0.5" stop-color="#0A6E8B" stop-opacity="0.1"/>
+        <stop offset="1" stop-color="#02070C" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="tileBlue" cx="0.84" cy="0.86" r="0.7">
+        <stop offset="0" stop-color="#2C6BFF" stop-opacity="0.2"/>
+        <stop offset="0.45" stop-color="#173C8F" stop-opacity="0.06"/>
+        <stop offset="1" stop-color="#02070C" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="tileAura" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#3DDBF4" stop-opacity="0.11"/>
+        <stop offset="0.58" stop-color="#1B91B0" stop-opacity="0.05"/>
+        <stop offset="1" stop-color="#02070C" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="tileEdge" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#B8F8FF" stop-opacity="0.74"/>
+        <stop offset="0.45" stop-color="#3AC7DD" stop-opacity="0.38"/>
+        <stop offset="1" stop-color="#1B4A8C" stop-opacity="0.55"/>
+      </linearGradient>
+      <linearGradient id="tFill" gradientUnits="userSpaceOnUse" x1="56" y1="78" x2="432" y2="360">
+        <stop offset="0" stop-color="#E8FAFF"/>
+        <stop offset="0.4" stop-color="#C6F8FF"/>
+        <stop offset="0.75" stop-color="#8AEDFF"/>
+        <stop offset="1" stop-color="#5FE4FA"/>
+      </linearGradient>
+      <linearGradient id="vFill" gradientUnits="userSpaceOnUse" x1="90" y1="186" x2="432" y2="464">
+        <stop offset="0" stop-color="#FFB45C"/>
+        <stop offset="0.32" stop-color="#FF8A36"/>
+        <stop offset="0.66" stop-color="#FA7428"/>
+        <stop offset="0.88" stop-color="#EE5A1E"/>
+        <stop offset="1" stop-color="#D54A18"/>
+      </linearGradient>
+      <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M32 0H0V32" fill="none" stroke="#8CEBFF" stroke-opacity="0.045" stroke-width="1"/>
+      </pattern>
+      <clipPath id="tileClip">
+        <rect x="8" y="8" width="496" height="496" rx="112"/>
+      </clipPath>
+    </defs>
+
+    <g clip-path="url(#tileClip)">
+      <rect x="8" y="8" width="496" height="496" fill="url(#tileFill)"/>
+      <rect x="8" y="8" width="496" height="496" fill="url(#tileCool)"/>
+      <rect x="8" y="8" width="496" height="496" fill="url(#tileBlue)"/>
+      <rect x="8" y="8" width="496" height="496" fill="url(#grid)"/>
+      <ellipse cx="256" cy="256" rx="232" ry="224" fill="url(#tileAura)"/>
+      <path d="M8 8H286L8 286Z" fill="#D0FBFF" fill-opacity="0.022"/>
+    </g>
+    <rect x="8" y="8" width="496" height="496" rx="112" fill="none" stroke="url(#tileEdge)" stroke-width="2.5"/>
+    <path d="M62 24H450L488 62V450L450 488H62L24 450V62Z" fill="none" stroke="#B5F7FF" stroke-opacity="0.17" stroke-width="1.4"/>
+
+    <g transform="translate(0 -10)">
+      <g transform="translate(0 8)" opacity="0.55" fill="#001019">
+        <path d="M42.5 194V239.5L226 456H286L469.5 239.5V194H435.5L256 411L76.5 194Z"/>
+        <path d="M54 83H230V146H176V266L108 185V146H54Z"/>
+        <path d="M259 83H412L454 125V153L388 236H323V276L259 350Z M323 134H396V150L362 186H323Z" fill-rule="evenodd"/>
+      </g>
+
+      <path d="M42.5 194V239.5L226 456H286L469.5 239.5V194H435.5L256 411L76.5 194Z" fill="url(#vFill)"/>
+      <path d="M54 83H230V146H176V266L108 185V146H54Z" fill="url(#tFill)"/>
+      <path d="M259 83H412L454 125V153L388 236H323V276L259 350Z M323 134H396V150L362 186H323Z" fill="url(#tFill)" fill-rule="evenodd"/>
+
+      <g fill="none" stroke="#FFFFFF" stroke-linecap="butt">
+        <path d="M54 83H230" stroke-opacity="0.36" stroke-width="1.5"/>
+        <path d="M259 83H412L454 125V153" stroke-opacity="0.28" stroke-width="1.4"/>
+        <path d="M42.5 194H76.5" stroke="#FFE9C6" stroke-opacity="0.42" stroke-width="1.5"/>
+        <path d="M435.5 194H469.5" stroke="#FFE9C6" stroke-opacity="0.42" stroke-width="1.5"/>
+        <path d="M42.5 194V239.5" stroke="#FFD1A0" stroke-opacity="0.28" stroke-width="1.2"/>
+        <path d="M469.5 194V239.5" stroke="#FFD1A0" stroke-opacity="0.28" stroke-width="1.2"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- Original TONGA // PILOT wordmark, unchanged -->
+  <svg x="236" y="88.412" width="500" height="63.176" viewBox="0 12 886.4 112">
+    <defs>
+      <linearGradient id="cyan" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F3FDFF"/>
+        <stop offset="0.48" stop-color="#B9F7FF"/>
+        <stop offset="1" stop-color="#44D8F0"/>
+      </linearGradient>
+      <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFC977"/>
+        <stop offset="0.45" stop-color="#FF9A41"/>
+        <stop offset="1" stop-color="#E4551B"/>
+      </linearGradient>
+      <linearGradient id="underline" gradientUnits="userSpaceOnUse" x1="24" y1="120" x2="862.4" y2="120">
+        <stop offset="0" stop-color="#34D2EA"/>
+        <stop offset="0.34" stop-color="#34D2EA"/>
+        <stop offset="0.44" stop-color="#8FE9F2"/>
+        <stop offset="0.50" stop-color="#FFE9C4"/>
+        <stop offset="0.56" stop-color="#FFB15C"/>
+        <stop offset="0.66" stop-color="#F58A33"/>
+        <stop offset="1" stop-color="#F27C2B"/>
+      </linearGradient>
+    </defs>
+    <path d="M24.00 120.00H862.40" stroke="url(#underline)" stroke-width="2.5" stroke-linecap="square"/>
+    <g transform="translate(24.00 0) skewX(-6)" stroke="#03101A" stroke-width="7" stroke-linejoin="round" paint-order="stroke">
+      <path d="M26.88 33.8H1.8V20H68.28V33.8H43.2V104H26.88Z" fill="url(#cyan)"/>
+      <path d="M80.68 90.2V33.8L94.48 20H137.68L151.48 33.8V90.2L137.68 104H94.48ZM129.04 90.08 135.16 83.96V40.04L129.04 33.92H103.12L97 40.04V83.96L103.12 90.08Z" fill="url(#cyan)"/>
+      <path d="M169.88 20H184.52L221.96 77H222.2V20H237.92V104H223.28L185.84 47.12H185.6V104H169.88Z" fill="url(#cyan)"/>
+      <path d="M256.32 90.2V33.8L270.12 20H311.88L325.44 33.56V46.4H309.12V39.56L303.48 33.92H278.76L272.64 40.04V83.96L278.76 90.08H303.72L309.6 84.2V71.12H291.6V57.2H325.44V90.2L311.64 104H270.12Z" fill="url(#cyan)"/>
+      <path d="M366.16 20H381.04L411.76 104H395.2L388.36 85.4H358.84L352 104H335.44ZM384.76 71.96 373.6 40.04H373.36L362.56 71.96Z" fill="url(#cyan)"/>
+      <path d="M456.36 20.00L466.36 20.00L448.36 104.00L438.36 104.00Z" fill="url(#orange)"/>
+      <path d="M471.36 20.00L481.36 20.00L463.36 104.00L453.36 104.00Z" fill="url(#orange)"/>
+      <path d="M498.16 20H550.84L563.68 32.96V62.36L550.72 75.44H514.48V104H498.16ZM543.4 61.76 547.6 57.56V37.88L543.4 33.68H514.48V61.76Z" fill="url(#orange)"/>
+      <path d="M580.28 20H596.6V104H580.28Z" fill="url(#orange)"/>
+      <path d="M616.8 20H633.12V90.2H675.12V104H616.8Z" fill="url(#orange)"/>
+      <path d="M686.92 90.2V33.8L700.72 20H743.92L757.72 33.8V90.2L743.92 104H700.72ZM735.28 90.08 741.4 83.96V40.04L735.28 33.92H709.36L703.24 40.04V83.96L709.36 90.08Z" fill="url(#orange)"/>
+      <path d="M795.2 33.8H770.12V20H836.6V33.8H811.52V104H795.2Z" fill="url(#orange)"/>
+    </g>
+  </svg>
+
+  <!-- MOD HUD tab: text is converted to outlines; no font is required to render this file. -->
+  <g filter="url(#modHudShadow)">
+    <rect x="711.2" y="63.2" width="73.5" height="34.4" rx="5.2" fill="none" stroke="#FFB85E" stroke-opacity="0.25" stroke-width="1.5" transform="translate(748.7 80.4) skewX(-13) translate(-748.7 -80.4)"/>
+    <rect x="713.9" y="64.9" width="69.6" height="31" rx="4.3" fill="#03101A" transform="translate(748.7 80.4) skewX(-13) translate(-748.7 -80.4)"/>
+    <rect x="716.4" y="67.4" width="64.6" height="26" rx="3.6" fill="url(#modHudFill)" transform="translate(748.7 80.4) skewX(-13) translate(-748.7 -80.4)"/>
+  </g>
+  <path fill="#06131C" transform="translate(727.904 86.788) scale(0.01825)" d="M65 -700H191L399 -248H401L610 -700H736V0H605V-426H603L442 -98H358L198 -426H196V0H65ZM901 -115V-585L1016 -700H1376L1491 -585V-115L1376 0H1016ZM1304 -116 1355 -167V-533L1304 -584H1088L1037 -533V-167L1088 -116ZM1656 -700H2104L2224 -580V-120L2104 0H1656ZM2037 -116 2088 -167V-533L2037 -584H1792V-116Z"/>
+</svg>
