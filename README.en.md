@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/branding/tonga-pilot-mod-lockup.svg" alt="Tonga-Pilot Mod" width="720">
+  <img src="assets/branding/launcher-icon.svg" alt="Tonga-Pilot icon" width="78" height="78"> <img src="assets/branding/tonga-pilot-mod-wordmark.svg" alt="TONGA PILOT MOD" width="680">
 </h1>
 
 <p align="center">A mod catalog and distribution specification for the Battlefield V TONGA ecosystem, giving the <a href="https://github.com/OldCat-CN/Tonga-Pilot">Tonga-Pilot</a> launcher a verifiable, categorized, extensible foundation for one-click acquisition.</p>

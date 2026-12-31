@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/branding/tonga-pilot-mod-lockup.svg" alt="Tonga-Pilot Mod" width="720">
+  <img src="assets/branding/launcher-icon.svg" alt="Tonga-Pilot 图标" width="78" height="78"> <img src="assets/branding/tonga-pilot-mod-wordmark.svg" alt="TONGA PILOT MOD" width="680">
 </h1>
 
 <p align="center">面向《战地 5》TONGA 生态的 Mod 目录与分发规范，为 <a href="https://github.com/OldCat-CN/Tonga-Pilot">Tonga-Pilot</a> 启动器提供可校验、可分类、可扩展的一键获取基础。</p>
