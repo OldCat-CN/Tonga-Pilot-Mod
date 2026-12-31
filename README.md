@@ -1,0 +1,131 @@
+<h1 align="center">
+  <img src="assets/branding/icon.svg" alt="Tonga-Pilot Mod 图标" width="82"> <br>
+  Tonga-Pilot Mod
+</h1>
+
+<p align="center">面向《战地 5》TONGA 生态的 Mod 目录与分发规范，为 <a href="https://github.com/OldCat-CN/Tonga-Pilot">Tonga-Pilot</a> 启动器提供可校验、可分类、可扩展的一键获取基础。</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="GPL-3.0 license"></a>
+  <img src="https://img.shields.io/badge/catalog%20schema-v1-22c55e.svg" alt="Catalog schema v1">
+  <a href="https://github.com/OldCat-CN/Tonga-Pilot-Mod/actions/workflows/validate-catalog.yml"><img src="https://github.com/OldCat-CN/Tonga-Pilot-Mod/actions/workflows/validate-catalog.yml/badge.svg?branch=main" alt="Validate catalog"></a>
+  <img src="https://img.shields.io/badge/for-Tonga--Pilot-f59e0b.svg" alt="For Tonga-Pilot">
+</p>
+
+<p align="center">
+  <strong>简体中文</strong> | <a href="README.en.md">English</a>
+</p>
+
+> [!NOTE]
+> **当前状态**：仓库已具备分类、清单 Schema、索引生成器、CI 校验和发布规范，但还没有收录正式 Mod。Tonga-Pilot 的 Mod 分类页面与安装器仍待接入；本仓库本身不会安装 Mod，也不会修改游戏文件。
+
+## 这是什么
+
+- **一份机器可读目录**：启动器只读取一个 [`catalog/index.json`](catalog/index.json)，不需要克隆仓库或枚举文件夹。
+- **一套可校验的数据契约**：每个 Mod 在 `mods/<分类>/<id>/` 中维护清单，CI 检查分类、版本、依赖、文件名、下载信息和索引是否一致。
+- **一个清晰的分发边界**：元数据留在 `main`，安装包放在不可变 HTTPS 地址，启动器下载后校验大小与 SHA-256。
+- **一套可回退的规则**：区分“已下载、已安装、已启用、已应用”，安装失败时恢复旧文件和旧配置。
+- **一份中英文社区规范**：分类、Mod 名称、简介和兼容性说明都可同时提供中文与英文。
+
+这个仓库不包含启动器源码、Frosty 运行时、TONGA 二进制或游戏本体。
+
+## 分类
+
+分类用于浏览，安装方式另行描述。一个 Mod 只属于一个主分类，跨领域信息用标签表达。
+
+| 分类 | 适合放什么 |
+| --- | --- |
+| **武器与步兵** | 步兵武器、配件、配备、弹药与兵种装备 |
+| **载具** | 新载具、载具武器、乘员与槽位、操控、装备和容量 |
+| **地图与模式** | 地图变体、天气与时间、目标与出生点、模式规则 |
+| **角色与外观** | 阵营、角色、制服、皮肤、旗帜和外观替换 |
+| **玩法与人机** | 人机、平衡、重生、进度、经济和综合机制 |
+| **画面与音效** | 光照、贴图、模型替换、特效、音效和语音 |
+| **界面与体验** | HUD、菜单、输入、界面和易用性改进 |
+| **服务端与工具** | 服务端插件、管理工具、安装器和辅助程序 |
+
+综合整合包未来使用独立的 Collection 或 Preset 表达，不作为并列的主分类。完整分类标识见 [`catalog/categories.json`](catalog/categories.json) 与[架构说明](docs/ARCHITECTURE.md#8-分类体系)。
+
+## 安装物类型
+
+| 类型 | 目标 | 启动器如何处理 |
+| --- | --- | --- |
+| `fbmod` → `frosty-pack` | 客户端 | 经支持的 Frosty 适配层创建 Pack、编译并应用；缓存文件本身不等于生效 |
+| `tonga-plugin` → `tonga-plugin` | 服务端 | 校验 ZIP，解压到 `plugins`，按需维护 `modlist.txt`；玩家客户端无需安装 |
+| `external-tool` → `manual` | 无 | 只展示来源、说明和校验信息，由用户自行安装与运行 |
+| `manual-archive` → `manual` | 无 | 无法可靠自动安装的压缩包，不伪装成自动安装 |
+
+一个 Mod 可以同时声明客户端资源包和服务端插件。启动器必须分别解析、分别安装，并分别处理失败与回滚。
+
+## 仓库结构
+
+```text
+.
+├─ catalog/
+│  ├─ categories.json          # 分类源：名称、说明、顺序
+│  └─ index.json               # 生成产物：启动器唯一读取入口
+├─ mods/
+│  └─ <category>/<mod-id>/
+│     └─ mod.json              # 维护者编写的 Mod 清单
+├─ schemas/
+│  ├─ categories.schema.json
+│  ├─ mod.schema.json
+│  └─ catalog.schema.json
+├─ scripts/
+│  ├─ validate_catalog.py      # 校验源文件
+│  └─ build_catalog.py         # 生成索引；--check 检查是否过期
+├─ templates/                  # fbmod 与服务端插件清单模板
+├─ tests/                      # 离线校验与生成测试
+├─ docs/                       # 中英文架构说明
+└─ .github/workflows/          # 目录校验与 CNB 镜像
+```
+
+安装包不提交到 `main`。仓库只记录文件地址、字节数和 SHA-256；GitHub Release 可以作为文件存储，但当前 CNB 工作流只镜像 Git 分支和标签，**不会镜像 Release 附件**。
+
+## 发布一个 Mod
+
+1. 将安装包上传到固定 HTTPS 地址，记录真实文件大小和 SHA-256。
+2. 复制 [`templates/fbmod-mod.json`](templates/fbmod-mod.json) 或 [`templates/tonga-plugin-mod.json`](templates/tonga-plugin-mod.json)，放到 `mods/<category>/<id>/mod.json`。目录名必须与清单的 `category`、`id` 一致。
+3. 填写中英文名称与简介、作者、来源、许可证、测试过的兼容版本、依赖与冲突。替换模板中的全部示例域名、大小、暂存哈希和占位文本。
+4. 在仓库根目录执行：
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python scripts/validate_catalog.py
+python scripts/build_catalog.py
+python scripts/build_catalog.py --check
+python -m unittest discover -s tests -v
+```
+
+5. 提交 Pull Request。不要手工编辑 `catalog/index.json`；它只由生成脚本维护。
+
+服务端插件的 ZIP 必须只有一个顶层目录，目录名等于清单里的 `install.pluginDirectory`，不能带绝对路径、`..` 或符号链接。字段和打包约定见[架构说明](docs/ARCHITECTURE.md#7-安装与回滚合同)。
+
+## 启动器如何读取
+
+启动器应通过静态文件获取 `catalog/index.json`，使用 `ETag` / `If-None-Match` 缓存，校验 `schemaVersion` 与 `revision` 后整体替换缓存。列表只使用一份完整索引；下载时始终采用该索引中的固定地址、大小和哈希，不在下载途中重新读取 `main`。
+
+启动器不应在每次启动时克隆目录或下载全部 Mod。推荐流程是：
+
+> 浏览分类 → 选择 Mod → 解析依赖与冲突 → 下载并校验 → 确认应用 → 关闭游戏 → 通过适配器安装 → 启动游戏
+
+完整模块划分、状态机、回滚和安全边界见：
+
+- [架构说明（简体中文）](docs/ARCHITECTURE.md)
+- [Architecture (English)](docs/ARCHITECTURE.en.md)
+
+## 文档与协作
+
+- [架构说明](docs/ARCHITECTURE.md)：数据模型、`main` 与 Release 的分工、启动器接入、安装与回滚合同
+- [Architecture](docs/ARCHITECTURE.en.md)：English version of the architecture document
+- [Mod 目录说明](mods/README.md)：提交前需要检查的事项
+- [AGENTS.md](AGENTS.md)：面向自动化协作者与维护者的操作约束
+- [GitHub 仓库](https://github.com/OldCat-CN/Tonga-Pilot-Mod) · [CNB 镜像](https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod)
+
+提交前请确认：没有提交安装包或运行数据；没有占位 URL、占位哈希或捏造的测试范围；第三方 Mod 有明确的来源和许可证；中英文说明都已更新。
+
+## 使用边界与许可
+
+本仓库及其配套启动器仅允许用于 TONGA 服务器与已获得授权的私有局域网环境，严禁用于《战地 5》官方服务器或官方社区服务器。仓库不提供绕过反作弊、访问控制或服务条款的能力。
+
+本仓库原创的目录规范、Schema、脚本和文档采用 [GNU GPL v3.0](LICENSE)。《战地 5》、Frosty、TONGA、Tonga-Pilot 及第三方 Mod 分别遵循各自的权利与许可；本仓库的许可证不会自动覆盖第三方 Mod，也不会授予游戏资源的再分发权。

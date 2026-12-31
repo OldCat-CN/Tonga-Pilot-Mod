@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Validate category and mod source files without changing the repository."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from catalog_lib import CatalogError, validate_repo
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def main() -> int:
+    try:
+        errors = validate_repo(ROOT)
+    except CatalogError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}", file=sys.stderr)
+        print(
+            f"\nCatalog validation failed with {len(errors)} error(s).",
+            file=sys.stderr,
+        )
+        return 1
+    mod_count = len(list((ROOT / "mods").glob("*/*/mod.json")))
+    print(f"Catalog sources are valid ({mod_count} mod(s)).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

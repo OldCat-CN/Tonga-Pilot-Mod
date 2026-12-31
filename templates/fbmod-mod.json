@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "replace-with-mod-id",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "替换为 Mod 中文名称",
+    "en": "Replace with the English mod name"
+  },
+  "summary": {
+    "zh-CN": "用一句话说明这个 Mod 改变了什么，以及适合谁使用。",
+    "en": "One sentence about what the mod changes and who it is for."
+  },
+  "description": {
+    "zh-CN": "填写玩法、安装方式、已知限制和测试范围。发布前请替换所有示例值、URL 与校验值。",
+    "en": "Describe gameplay, installation, known limitations, and test coverage. Replace every example value, URL, and digest before publishing."
+  },
+  "category": "gameplay",
+  "tags": [
+    "example"
+  ],
+  "authors": [
+    "Replace with author name"
+  ],
+  "license": {
+    "name": "Replace with the mod license",
+    "spdx": "MIT",
+    "url": "https://example.com/license"
+  },
+  "source": {
+    "url": "https://example.com/source"
+  },
+  "updatedAt": "2026-01-01T00:00:00Z",
+  "channel": "beta",
+  "maturity": "experimental",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3564730"
+    ],
+    "frostyVersions": [
+      "1.0.6.3"
+    ],
+    "pilot": ">=1.0.0",
+    "notes": {
+      "zh-CN": "示例兼容范围，请按实际测试结果修改。",
+      "en": "Example compatibility range; replace it with the actual tested range."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "client-package",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "replace-with-mod-id-1.0.0.fbmod",
+      "url": "https://example.com/packages/replace-with-mod-id-1.0.0.fbmod",
+      "size": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "install": {
+        "strategy": "frosty-pack"
+      }
+    }
+  ],
+  "dependencies": [],
+  "conflicts": [],
+  "loadOrder": 100
+}

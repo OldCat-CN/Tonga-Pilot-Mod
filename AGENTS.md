@@ -1,0 +1,171 @@
+# AGENTS.md
+
+本文件约束在本仓库工作的自动化代理、协作者和维护者。开始改动前，先读 [架构说明](docs/ARCHITECTURE.md) 和相关的 Schema；涉及英文用户可见内容时，同时更新对应的英文文档。
+
+## 仓库目的
+
+这是 Tonga-Pilot 启动器的 **Mod 目录与分发规范**，不是启动器源码仓库，也不是 Mod 安装器或游戏运行时。目标是用一份可校验的静态索引，让启动器按分类展示、下载、校验并安全安装《战地 5》TONGA 生态中的 Mod。
+
+不要在本仓库实现启动器界面、注入、Frosty 应用逻辑或游戏目录修改代码。发现启动器侧需要配合时，更新协议与文档，不要假设另一仓库已经实现了这些能力。
+
+## 不可违反的不变量
+
+1. `catalog/index.json` 是生成产物，禁止手工编辑；修改源后运行 `python scripts/build_catalog.py`。
+2. `catalog/categories.json` 是分类源；`mods/<category>/<id>/mod.json` 是 Mod 元数据源。
+3. 一个 Mod 只有一个主分类；跨领域信息用标签，安装技术类型用 `artifacts[].kind` 和 `install` 表达。
+4. 目录名 `category`、`id` 必须与清单中对应字段完全一致；`id` 是稳定身份，改分类时同步移动目录并保留原 `id`。
+5. 安装包不提交到 `main`。只记录固定 HTTPS 地址、真实字节数和 SHA-256，不记录本地路径。
+6. 一个已发布版本的下载地址和字节内容不可变。修正包时发布新版本，不覆盖旧文件。
+7. 不删除旧版本文件或修改已发布摘要来“修好”索引；回退能力优先于目录干净。
+8. `main` 是默认目录入口，tag 是快照，Release 是文件存储。不要引入需要人工同步的长期 `release` 分支。
+9. 当前 CNB 工作流只镜像 Git 分支和标签，**不镜像 GitHub Release 附件**。不要声称 Release 下载地址已可通过 CNB 获取。
+10. 分类和 Mod 名称、简介均提供 `zh-CN` 与 `en`；缺少英文内容不是可接受的“稍后补”。
+11. 校验通过只表示数据和引用自洽，不代表游戏内验证、安全审计或官方认可。不要扩大声明范围。
+
+## 目录与职责
+
+| 路径 | 职责 |
+| --- | --- |
+| `catalog/categories.json` | 分类 id、顺序、中英文名称和说明 |
+| `catalog/index.json` | 生成产物，启动器唯一读取入口 |
+| `mods/<category>/<id>/mod.json` | 每个 Mod 的维护清单 |
+| `schemas/mod.schema.json` | Mod 清单 JSON Schema |
+| `schemas/catalog.schema.json` | 生成索引 JSON Schema |
+| `schemas/categories.schema.json` | 分类源 JSON Schema |
+| `scripts/catalog_lib.py` | 共用校验、构建、摘要逻辑 |
+| `scripts/validate_catalog.py` | 校验所有源文件 |
+| `scripts/build_catalog.py` | 生成索引；`--check` 检查是否过期 |
+| `templates/` | 可复制的 fbmod 与服务端插件清单模板 |
+| `tests/` | 离线单元测试 |
+| `docs/ARCHITECTURE.md` | 中文架构与协议 |
+| `docs/ARCHITECTURE.en.md` | 英文架构与协议 |
+| `assets/branding/` | README 图标 |
+| `.github/workflows/validate-catalog.yml` | PR/推送校验 |
+| `.github/workflows/sync-to-cnb.yml` | GitHub → CNB 引用镜像 |
+
+`mod.schema.json` 与 `catalog.schema.json` 各自保留完整的 Mod 定义，不跨文件引用。修改字段时必须同步这两份 Schema、模板和测试；生成器会去掉清单里的编辑器专用 `$schema` 字段。
+
+## 修改前先运行
+
+需要 Python 3.10+。依赖只有 `requirements-dev.txt` 中的 `jsonschema`。
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python scripts/validate_catalog.py
+python scripts/build_catalog.py --check
+python -m unittest discover -s tests -v
+```
+
+仓库当前没有正式 Mod，因此“0 mod(s)”是合法状态。不要为了消除空目录而制造示例 Mod、伪造下载地址或提交测试二进制。
+
+## 添加或更新 Mod
+
+1. 先读架构文档和 `schemas/mod.schema.json`。
+2. 从 `templates/fbmod-mod.json` 或 `templates/tonga-plugin-mod.json` 复制，不要直接在模板原文上发布。
+3. 放到 `mods/<category>/<id>/mod.json`；`category` 必须与目录分类一致，`id` 必须与目录名一致。
+4. 从实际发布文件取得 `size` 与 `sha256`。拒绝占位摘要、占位域名、虚构大小和未上传的地址。
+5. 填写真实作者、来源、许可证、兼容数据版本、Frosty 版本、成熟度和测试范围。只写真正验证过的内容；未覆盖的组合写入说明，不写成保证。
+6. 依赖和冲突只能引用当前目录中存在的 Mod；启动器会对称处理冲突。
+7. 运行校验、重建索引和测试，提交清单与索引的同一组变更。
+
+模板中的 `example.com`、零摘要和示例文本仅用于展示结构。校验会拒绝保留这些值的正式清单。
+
+## 分类与字段规则
+
+稳定分类 slug：
+
+- `weapons`：武器与步兵
+- `vehicles`：载具
+- `maps-modes`：地图与模式
+- `characters-cosmetics`：角色与外观
+- `gameplay`：玩法与人机
+- `visual-audio`：画面与音效
+- `ui-qol`：界面与体验
+- `server-tools`：服务端与工具
+
+`other` 只作为启动器遇到未知未来分类时的展示保底，不写入正常 Mod。新增或重命名分类时，先改 `catalog/categories.json`，再检查 Schema 中的 `category` 枚举、文档和测试；不要只改界面名称。
+
+字段约定：
+
+- `id`：小写字母、数字、连字符，创建后不复用；
+- `version`：SemVer；
+- `channel`：`stable` 或 `beta`；
+- `maturity`：`experimental`、`tested` 或 `stable`；
+- `dependencies[].minVersion`：最低依赖版本，必须可满足；
+- `loadOrder`：默认 100，同加载器内越小越靠前；
+- `license`、`source`：不能缺省，不能指向占位域名。
+
+## 安装物与包格式
+
+允许的组合是固定的，不能交叉：
+
+| kind | target | strategy |
+| --- | --- | --- |
+| `fbmod` | `client` | `frosty-pack` |
+| `tonga-plugin` | `server` | `tonga-plugin` |
+| `external-tool` | `none` | `manual` |
+| `manual-archive` | `none` | `manual` |
+
+服务端插件 ZIP：
+
+- 只能有一个顶层目录；
+- 顶层目录名等于 `install.pluginDirectory`；
+- 不含绝对路径、`..`、符号链接或设备文件；
+- 不要求覆盖玩家运行数据或作者本机配置。
+
+`registerInModList: true` 表示启动器维护 `plugins\modlist.txt` 并按 `loadOrder` 插入；维护时必须保留用户已有条目。
+
+Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不算生效。不要在本仓库声称“复制 `.fbmod` 就能加载”，不要编写未经验证的 Frosty 自动化步骤。
+
+## 启动器协议
+
+如果修改目录协议，保持以下语义：
+
+- 启动器只获取静态 `catalog/index.json`；不 clone、不枚举目录、不依赖 GitHub API 配额；
+- 使用 `ETag` / `If-None-Match` 缓存，完整解析并校验后才整体替换；
+- 来源或备用镜像失败时保留有效缓存，不混合不同快照；
+- 下载按选定索引中的固定 URL、大小、SHA-256 执行，不在中途重读 `main`；
+- “已下载、已安装、已启用、已应用”是不同状态；
+- 修改游戏前确认游戏退出，先暂存再提交，失败回滚；
+- 当前仓库不包含启动器实现，不要在文档里把建议模块描述成已经存在的类或功能。
+
+启动器模块和流程建议见架构文档第 6、7 节。
+
+## 校验与 CI
+
+- `.github/workflows/validate-catalog.yml` 在相关路径变化时运行源校验、索引过期检查和单元测试。
+- `.github/workflows/sync-to-cnb.yml` 在推送分支/标签、定时和手动触发时镜像所有分支与标签，不带 Release 附件。
+- 校验与镜像由推送独立触发，镜像不会等待校验结果；需要强制合并门禁时，在 GitHub 仓库设置中把 `validate` 设为必需检查。
+- 不要绕过校验直接提交过期索引。`build_catalog.py --check` 要求字节级一致。
+- 若改变校验规则，先补单元测试；不要为了通过测试放宽安全约束。
+- 默认校验不访问网络。新增联网校验必须是显式步骤，限制目标为 HTTPS，不能执行下载内容。
+
+## 文档与本地化
+
+- `README.md` 与 `README.en.md` 结构保持对应；新增用户可见章节时两边都更新。
+- 架构变更同步更新 `docs/ARCHITECTURE.md` 与 `docs/ARCHITECTURE.en.md`。
+- 字段、模板或发布流程变化时更新 `mods/README.md`、`mods/README.en.md` 和相关命令。
+- README 风格参考 Tonga-Pilot：居中标题、徽章、中英文切换、清晰的状态提示和边界声明。不要复制不属于本项目的截图、下载量或已验证声明。
+- 文档中已有文件使用相对链接；跨仓库链接使用真实 HTTPS 地址。
+- 保持“当前状态”准确：未实现的启动器功能标为计划，不写成已可用。
+
+## 安全、权利与边界
+
+- 不在仓库中提交令牌、Cookie、账号、个人路径、内网地址或私钥。
+- 不自动执行下载的脚本或可执行文件；`external-tool` 和 `manual-archive` 只能人工处理。
+- SHA-256 只用于完整性校验，不是发布者身份证明。不要把它描述成安全签名。
+- 不随意修改 `LICENSE`，也不要把本仓库 GPLv3 扩展为对第三方 Mod 的授权。
+- 收录第三方 Mod 必须有作者、来源、许可证或再分发依据；不确定时先不收录，不用临时占位代替。
+- 所有内容仅面向 TONGA 服务器与已获授权的局域网私有服务器；不得加入官方服务器使用指导、反作弊绕过或访问控制绕过。
+- 不编造测试结果、兼容版本、下载数量或社区认可。未知就写明未知。
+
+## 完成标准
+
+一次仓库改动在以下条件全部满足时才算完成：
+
+- 源清单和分类符合 Schema；
+- `catalog/index.json` 已通过脚本重新生成；
+- `validate_catalog.py`、`build_catalog.py --check` 和全部单元测试通过；
+- 中英文文档与受影响的中英文 README 已同步；
+- 没有提交安装包、运行数据、密钥或占位发布信息；
+- 对未验证或仅为计划的启动器能力保持明确标注。

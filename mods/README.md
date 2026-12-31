@@ -1,0 +1,32 @@
+# Mod 目录
+
+这里维护真实的 Mod 元数据，**不存放安装包**。
+
+English: [README.en.md](README.en.md)
+
+每个 Mod 使用一个独立目录：
+
+```text
+mods/<category>/<mod-id>/mod.json
+```
+
+- 目录名必须与清单里的 `category`、`id` 完全一致。
+- 八个分类目录已用 `.gitkeep` 占位；首个 Mod 入库后可以删除对应占位文件。
+- 可从 [`templates/fbmod-mod.json`](../templates/fbmod-mod.json) 或 [`templates/tonga-plugin-mod.json`](../templates/tonga-plugin-mod.json) 开始。
+- `mod.json` 必须同时提供简体中文和英文名称、简介；测试与兼容范围要写明实际验证到的内容。
+- `artifacts[].sha256` 和 `artifacts[].size` 必须对应最终发布文件，不能填写占位值。
+- 第三方 Mod 必须标明作者、来源和许可证；仓库的 GPLv3 不会自动覆盖它。
+- 安装包放在 GitHub Release、对象存储或其他不可变 HTTPS 地址，不提交到 `main`。
+
+分类定义在 [`catalog/categories.json`](../catalog/categories.json)，字段规则见 [`schemas/mod.schema.json`](../schemas/mod.schema.json)。
+
+发布前在仓库根目录执行：
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python scripts/validate_catalog.py
+python scripts/build_catalog.py
+python scripts/build_catalog.py --check
+```
+
+不要直接编辑 `catalog/index.json`。完整约束、安装包格式和启动器接入方式见[架构说明](../docs/ARCHITECTURE.md)。

@@ -1,0 +1,30 @@
+# Mod directory
+
+This directory stores real mod metadata, **not packages**.
+
+Each mod has one directory:
+
+```text
+mods/<category>/<mod-id>/mod.json
+```
+
+- Directory names must match the manifest's `category` and `id`.
+- The eight category directories use `.gitkeep` placeholders; remove the matching placeholder once the first mod is added.
+- Start from [`templates/fbmod-mod.json`](../templates/fbmod-mod.json) or [`templates/tonga-plugin-mod.json`](../templates/tonga-plugin-mod.json).
+- A manifest must provide both Simplified Chinese and English names and summaries. Compatibility and testing claims must match what was actually tested.
+- `artifacts[].sha256` and `artifacts[].size` must describe the final published file; placeholders are rejected.
+- Third-party mods must state their author, source, and license. The repository's GPLv3 does not automatically cover them.
+- Host packages at immutable HTTPS URLs such as GitHub Releases or object storage. Do not commit them to `main`.
+
+Category definitions live in [`catalog/categories.json`](../catalog/categories.json). Field rules live in [`schemas/mod.schema.json`](../schemas/mod.schema.json).
+
+Run these commands from the repository root before publishing:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python scripts/validate_catalog.py
+python scripts/build_catalog.py
+python scripts/build_catalog.py --check
+```
+
+Do not edit `catalog/index.json` directly. For the complete constraints, package formats, and launcher contract, read the [architecture document](../docs/ARCHITECTURE.en.md).

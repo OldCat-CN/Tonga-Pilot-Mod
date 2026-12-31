@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "replace-with-plugin-id",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "替换为服务端插件中文名称",
+    "en": "Replace with the English plugin name"
+  },
+  "summary": {
+    "zh-CN": "用一句话说明插件的作用和适用房间。",
+    "en": "One sentence about what the plugin does and which rooms it targets."
+  },
+  "category": "server-tools",
+  "tags": [
+    "server"
+  ],
+  "authors": [
+    "Replace with author name"
+  ],
+  "license": {
+    "name": "Replace with the plugin license",
+    "url": "https://example.com/license"
+  },
+  "source": {
+    "url": "https://example.com/source"
+  },
+  "updatedAt": "2026-01-01T00:00:00Z",
+  "channel": "beta",
+  "maturity": "experimental",
+  "artifacts": [
+    {
+      "id": "server-package",
+      "kind": "tonga-plugin",
+      "target": "server",
+      "fileName": "replace-with-plugin-id-1.0.0.zip",
+      "url": "https://example.com/packages/replace-with-plugin-id-1.0.0.zip",
+      "size": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "install": {
+        "strategy": "tonga-plugin",
+        "pluginDirectory": "replace-with-plugin-id",
+        "registerInModList": true
+      }
+    }
+  ],
+  "dependencies": [],
+  "conflicts": [],
+  "loadOrder": 100
+}
