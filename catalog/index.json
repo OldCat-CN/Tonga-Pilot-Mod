@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "ef43a2888cb774313d90e88eac1c5f814a51777c8124e99a7df0be3713465d98",
+  "revision": "6c18eb92987d69748a6acc62a7fc7e3c87dc0e471cc25390c567ae99194a0292",
   "categories": [
     {
       "id": "weapons",
@@ -1474,8 +1474,8 @@
         "en": "Support vehicles, manual self-repair to full health, vehicle respawn, and Pacific map registration adjustments; load below 01 and 02 and enable only one 03."
       },
       "description": {
-        "zh-CN": "支援载具、手动自修至满血、载具刷新与太平洋地图登记调整。放在 01、02 下方，仅启用一个 03。文件来自来源发布包，未修改包内容。",
-        "en": "Support vehicles, manual self-repair to full health, vehicle respawn, and Pacific map registration adjustments. Load below 01 and 02, and enable only one 03. The file is from the source release and its contents are unchanged."
+        "zh-CN": "支援载具、手动自修至满血、载具刷新与太平洋地图登记调整。放在 01、02 下方，仅启用一个 03。文件来自来源发布包，未修改包内容。可选的自定义源码与中文教程见附件，仅用于自行调整 03 的自修和刷新参数；启动器不会自动打开、解压或执行附件。",
+        "en": "Support vehicles, manual self-repair to full health, vehicle respawn, and Pacific map registration adjustments. Load below 01 and 02, and enable only one 03. The file is from the source release and its contents are unchanged. The optional custom source and Chinese guide are listed as an attachment for changing the repair and respawn parameters of 03; the launcher never opens, extracts, or executes the attachment automatically."
       },
       "category": "gameplay",
       "tags": [
@@ -1501,7 +1501,7 @@
         "sha256": "0de12aa4177aca3a7f48c04239992f883dc24aad0a9bfd4473e6fc130c9ac278",
         "size": 4357
       },
-      "updatedAt": "2026-12-31T20:58:50+08:00",
+      "updatedAt": "2027-01-01T02:51:10+08:00",
       "publishedAt": "2026-12-31T20:54:48+08:00",
       "channel": "beta",
       "maturity": "tested",
@@ -1517,6 +1517,26 @@
           "en": "The package declares BFV data version 3564730; the local integration pack uses Frosty 1.0.6.3. Other version combinations are untested."
         }
       },
+      "attachments": [
+        {
+          "id": "custom-source",
+          "role": "source",
+          "title": {
+            "zh-CN": "通用载具 V3 自定义源码与中文教程",
+            "en": "UV V3 Custom Source and Chinese Guide"
+          },
+          "fileName": "UV3_CustomSource_V3_zh-CN.zip",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/uv-v3/UV3_CustomSource_V3_zh-CN.zip",
+          "size": 4207,
+          "sha256": "2a45f3df5cd9439edcf1a2cf1fdc79ecb589b149d1dfd2e3267b30c2f8cca3e0",
+          "description": {
+            "zh-CN": "作者发布的 03 自定义源码与中文教程的原始压缩包，由本仓库 Release 镜像且字节未修改，仅用于修改自修和刷新参数。它是非安装资料，不参与依赖、顺序或 Collection，也不会被启动器自动打开、解压或执行。",
+            "en": "The author's original source and Chinese guide archive for 03, mirrored byte-for-byte by this repository's Release and only for changing the self-repair and respawn parameters. This is non-installable material excluded from dependencies, load order, and collections; the launcher never opens, extracts, or executes it automatically."
+          },
+          "language": "zh-CN",
+          "contentType": "application/zip"
+        }
+      ],
       "artifacts": [
         {
           "id": "support",
