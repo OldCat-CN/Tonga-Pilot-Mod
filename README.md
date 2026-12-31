@@ -85,10 +85,6 @@
 └─ .github/workflows/          # 目录校验与 CNB 镜像
 ```
 
-安装包不提交到 `main`。仓库只记录文件地址、字节数和 SHA-256；GitHub Release 作为文件存储。CNB 工作流除分支和标签外，还会同步 GitHub 上已发布的 Release 和附件（草稿不同步）。同步后的固定下载地址为 `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>`；需要国内下载镜像时可以在清单中使用它。
-
-CNB 是只读镜像：在 CNB 手动修改 Release 或附件，会在下一次同步时被覆盖或删除；GitHub 删除 Release 或将其退回草稿时，CNB 对应 Release 也会被删除。GitHub Release 附件的新增、替换和删除不会单独触发 `release` 事件，因此工作流除 Release 事件外，还会每小时全量对齐，并支持手动触发。仓库的 `CNB_TOKEN` 需要现有 Git 写入权限和 `repo-release:rw`。
-
 ## 发布一个 Mod
 
 1. 将安装包上传到固定 HTTPS 地址，并在本地保留最终文件用于检查。
@@ -128,8 +124,6 @@ python -m unittest discover -s tests -v
 ## 文档与协作
 
 - [模组作者提交指南](docs/模组作者提交指南.md)：从打包、填写清单到本地检查和 PR 的完整流程
-- [架构说明](docs/ARCHITECTURE.md)：数据模型、`main` 与 Release 的分工、启动器接入、安装与回滚合同
-- [Architecture](docs/ARCHITECTURE.en.md)：English version of the architecture document
 - [Mod 目录说明](mods/README.md)：提交前需要检查的事项
 - [Collection 目录说明](collections/README.md)：推荐组合的成员、顺序和测试范围
 - [兼容性优化方案](docs/Mod兼容性优化方案.md)与[启动器交接说明](docs/启动器兼容性交接说明.md)：设计与后续启动器边界

@@ -85,10 +85,6 @@ A mod can contain both a client resource package and a server plugin. The launch
 └─ .github/workflows/          # catalog validation and CNB mirror
 ```
 
-Packages are not committed to `main`. The repository records URLs, byte sizes, and SHA-256 digests only. GitHub Releases hold the package files. Besides branches and tags, the CNB workflow mirrors published GitHub Releases and their assets; draft GitHub Releases are not mirrored. The fixed mirrored download URL is `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>`, which a manifest may use as its domestic download mirror.
-
-CNB is read-only output: manual Release or asset changes made on CNB are overwritten or deleted by the next sync. Deleting a GitHub Release or returning it to draft deletes the corresponding CNB Release. GitHub Release asset uploads, replacements, and removals do not emit a separate `release` event, so the workflow also reconciles hourly and supports manual dispatch. The repository's `CNB_TOKEN` needs the existing Git write access plus `repo-release:rw`.
-
 ## Publishing a mod
 
 1. Upload the package to a fixed HTTPS URL and keep the final local file for checking.
@@ -128,8 +124,6 @@ For module boundaries, state, rollback, and security boundaries, read:
 ## Documentation and collaboration
 
 - [Mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md): packaging, manifest fields, local checks, and the pull request process
-- [Architecture](docs/ARCHITECTURE.en.md): data model, `main` vs. Releases, launcher integration, installation and rollback contract
-- [架构说明](docs/ARCHITECTURE.md): Chinese version
 - [Mod directory notes](mods/README.en.md): checks before submitting
 - [Collection directory notes](collections/README.en.md): members, order, and tested scope for a curated selection
 - [Compatibility design](docs/Mod兼容性优化方案.md) and [launcher handoff](docs/启动器兼容性交接说明.md): design record and future launcher boundary (Chinese)
