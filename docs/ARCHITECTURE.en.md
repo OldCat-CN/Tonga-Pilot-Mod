@@ -123,7 +123,9 @@ A mod has at least one artifact. Kind and install strategy are paired so a launc
 | `external-tool` | `none` | `manual` | Tool shown with instructions; never auto-installed |
 | `manual-archive` | `none` | `manual` | Archive without a reliable automatic installer |
 
-Every artifact records an id unique within the mod, a basename-only `fileName`, an HTTPS `url` without embedded credentials, the exact byte `size`, and a non-placeholder `sha256`. It also declares `requires`, `recommends`, `incompatible`, `loadAfter`, `loadBefore`, and `defaultOrder`; relationship arrays are empty when unused.
+In the generated catalog, every artifact records an id unique within the mod, a basename-only `fileName`, an HTTPS `url` without embedded credentials, the exact byte `size`, and a non-placeholder `sha256`. It also contains `requires`, `recommends`, `incompatible`, `loadAfter`, `loadBefore`, and `defaultOrder`.
+
+A hand-written manifest only requires `id`, `kind`, `target`, `fileName`, `url`, `size`, `sha256`, and `install`. The five relationship arrays and `defaultOrder` may be omitted; the generator fills them with `[]` and `100` when building the catalog, so the structure read by the launcher does not change.
 
 A mod may contain both a client `.fbmod` and a server plugin. The launcher resolves targets, dependencies, and rollback separately; “enabled” must not collapse these distinct actions into one switch.
 
@@ -150,7 +152,7 @@ Dependencies, incompatibilities, and order constraints belong to concrete artifa
 - one or more space-separated comparators that must all match, such as `>=1.0.0 <2.0.0`;
 - `||`, `^`, `~`, partial-version wildcards, and hyphen ranges are not supported. Prereleases participate using SemVer precedence.
 
-Every artifact declares these fields, using empty arrays when there is no relationship:
+Every generated artifact contains these fields. A hand-written manifest declares them only when needed; omitted relationship arrays become `[]` and omitted `defaultOrder` becomes `100` in the catalog:
 
 - `requires`: a target that must exist and whose current catalog version satisfies the constraint; otherwise enabling is blocked;
 - `recommends`: an optional suggestion that is neither installed by default nor blocking;
@@ -190,7 +192,7 @@ python -m unittest discover -s tests -v
 
 `validate_catalog.py` checks sources. `build_catalog.py` writes the index only after validation succeeds. `--check` requires the committed index to match regenerated output byte for byte. CI runs all of these checks and the unit tests.
 
-Authors can use `scripts/check_mod_submission.py` as described in the [mod author submission guide](MOD_AUTHOR_GUIDE.en.md). The script requires the manifest at `mods/<category>/<id>/mod.json` and reuses the full repository validation and stale-index checks. With `--package ARTIFACT_ID=PATH`, it also checks the final local file's size, SHA-256, and the server-plugin ZIP layout rules. It does not use the network, run package contents, or extract package contents.
+Authors can use `scripts/check_mod_submission.py` as described in the [mod author submission guide](MOD_AUTHOR_GUIDE.en.md). The script requires the manifest at `mods/<category>/<id>/mod.json` and reuses the full repository validation and stale-index checks. `--package` can match an artifact by `fileName` or use `ARTIFACT_ID=PATH`; it also checks the final local file's size, SHA-256, and the server-plugin ZIP layout rules. `--update-package-metadata` fills only the measured size and digest and does not rebuild the index. The script does not use the network, run package contents, or extract package contents.
 
 To publish:
 

@@ -24,6 +24,7 @@ from check_mod_submission import (  # noqa: E402
     canonical_manifest_path,
     main,
     parse_package_specs,
+    update_package_metadata,
     validate_plugin_archive,
     validate_submission,
 )
@@ -88,6 +89,15 @@ class ModSubmissionCheckTestCase(unittest.TestCase):
         self.assertIsNone(canonical_manifest_path(self.root, "sample-mod.json"))
 
     def test_valid_mod_without_package_passes(self) -> None:
+        for field in (
+            "requires",
+            "recommends",
+            "incompatible",
+            "loadAfter",
+            "loadBefore",
+            "defaultOrder",
+        ):
+            del self.mod["artifacts"][0][field]
         self.write_mod()
         self.write_index()
         self.assertEqual(validate_submission(self.root, str(self.manifest)), [])
@@ -114,6 +124,19 @@ class ModSubmissionCheckTestCase(unittest.TestCase):
             self.root,
             str(self.manifest),
             [f"server-package={package}"],
+        )
+        self.assertEqual(errors, [])
+
+    def test_package_path_is_auto_matched_by_file_name(self) -> None:
+        package = self.root / "sample-1.0.0.zip"
+        self.write_plugin_package(
+            package,
+            [("server-package/plugin.py", b"print('ok')\n", stat.S_IFREG)],
+        )
+        errors = validate_submission(
+            self.root,
+            str(self.manifest),
+            [str(package)],
         )
         self.assertEqual(errors, [])
 
@@ -159,10 +182,109 @@ class ModSubmissionCheckTestCase(unittest.TestCase):
 
     def test_package_spec_parser_rejects_bad_and_duplicate_values(self) -> None:
         packages, errors = parse_package_specs(
-            ["client-package=a.fbmod", "client-package=b.fbmod", "missing-equals"]
+            ["client-package=a.fbmod", "client-package=b.fbmod", "missing-equals"],
+            {
+                "client-package": {"fileName": "sample-1.0.0.fbmod"},
+            },
         )
         self.assertEqual(packages, {"client-package": Path("a.fbmod")})
         self.assertEqual(len(errors), 2)
+
+    def test_package_auto_match_rejects_ambiguous_file_names(self) -> None:
+        artifacts = {
+            "one-package": {"fileName": "shared.fbmod"},
+            "two-package": {"fileName": "shared.fbmod"},
+        }
+        packages, errors = parse_package_specs(
+            ["shared.fbmod"],
+            artifacts,
+        )
+        self.assertEqual(packages, {})
+        self.assertTrue(any("ambiguous" in error for error in errors), errors)
+
+    def test_update_package_metadata_writes_measured_values(self) -> None:
+        package = self.root / "sample-1.0.0.zip"
+        self.mod = self.write_plugin_package(
+            package,
+            [("server-package/plugin.py", b"print('ok')\n", stat.S_IFREG)],
+        )
+        self.mod["$schema"] = "../../../schemas/mod.schema.json"
+        self.mod["artifacts"][0]["size"] = 1
+        self.mod["artifacts"][0]["sha256"] = "0" * 64
+        self.write_mod()
+
+        errors, updated = update_package_metadata(
+            self.root,
+            str(self.manifest),
+            [str(package)],
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(updated, 1)
+        written = json.loads(self.manifest.read_text(encoding="utf-8"))
+        self.assertEqual(written["artifacts"][0]["size"], package.stat().st_size)
+        self.assertEqual(
+            written["artifacts"][0]["sha256"],
+            hashlib.sha256(package.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(
+            written["$schema"],
+            "../../../schemas/mod.schema.json",
+        )
+
+        self.write_index()
+        self.assertEqual(
+            validate_submission(self.root, str(self.manifest), [str(package)]),
+            [],
+        )
+
+    def test_update_package_metadata_does_not_write_on_invalid_archive(self) -> None:
+        package = self.root / "sample-1.0.0.zip"
+        self.write_plugin_package(
+            package,
+            [("server-package/plugin.py", b"print('ok')\n", stat.S_IFREG)],
+        )
+        self.mod["artifacts"][0]["size"] = 1
+        self.mod["artifacts"][0]["sha256"] = "0" * 64
+        self.write_mod()
+        original = self.manifest.read_text(encoding="utf-8")
+        package.write_bytes(b"not a zip")
+
+        errors, updated = update_package_metadata(
+            self.root,
+            str(self.manifest),
+            [str(package)],
+        )
+        self.assertTrue(any("not a valid ZIP" in error for error in errors), errors)
+        self.assertEqual(updated, 0)
+        self.assertEqual(self.manifest.read_text(encoding="utf-8"), original)
+
+    def test_cli_update_mode_does_not_rebuild_the_index(self) -> None:
+        package = self.root / "sample-1.0.0.zip"
+        self.write_plugin_package(
+            package,
+            [("server-package/plugin.py", b"print('ok')\n", stat.S_IFREG)],
+        )
+        self.mod["artifacts"][0]["size"] = 1
+        self.mod["artifacts"][0]["sha256"] = "0" * 64
+        self.write_mod()
+        index_path = self.root / "catalog" / "index.json"
+        original_index = index_path.read_bytes()
+
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = main(
+                [
+                    str(self.manifest),
+                    "--package",
+                    str(package),
+                    "--update-package-metadata",
+                ],
+                root=self.root,
+            )
+        self.assertEqual(code, 0)
+        self.assertIn("Updated size and SHA-256 for 1 artifact(s)", output.getvalue())
+        self.assertIn("catalog/index.json was not changed", output.getvalue())
+        self.assertEqual(index_path.read_bytes(), original_index)
 
     def test_plugin_zip_must_have_one_matching_top_level_directory(self) -> None:
         package = self.root / "bad-layout.zip"

@@ -12,7 +12,7 @@ mods/<category>/<mod-id>/mod.json
 - The eight category directories use `.gitkeep` placeholders; remove the matching placeholder once the first mod is added.
 - Start from [`templates/fbmod-mod.json`](../templates/fbmod-mod.json) or [`templates/tonga-plugin-mod.json`](../templates/tonga-plugin-mod.json).
 - A manifest must provide both Simplified Chinese and English names and summaries. Compatibility and testing claims must match what was actually tested.
-- Every `artifacts[]` entry must declare `requires`, `recommends`, `incompatible`, `loadAfter`, `loadBefore`, and `defaultOrder`; use empty arrays when there is no relationship.
+- Add relationship fields to the relevant `artifacts[]` entry only when dependencies, incompatibilities, or order constraints apply. With no relationships they may be omitted; the generator fills empty arrays and sets `defaultOrder` to `100`.
 - A relationship target is a `{ "mod", "artifact", "version" }` triple. The target must exist and use the same `target` and install strategy as the source. `version` uses the unified SemVer constraint syntax in architecture section 4.4.
 - A `requires` constraint must be satisfied by the current catalog version; `incompatible` needs localized Chinese and English reasons and a `resolution`. Incompatibility, load order, and resource overlap are distinct concepts.
 - `artifacts[].sha256` and `artifacts[].size` must describe the final published file; placeholders are rejected.
@@ -25,12 +25,11 @@ See the [mod author submission guide](../docs/MOD_AUTHOR_GUIDE.en.md) for the co
 
 ```powershell
 python -m pip install -r requirements-dev.txt
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package dist/my-mod-1.0.0.fbmod --update-package-metadata
 python scripts/build_catalog.py
-python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package client-package=dist/my-mod-1.0.0.fbmod
-python scripts/validate_catalog.py
-python scripts/build_catalog.py --check
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package dist/my-mod-1.0.0.fbmod
 ```
 
-`check_mod_submission.py` accepts no `--package`, or repeated options for multiple artifacts. It neither uses the network nor executes packages.
+`--package` can omit the artifact id when the file name uniquely matches, or use `ARTIFACT_ID=PATH`; repeat it for multiple packages. `--update-package-metadata` fills only size and digest values. The script neither uses the network nor executes packages.
 
 Do not edit `catalog/index.json` directly. For the complete constraints, package formats, and launcher contract, read the [architecture document](../docs/ARCHITECTURE.en.md).

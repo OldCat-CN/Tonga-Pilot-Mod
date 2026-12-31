@@ -37,7 +37,7 @@
 | `scripts/catalog_lib.py` | 共用校验、构建、摘要逻辑 |
 | `scripts/validate_catalog.py` | 校验所有源文件 |
 | `scripts/build_catalog.py` | 生成索引；`--check` 检查是否过期 |
-| `scripts/check_mod_submission.py` | 作者提交前检查单个 Mod、索引和本地安装包 |
+| `scripts/check_mod_submission.py` | 作者提交前检查单个 Mod、匹配安装包并可按需回填大小和摘要 |
 | `templates/` | 可复制的 Mod、服务端插件与 Collection 清单模板 |
 | `tests/` | 离线单元测试 |
 | `docs/ARCHITECTURE.md` | 中文架构与协议 |
@@ -70,7 +70,7 @@ python -m unittest discover -s tests -v
 3. 放到 `mods/<category>/<id>/mod.json`；`category` 必须与目录分类一致，`id` 必须与目录名一致。
 4. 从实际发布文件取得 `size` 与 `sha256`。拒绝占位摘要、占位域名、虚构大小和未上传的地址。
 5. 填写真实作者、来源、许可证、兼容数据版本、Frosty 版本、成熟度和测试范围。只写真正验证过的内容；未覆盖的组合写入说明，不写成保证。
-6. 在每个 `artifacts[]` 中声明 `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`。关系只能引用当前目录中存在的目标安装物，来源与目标必须使用相同 `target` 和 `install.strategy`。
+6. 有依赖、互斥或顺序关系时，在对应 `artifacts[]` 中声明 `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和需要覆盖的 `defaultOrder`。关系只能引用当前目录中存在的目标安装物，来源与目标必须使用相同 `target` 和 `install.strategy`；无关系时可以省略，生成索引会补为空数组和 `defaultOrder: 100`。
 7. 运行校验、重建索引和测试，提交清单与索引的同一组变更。
 
 模板中的 `example.com`、零摘要和示例文本仅用于展示结构。校验会拒绝保留这些值的正式清单。
@@ -106,7 +106,7 @@ python -m unittest discover -s tests -v
 - `channel`：`stable` 或 `beta`；
 - `maturity`：`experimental`、`tested` 或 `stable`；
 - 关系目标和 `compatibility.pilot` 使用统一 SemVer 约束：`*`、精确版本，或空格分隔且全部满足的比较器（如 `>=1.0.0 <2.0.0`）；不支持 `||`、`^`、`~`、部分版本通配和连字符范围；
-- 每个安装物必须声明 `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`，无关系用空数组；
+- 手写清单可以省略五个关系数组和 `defaultOrder`；生成索引始终包含它们，省略时分别补为 `[]` 和 `100`；
 - `requires` 缺失或当前版本不满足时阻止；`recommends` 不自动安装；`incompatible` 为对称且不传递的硬互斥，必须有中英文 `reason` 和 `resolution`；
 - `loadAfter`/`loadBefore` 只在两者同时启用且目标版本在范围内时生效，不隐含安装；`defaultOrder` 只是同作用域提示，并列按 Mod id、artifact id 稳定排序；
 - 资源重叠不是硬互斥，默认顺序不能解决硬互斥；`target: none` 的手动安装物关系仅供展示；
@@ -156,7 +156,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 - 不要绕过校验直接提交过期索引。`build_catalog.py --check` 要求字节级一致。
 - 若改变校验规则，先补单元测试；不要为了通过测试放宽安全约束。
 - 默认校验不访问网络。新增联网校验必须是显式步骤，限制目标为 HTTPS，不能执行下载内容。
-- `check_mod_submission.py` 是作者本地预检，复用仓库校验，不上传或提交安装包；修改其行为时同步更新 `tests/test_check_mod_submission.py` 和中英文作者指南。
+- `check_mod_submission.py` 是作者本地预检，复用仓库校验，不上传或提交安装包；`--update-package-metadata` 只回填实测大小和 SHA-256。修改其行为时同步更新 `tests/test_check_mod_submission.py` 和中英文作者指南。
 
 ## 文档与本地化
 

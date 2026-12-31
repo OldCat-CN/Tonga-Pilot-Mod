@@ -41,13 +41,7 @@
         "strategy": "tonga-plugin",
         "pluginDirectory": "replace-with-plugin-id",
         "registerInModList": true
-      },
-      "requires": [],
-      "recommends": [],
-      "incompatible": [],
-      "loadAfter": [],
-      "loadBefore": [],
-      "defaultOrder": 100
+      }
     }
   ]
 }

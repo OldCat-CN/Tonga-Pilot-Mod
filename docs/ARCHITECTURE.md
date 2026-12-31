@@ -135,7 +135,7 @@ Mod 字段的完整约束在 [`schemas/mod.schema.json`](../schemas/mod.schema.j
 | `external-tool` | `none` | `manual` | 外部工具，只展示步骤，不自动安装 |
 | `manual-archive` | `none` | `manual` | 无法可靠自动安装的压缩包 |
 
-每个安装物必须有：
+在生成索引中，每个安装物必须包含以下字段：
 
 - `id`：在所属 Mod 内唯一；
 - `fileName`：仅文件名，不含路径，拒绝 Windows 保留名和非法字符；
@@ -143,7 +143,9 @@ Mod 字段的完整约束在 [`schemas/mod.schema.json`](../schemas/mod.schema.j
 - `size`：精确字节数；
 - `sha256`：小写十六进制摘要，不能是占位值；
 - `install`：与 kind 对应的策略；
-- `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`：安装物级关系与顺序声明，没有关系时使用空数组。
+- `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`：安装物级关系与顺序声明。
+
+手写清单只要求填写 `id`、`kind`、`target`、`fileName`、`url`、`size`、`sha256` 和 `install`。五个关系数组与 `defaultOrder` 可以省略；生成索引时分别补为 `[]` 和 `100`，因此启动器读取到的索引结构不变。
 
 一个 Mod 可以同时有一个客户端资源包和一个服务端插件。启动器要分别解析每个安装物，分别判断目标机器、依赖和失败回滚，不能把整个 Mod 简化成单一“启用”开关。
 
@@ -170,7 +172,7 @@ Mod 字段的完整约束在 [`schemas/mod.schema.json`](../schemas/mod.schema.j
 - 或多个空格分隔、必须全部满足的比较器，例如 `>=1.0.0 <2.0.0`；
 - 不支持 `||`、`^`、`~`、部分版本通配或连字符范围；预发布版本按 SemVer 优先级参与比较。
 
-每个安装物都有以下字段，没有关系时使用空数组：
+生成索引中的每个安装物都有以下字段。手写清单只在需要时声明；省略的五个关系数组在索引中补为 `[]`，省略的 `defaultOrder` 补为 `100`：
 
 - `requires`：必须存在、且当前目录版本满足约束的目标安装物；缺失或不满足时阻止启用；
 - `recommends`：可选建议，不默认安装，不阻止启用；
@@ -210,7 +212,7 @@ python -m unittest discover -s tests -v
 
 `validate_catalog.py` 校验源文件；`build_catalog.py` 只有在源文件通过后才写入索引；`--check` 语义上要求已提交索引与重新生成的结果逐字节一致。CI 同时运行这三类检查以及单元测试。
 
-作者提交前可按[模组作者提交指南](模组作者提交指南.md)使用 `scripts/check_mod_submission.py`。脚本要求清单已位于 `mods/<category>/<id>/mod.json`，复用全仓库校验和索引过期检查；传入 `--package ARTIFACT_ID=PATH` 时，还会核对本地最终文件的字节数、SHA-256 和服务端插件 ZIP 的目录安全要求。脚本默认不联网，也不执行或解包安装包内容。
+作者提交前可按[模组作者提交指南](模组作者提交指南.md)使用 `scripts/check_mod_submission.py`。脚本要求清单已位于 `mods/<category>/<id>/mod.json`，复用全仓库校验和索引过期检查；`--package` 可按 `fileName` 自动匹配安装物，也可写成 `ARTIFACT_ID=PATH`，并核对本地最终文件的字节数、SHA-256 和服务端插件 ZIP 的目录安全要求。`--update-package-metadata` 只回填实测大小与摘要，不重建索引。脚本默认不联网，也不执行或解包安装包内容。
 
 发布流程：
 

@@ -57,6 +57,7 @@ RELATION_FIELDS = (
     "loadAfter",
     "loadBefore",
 )
+DEFAULT_ARTIFACT_ORDER = 100
 ArtifactKey = tuple[str, str]
 
 
@@ -965,8 +966,29 @@ def _source_mods(root: Path) -> list[dict[str, Any]]:
         manifest = load_json(path)
         if not isinstance(manifest, dict):
             raise CatalogError(f"{path}: manifest must be a JSON object")
-        mods.append({key: value for key, value in manifest.items() if key != "$schema"})
+        normalized = {
+            key: value for key, value in manifest.items() if key != "$schema"
+        }
+        artifacts = normalized.get("artifacts")
+        if isinstance(artifacts, list):
+            normalized["artifacts"] = [
+                _normalize_artifact(artifact)
+                if isinstance(artifact, dict)
+                else artifact
+                for artifact in artifacts
+            ]
+        mods.append(normalized)
     return mods
+
+
+def _normalize_artifact(artifact: dict[str, Any]) -> dict[str, Any]:
+    """Fill authoring defaults that are always explicit in the catalog."""
+
+    normalized = dict(artifact)
+    for field in RELATION_FIELDS:
+        normalized.setdefault(field, [])
+    normalized.setdefault("defaultOrder", DEFAULT_ARTIFACT_ORDER)
+    return normalized
 
 
 def _source_collections(root: Path) -> list[dict[str, Any]]:

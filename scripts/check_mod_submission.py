@@ -4,7 +4,9 @@
 The manifest must already be placed at ``mods/<category>/<id>/mod.json``.
 Repository validation and the generated-index check are the same checks used by
 CI. Supplying ``--package`` additionally verifies a local release file against
-the manifest and validates the layout of a server-plugin ZIP.
+the manifest and validates the layout of a server-plugin ZIP. Package paths are
+matched to artifacts by file name unless ``ARTIFACT_ID=PATH`` is supplied.
+``--update-package-metadata`` writes only the measured size and SHA-256 values.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from catalog_lib import (
     build_catalog,
     catalog_index_errors,
     load_json,
+    render_json,
     validate_generated_catalog,
     validate_repo,
 )
@@ -29,6 +32,7 @@ from catalog_lib import (
 
 ROOT = Path(__file__).resolve().parent.parent
 WINDOWS_DRIVE_PATTERN = re.compile(r"^[A-Za-z]:")
+SHORT_SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -41,10 +45,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--package",
         action="append",
         default=[],
-        metavar="ARTIFACT_ID=PATH",
+        metavar="[ARTIFACT_ID=]PATH",
         help=(
             "local release file for an artifact; repeat for multiple artifacts. "
-            "The file is never uploaded or committed."
+            "The artifact id is optional when the file name uniquely matches "
+            "the manifest's fileName. The file is never uploaded or committed."
+        ),
+    )
+    parser.add_argument(
+        "--update-package-metadata",
+        action="store_true",
+        help=(
+            "write the measured size and SHA-256 into the manifest for the "
+            "supplied --package files, then exit; this does not validate the "
+            "whole submission or rebuild catalog/index.json"
         ),
     )
     return parser.parse_args(argv)
@@ -78,18 +92,55 @@ def canonical_manifest_path(root: Path, supplied: str) -> Path | None:
     return candidate
 
 
-def parse_package_specs(specs: list[str]) -> tuple[dict[str, Path], list[str]]:
-    """Parse repeated ``ARTIFACT_ID=PATH`` arguments."""
+def parse_package_specs(
+    specs: list[str],
+    artifacts: dict[str, dict],
+) -> tuple[dict[str, Path], list[str]]:
+    """Parse package paths, matching omitted ids by exact manifest file name."""
 
     packages: dict[str, Path] = {}
     errors: list[str] = []
     for spec in specs:
-        artifact_id, separator, raw_path = spec.partition("=")
-        if not separator or not artifact_id or not raw_path:
-            errors.append(
-                f"invalid --package value {spec!r}: expected ARTIFACT_ID=PATH"
+        artifact_id: str | None = None
+        raw_path = spec
+        prefix, separator, remainder = spec.partition("=")
+        if separator and SHORT_SLUG_PATTERN.fullmatch(prefix):
+            if not remainder:
+                errors.append(
+                    f"invalid --package value {spec!r}: expected "
+                    "ARTIFACT_ID=PATH or a file matching fileName"
+                )
+                continue
+            if prefix not in artifacts:
+                errors.append(
+                    f"--package refers to unknown artifact {prefix!r} "
+                    "in the selected mod"
+                )
+                continue
+            artifact_id = prefix
+            raw_path = remainder
+        else:
+            package_name = Path(spec).name
+            matches = sorted(
+                candidate_id
+                for candidate_id, artifact in artifacts.items()
+                if artifact.get("fileName") == package_name
             )
-            continue
+            if not matches:
+                errors.append(
+                    f"cannot match --package {spec!r} by file name; use "
+                    "ARTIFACT_ID=PATH or set the manifest's fileName"
+                )
+                continue
+            if len(matches) > 1:
+                errors.append(
+                    f"--package {spec!r} is ambiguous for artifacts "
+                    f"{', '.join(repr(value) for value in matches)}; "
+                    "use ARTIFACT_ID=PATH"
+                )
+                continue
+            artifact_id = matches[0]
+
         if artifact_id in packages:
             errors.append(f"duplicate --package for artifact {artifact_id!r}")
             continue
@@ -193,19 +244,24 @@ def validate_plugin_archive(
     return errors
 
 
-def check_packages(
-    manifest: dict,
-    package_specs: list[str],
-) -> list[str]:
-    errors: list[str] = []
-    packages, parse_errors = parse_package_specs(package_specs)
-    errors.extend(parse_errors)
-
+def _artifact_map(manifest: dict) -> dict[str, dict]:
     artifacts = {
         artifact.get("id"): artifact
         for artifact in manifest.get("artifacts", [])
-        if isinstance(artifact, dict)
+        if isinstance(artifact, dict) and isinstance(artifact.get("id"), str)
     }
+    return artifacts
+
+
+def inspect_packages(
+    manifest: dict,
+    package_specs: list[str],
+) -> tuple[list[dict], list[str]]:
+    """Read local package metadata and validate server-plugin ZIP layouts."""
+
+    artifacts = _artifact_map(manifest)
+    packages, errors = parse_package_specs(package_specs, artifacts)
+    records: list[dict] = []
     for artifact_id, package_path in sorted(packages.items()):
         artifact = artifacts.get(artifact_id)
         if artifact is None:
@@ -228,17 +284,6 @@ def check_packages(
         except OSError as exc:
             errors.append(f"{label}: cannot read file: {exc}")
             continue
-        if artifact.get("size") != actual_size:
-            errors.append(
-                f"{label}: size is {actual_size} bytes, "
-                f"but the manifest declares {artifact.get('size')}"
-            )
-        if artifact.get("sha256") != actual_sha256:
-            errors.append(
-                f"{label}: SHA-256 is {actual_sha256}, "
-                f"but the manifest declares {artifact.get('sha256')!r}"
-            )
-
         if artifact.get("kind") == "tonga-plugin":
             install = artifact.get("install", {})
             plugin_directory = install.get("pluginDirectory")
@@ -248,7 +293,86 @@ def check_packages(
                     plugin_directory,
                 ):
                     errors.append(f"{label}: {error}")
+        records.append(
+            {
+                "artifact": artifact,
+                "label": label,
+                "size": actual_size,
+                "sha256": actual_sha256,
+            }
+        )
+    return records, errors
+
+
+def check_packages(
+    manifest: dict,
+    package_specs: list[str],
+) -> list[str]:
+    records, errors = inspect_packages(manifest, package_specs)
+    for record in records:
+        artifact = record["artifact"]
+        label = record["label"]
+        if artifact.get("size") != record["size"]:
+            errors.append(
+                f"{label}: size is {record['size']} bytes, "
+                f"but the manifest declares {artifact.get('size')}"
+            )
+        if artifact.get("sha256") != record["sha256"]:
+            errors.append(
+                f"{label}: SHA-256 is {record['sha256']}, "
+                f"but the manifest declares {artifact.get('sha256')!r}"
+            )
     return errors
+
+
+def update_package_metadata(
+    root: Path,
+    manifest_path: str,
+    package_specs: list[str],
+) -> tuple[list[str], int]:
+    """Write measured size and SHA-256 values into the selected manifest."""
+
+    manifest_file = canonical_manifest_path(root, manifest_path)
+    if manifest_file is None:
+        return [
+            f"{manifest_path}: place the manifest at "
+            "mods/<category>/<id>/mod.json inside this repository before checking"
+        ], 0
+    if not manifest_file.is_file():
+        return [f"{_display_path(root, manifest_file)}: manifest does not exist"], 0
+    if not package_specs:
+        return ["--update-package-metadata requires at least one --package"], 0
+
+    try:
+        manifest = load_json(manifest_file)
+    except CatalogError as exc:
+        return [str(exc)], 0
+    if not isinstance(manifest, dict):
+        return [
+            f"{_display_path(root, manifest_file)}: manifest must be a JSON object"
+        ], 0
+
+    records, errors = inspect_packages(manifest, package_specs)
+    if errors:
+        return errors, 0
+
+    updated = 0
+    for record in records:
+        artifact = record["artifact"]
+        if (
+            artifact.get("size") != record["size"]
+            or artifact.get("sha256") != record["sha256"]
+        ):
+            artifact["size"] = record["size"]
+            artifact["sha256"] = record["sha256"]
+            updated += 1
+    if updated:
+        manifest_file.write_text(
+            render_json(manifest),
+            encoding="utf-8",
+            newline="\n",
+        )
+    return [], updated
 
 
 def check_index(root: Path) -> list[str]:
@@ -302,6 +426,46 @@ def validate_submission(
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     args = parse_args(argv)
+    if args.update_package_metadata:
+        try:
+            errors, updated = update_package_metadata(
+                root,
+                args.manifest,
+                args.package,
+            )
+        except CatalogError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        if errors:
+            for error in errors:
+                print(f"ERROR: {error}", file=sys.stderr)
+            print(
+                f"\nPackage metadata update failed with {len(errors)} error(s).",
+                file=sys.stderr,
+            )
+            return 1
+
+        manifest = canonical_manifest_path(root, args.manifest)
+        if manifest is None:  # Defensive: update_package_metadata checked this.
+            print(
+                f"ERROR: {args.manifest}: manifest is outside the catalog layout",
+                file=sys.stderr,
+            )
+            return 1
+        relative = _display_path(root, manifest)
+        if updated:
+            print(
+                f"Updated size and SHA-256 for {updated} artifact(s) in {relative}."
+            )
+        else:
+            print(f"Package metadata already matched {relative}; no files changed.")
+        print(
+            "catalog/index.json was not changed. Run "
+            "python scripts/build_catalog.py, then rerun this check without "
+            "--update-package-metadata."
+        )
+        return 0
+
     try:
         errors = validate_submission(root, args.manifest, args.package)
     except CatalogError as exc:

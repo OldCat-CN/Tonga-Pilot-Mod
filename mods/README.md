@@ -14,7 +14,7 @@ mods/<category>/<mod-id>/mod.json
 - 八个分类目录已用 `.gitkeep` 占位；首个 Mod 入库后可以删除对应占位文件。
 - 可从 [`templates/fbmod-mod.json`](../templates/fbmod-mod.json) 或 [`templates/tonga-plugin-mod.json`](../templates/tonga-plugin-mod.json) 开始。
 - `mod.json` 必须同时提供简体中文和英文名称、简介；测试与兼容范围要写明实际验证到的内容。
-- 每个 `artifacts[]` 都要填写 `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`；没有关系时使用空数组。
+- 有依赖、互斥或顺序关系时，在对应 `artifacts[]` 中填写关系字段；没有关系时可以省略，生成索引会补为空数组并将 `defaultOrder` 设为 `100`。
 - 关系目标是 `{ "mod", "artifact", "version" }` 三元组，目标必须存在，并与来源使用相同的 `target` 和安装策略。`version` 使用架构文档 4.4 的统一 SemVer 约束语法。
 - `requires` 的当前目录版本必须满足约束；`incompatible` 必须给出中英文原因和 `resolution`。互斥、顺序和资源重叠不是同一个概念。
 - `artifacts[].sha256` 和 `artifacts[].size` 必须对应最终发布文件，不能填写占位值。
@@ -27,12 +27,11 @@ mods/<category>/<mod-id>/mod.json
 
 ```powershell
 python -m pip install -r requirements-dev.txt
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package dist/my-mod-1.0.0.fbmod --update-package-metadata
 python scripts/build_catalog.py
-python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package client-package=dist/my-mod-1.0.0.fbmod
-python scripts/validate_catalog.py
-python scripts/build_catalog.py --check
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package dist/my-mod-1.0.0.fbmod
 ```
 
-`check_mod_submission.py` 也可以省略 `--package`，或为多个安装物重复传入；它不会联网或执行安装包。
+`--package` 可以省略安装物 id（按文件名自动匹配），也可以显式写成 `ARTIFACT_ID=PATH` 或重复传入多个包。`--update-package-metadata` 只回填大小和摘要；脚本不会联网或执行安装包。
 
 不要直接编辑 `catalog/index.json`。完整约束、安装包格式和启动器接入方式见[架构说明](../docs/ARCHITECTURE.md)。

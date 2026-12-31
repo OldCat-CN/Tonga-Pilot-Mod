@@ -88,21 +88,22 @@
 
 ## 发布一个 Mod
 
-1. 将安装包上传到固定 HTTPS 地址，记录真实文件大小和 SHA-256。
+1. 将安装包上传到固定 HTTPS 地址，并在本地保留最终文件用于检查。
 2. 复制 [`templates/fbmod-mod.json`](templates/fbmod-mod.json) 或 [`templates/tonga-plugin-mod.json`](templates/tonga-plugin-mod.json)，放到 `mods/<category>/<id>/mod.json`。目录名必须与清单的 `category`、`id` 一致。
-3. 填写中英文名称与简介、作者、来源、许可证、测试过的兼容版本，以及安装物级依赖、互斥和顺序。替换模板中的全部示例域名、大小、暂存哈希和占位文本。需要提供固定推荐组合时，按 [`collections/README.md`](collections/README.md) 另行添加 collection，不要用分类代替。
+3. 填写中英文名称与简介、作者、来源、许可证，以及安装包地址和安装方式；有依赖、互斥或顺序关系时再填写对应字段。替换模板中的全部示例域名和占位文本。需要提供固定推荐组合时，按 [`collections/README.md`](collections/README.md) 另行添加 collection，不要用分类代替。
 4. 在仓库根目录执行：
 
 ```powershell
 python -m pip install -r requirements-dev.txt
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package dist/my-mod-1.0.0.fbmod --update-package-metadata
 python scripts/build_catalog.py
-python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package client-package=dist/my-mod-1.0.0.fbmod
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package dist/my-mod-1.0.0.fbmod
 python scripts/validate_catalog.py
 python scripts/build_catalog.py --check
 python -m unittest discover -s tests -v
 ```
 
-`check_mod_submission.py` 还会核对本地安装包的大小、SHA-256 和服务端 ZIP 结构；完整用法见 [模组作者提交指南](docs/模组作者提交指南.md)。
+`--update-package-metadata` 只回填最终文件的大小和 SHA-256。正常检查还会校验索引、服务端 ZIP 结构等；`--package` 在文件名唯一匹配时可省略安装物 id。完整用法见[模组作者提交指南](docs/模组作者提交指南.md)。
 
 5. 提交 Pull Request。不要手工编辑 `catalog/index.json`；它只由生成脚本维护。
 

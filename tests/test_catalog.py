@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from catalog_lib import (  # noqa: E402
     CatalogError,
+    DEFAULT_ARTIFACT_ORDER,
+    RELATION_FIELDS,
     build_catalog,
     parse_version_constraint,
     render_json,
@@ -210,7 +212,28 @@ class CatalogTestCase(unittest.TestCase):
         catalog_schema = schema_for(ROOT, "catalog.schema.json")
         for source in (mod_schema, collection_schema):
             for name, definition in source["$defs"].items():
+                if source is mod_schema and name == "artifact":
+                    continue
                 self.assertEqual(definition, catalog_schema["$defs"][name], name)
+        source_artifact = mod_schema["$defs"]["artifact"]
+        generated_artifact = catalog_schema["$defs"]["artifact"]
+        self.assertEqual(
+            source_artifact["properties"],
+            generated_artifact["properties"],
+        )
+        defaulted_fields = set(RELATION_FIELDS) | {"defaultOrder"}
+        self.assertEqual(
+            set(generated_artifact["required"]) - set(source_artifact["required"]),
+            defaulted_fields,
+        )
+        self.assertEqual(
+            source_artifact["required"],
+            [
+                field
+                for field in generated_artifact["required"]
+                if field not in defaulted_fields
+            ],
+        )
         for kind, source in (("mod", mod_schema), ("collection", collection_schema)):
             properties = dict(source["properties"])
             properties.pop("$schema")
@@ -221,6 +244,20 @@ class CatalogTestCase(unittest.TestCase):
                 source["additionalProperties"],
                 embedded["additionalProperties"],
             )
+
+    def test_build_applies_artifact_relationship_defaults(self) -> None:
+        mod = sample_mod()
+        for field in (*RELATION_FIELDS, "defaultOrder"):
+            del mod["artifacts"][0][field]
+        self.write_mod(mod)
+        self.assertEqual(validate_repo(self.root), [])
+
+        catalog = build_catalog(self.root)
+        artifact = catalog["mods"][0]["artifacts"][0]
+        for field in RELATION_FIELDS:
+            self.assertEqual(artifact[field], [], field)
+        self.assertEqual(artifact["defaultOrder"], DEFAULT_ARTIFACT_ORDER)
+        self.assertEqual(validate_generated_catalog(self.root, catalog), [])
 
     def test_build_is_deterministic_and_revision_tracks_content(self) -> None:
         self.write_mod(sample_mod())

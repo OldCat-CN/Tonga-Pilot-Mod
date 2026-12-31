@@ -88,21 +88,22 @@ Packages are not committed to `main`. The repository records URLs, byte sizes, a
 
 ## Publishing a mod
 
-1. Upload the package to a fixed HTTPS URL and record its exact size and SHA-256.
+1. Upload the package to a fixed HTTPS URL and keep the final local file for checking.
 2. Copy [`templates/fbmod-mod.json`](templates/fbmod-mod.json) or [`templates/tonga-plugin-mod.json`](templates/tonga-plugin-mod.json) to `mods/<category>/<id>/mod.json`. The directory names must match the manifest's `category` and `id`.
-3. Fill in bilingual names and summaries, author, source, license, tested compatibility, and artifact-level dependencies, incompatibilities, and order constraints. Replace every example domain, size, placeholder digest, and placeholder text. To provide a fixed recommendation, add a collection according to [`collections/README.en.md`](collections/README.en.md); do not use a category as a substitute.
+3. Fill in bilingual names and summaries, author, source, license, package URLs, and install details. Add dependency, incompatibility, or order fields only when they apply. Replace every example domain and placeholder text. To provide a fixed recommendation, add a collection according to [`collections/README.en.md`](collections/README.en.md); do not use a category as a substitute.
 4. Run from the repository root:
 
 ```powershell
 python -m pip install -r requirements-dev.txt
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package dist/my-mod-1.0.0.fbmod --update-package-metadata
 python scripts/build_catalog.py
-python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package client-package=dist/my-mod-1.0.0.fbmod
+python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package dist/my-mod-1.0.0.fbmod
 python scripts/validate_catalog.py
 python scripts/build_catalog.py --check
 python -m unittest discover -s tests -v
 ```
 
-`check_mod_submission.py` also verifies local package size, SHA-256, and server-plugin ZIP structure; see the [mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md) for full usage.
+`--update-package-metadata` fills only the final file's size and SHA-256. The normal check also validates the index and server-plugin ZIP structure; `--package` can omit the artifact id when the file name uniquely matches. See the [mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md) for full usage.
 
 5. Open a pull request. Do not hand-edit `catalog/index.json`; the build script owns it.
 
