@@ -62,7 +62,7 @@ python scripts/build_catalog.py --check
 python -m unittest discover -s tests -v
 ```
 
-仓库当前没有正式 Mod 或 Collection，因此“0 mod(s), 0 collection(s)”是合法状态。不要为了消除空目录而制造示例 Mod、伪造下载地址或提交样本包。
+仓库当前收录 3 个 UV V3 客户端 Mod，尚无 Collection；空目录仍是合法状态。不要为了消除空目录而制造示例 Mod、伪造下载地址或提交样本包。
 
 ## 添加或更新 Mod
 

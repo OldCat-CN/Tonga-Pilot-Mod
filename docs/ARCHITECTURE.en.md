@@ -14,7 +14,7 @@ This repository is a **mod catalog and distribution specification** for Battlefi
 | Schemas, generators, and CI validation | Presenting maturity and handling failures |
 | Source and license metadata | Checking authorization and usage boundaries before applying |
 
-The catalog protocol is currently `schemaVersion: 1` and includes artifact-level relationships, version constraints, and collections. The repository does not yet list production mods or collections, and the launcher's Mod page is still planned. Valid metadata does not mean that an archive has passed an in-game test.
+The catalog protocol is currently `schemaVersion: 1` and includes artifact-level relationships, version constraints, and collections. The repository currently lists three UV V3 client mods and no collections yet; the launcher's Mod page is still planned. Valid metadata does not mean that an archive has passed an in-game test.
 
 ## 2. Distribution: main, tags, and Releases
 

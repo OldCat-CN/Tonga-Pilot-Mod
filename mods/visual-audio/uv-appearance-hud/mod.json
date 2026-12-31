@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "uv-appearance-hud",
+  "version": "3.0.0",
+  "name": {
+    "zh-CN": "02 UV Appearance and Ammo HUD V3",
+    "en": "02 UV Appearance and Ammo HUD V3"
+  },
+  "summary": {
+    "zh-CN": "跨地图涂装、炮塔及底盘装饰、草饰和余弹界面，放在 01 下方。",
+    "en": "Cross-map paint, turret and chassis decorations, grass decoration, and an ammo HUD; load below 01."
+  },
+  "description": {
+    "zh-CN": "跨地图涂装、炮塔及底盘装饰、草饰和余弹界面。放在 01 下方；推荐顺序为 01 → 02 → 03。文件来自来源发布包，未修改包内容。",
+    "en": "Cross-map paint, turret and chassis decorations, grass decoration, and an ammo HUD. Load below 01; the recommended order is 01 → 02 → 03. The file is from the source release and its contents are unchanged."
+  },
+  "category": "visual-audio",
+  "tags": [
+    "vehicles",
+    "appearance",
+    "hud",
+    "ui"
+  ],
+  "authors": [
+    "工具人小鲁"
+  ],
+  "license": {
+    "name": "保留所有权利（All rights reserved）",
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mod-assistant/-/releases/tag/uv3-source"
+  },
+  "source": {
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mod-assistant/-/releases/tag/uv3-source",
+    "revision": "74095e1c48cec78706f1025e7af75f82e263c3ca"
+  },
+  "updatedAt": "2026-12-31T20:58:50+08:00",
+  "publishedAt": "2026-12-31T20:54:48+08:00",
+  "channel": "beta",
+  "maturity": "tested",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3564730"
+    ],
+    "frostyVersions": [
+      "1.0.6.3"
+    ],
+    "notes": {
+      "zh-CN": "包内声明 BFV 数据版本 3564730；本机整合包使用 Frosty 1.0.6.3。其他版本组合未验证。",
+      "en": "The package declares BFV data version 3564730; the local integration pack uses Frosty 1.0.6.3. Other version combinations are untested."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "appearance-hud",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "02_UV_Appearance_HUD_V3.fbmod",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/uv-v3/02_UV_Appearance_HUD_V3.fbmod",
+      "size": 15673187,
+      "sha256": "1c7550c314dd857574a55516c6b688e2eed0802448fc520f4d7b2078f60647b0",
+      "install": {
+        "strategy": "frosty-pack"
+      },
+      "requires": [
+        {
+          "mod": "uv-vehicles",
+          "artifact": "vehicles",
+          "version": "=3.0.0"
+        }
+      ],
+      "loadAfter": [
+        {
+          "mod": "uv-vehicles",
+          "artifact": "vehicles",
+          "version": "=3.0.0"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "uv-vehicles",
+  "version": "3.0.0",
+  "name": {
+    "zh-CN": "01 UV Vehicles and Equipment V3",
+    "en": "01 UV Vehicles and Equipment V3"
+  },
+  "summary": {
+    "zh-CN": "跨阵营选择、默认武器、专长和载具补给，配合 02 使用。",
+    "en": "Cross-faction selection, default weapons, specializations, and vehicle resupply; use with 02."
+  },
+  "description": {
+    "zh-CN": "跨阵营选择、默认武器、专长和载具补给。配合 02 使用；推荐顺序为 01 → 02 → 03。文件来自来源发布包，未修改包内容。",
+    "en": "Cross-faction selection, default weapons, specializations, and vehicle resupply. Use with 02; the recommended order is 01 → 02 → 03. The file is from the source release and its contents are unchanged."
+  },
+  "category": "vehicles",
+  "tags": [
+    "vehicles",
+    "equipment",
+    "loadout"
+  ],
+  "authors": [
+    "工具人小鲁"
+  ],
+  "license": {
+    "name": "保留所有权利（All rights reserved）",
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mod-assistant/-/releases/tag/uv3-source"
+  },
+  "source": {
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mod-assistant/-/releases/tag/uv3-source",
+    "revision": "74095e1c48cec78706f1025e7af75f82e263c3ca"
+  },
+  "updatedAt": "2026-12-31T20:58:50+08:00",
+  "publishedAt": "2026-12-31T20:54:48+08:00",
+  "channel": "beta",
+  "maturity": "tested",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3564730"
+    ],
+    "frostyVersions": [
+      "1.0.6.3"
+    ],
+    "notes": {
+      "zh-CN": "包内声明 BFV 数据版本 3564730；本机整合包使用 Frosty 1.0.6.3。其他版本组合未验证。",
+      "en": "The package declares BFV data version 3564730; the local integration pack uses Frosty 1.0.6.3. Other version combinations are untested."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "vehicles",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "01_UV_Vehicles_V3.fbmod",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/uv-v3/01_UV_Vehicles_V3.fbmod",
+      "size": 9438545,
+      "sha256": "9909a83415a6da40bf2c152685d1cc23f2b390b4eeda18827d77b232762e97e6",
+      "install": {
+        "strategy": "frosty-pack"
+      },
+      "recommends": [
+        {
+          "mod": "uv-appearance-hud",
+          "artifact": "appearance-hud",
+          "version": "=3.0.0"
+        }
+      ]
+    }
+  ]
+}
