@@ -116,11 +116,6 @@ The launcher should not clone the catalog or download every mod at startup. The 
 
 > browse categories → choose mods or a collection → resolve dependencies, incompatibilities, and order → download and verify → confirm apply → close the game → install through adapters → launch the game
 
-For module boundaries, state, rollback, and security boundaries, read:
-
-- [Architecture (English)](docs/ARCHITECTURE.en.md)
-- [架构说明（简体中文）](docs/ARCHITECTURE.md)
-
 ## Documentation and collaboration
 
 - [Mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md): packaging, manifest fields, local checks, and the pull request process

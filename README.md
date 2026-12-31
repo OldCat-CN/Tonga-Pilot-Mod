@@ -116,11 +116,6 @@ python -m unittest discover -s tests -v
 
 > 浏览分类 → 选择 Mod 或 Collection → 解析依赖、互斥与顺序 → 下载并校验 → 确认应用 → 关闭游戏 → 通过适配器安装 → 启动游戏
 
-完整模块划分、状态机、回滚和安全边界见：
-
-- [架构说明（简体中文）](docs/ARCHITECTURE.md)
-- [Architecture (English)](docs/ARCHITECTURE.en.md)
-
 ## 文档与协作
 
 - [模组作者提交指南](docs/模组作者提交指南.md)：从打包、填写清单到本地检查和 PR 的完整流程
