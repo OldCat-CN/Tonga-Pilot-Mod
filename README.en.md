@@ -131,6 +131,33 @@ Before submitting, confirm that no package or runtime data is committed; no plac
 
 ## Usage boundaries and licensing
 
+### Unofficial project
+
+Tonga-Pilot-Mod is a mod catalog and distribution specification project for the Tonga-Pilot launcher. It is not an official Electronic Arts Inc., DICE, Frosty, or TONGA project, and does not represent their positions or carry their endorsement. Names, logos, and related materials such as Battlefield V, Frosty, TONGA, and Tonga-Pilot remain the property of their respective rights holders.
+
+This repository maintains catalog specifications, schemas, scripts, documentation, and mod/collection metadata. It does not contain the game itself. Passing repository validation only means that the data and references are internally consistent; it does not mean official approval, a security audit, or in-game verification.
+
 This repository and its companion launcher are only for TONGA servers and authorized private-LAN environments. They must not be used on official Battlefield V servers or official community servers. The repository provides no way to bypass anti-cheat, access controls, or terms of service.
 
-Original catalog specifications, schemas, scripts, and documentation in this repository are licensed under [GNU GPL v3.0](LICENSE). Battlefield V, Frosty, TONGA, Tonga-Pilot, and third-party mods retain their own rights and licenses. This repository's license does not automatically cover third-party mods or grant redistribution rights to game assets.
+### Third-party content and licensing
+
+Original catalog specifications, schemas, scripts, and documentation in this repository are licensed under [GNU GPL v3.0](LICENSE). Third-party mods, plugins, tools, and the game assets, models, textures, audio, screenshots, and trademarks they contain remain the property of their respective authors or rights holders. This repository's license does not automatically cover third-party mods or grant redistribution rights to game assets.
+
+Maintainers require contributors to provide author, source, and license information. Automated validation is not a substitute for verifying rights, security, compatibility, or fitness for a particular purpose. Listing or displaying content is not an endorsement, authorization, or guarantee of continued availability.
+
+### Use at your own risk
+
+This repository is provided “as is”. No warranty is made that its catalog, scripts, links, or third-party content are accurate, complete, continuously available, compatible, secure, or fit for a particular purpose. To the extent permitted by applicable law, the maintainers are not liable for losses arising from the use of, or inability to use, this repository or third-party content. Nothing in this notice excludes or limits liability that cannot lawfully be excluded or limited, or changes the terms of GPLv3 in [LICENSE](LICENSE).
+
+### Rights notices
+
+If you believe content in this repository infringes your copyright, trademark, or other rights, please contact us through [GitHub Issues](https://github.com/OldCat-CN/Tonga-Pilot-Mod/issues) and mark your request “Rights Notice”. Please provide:
+
+- the exact repository path, filename, catalog entry, or link;
+- the right you claim and its basis, or enough information to identify the work and authorization;
+- a description of the allegedly unauthorized use;
+- a contact method for our reply.
+
+Do not post sensitive information in a public issue. If supporting materials are needed, please explain this first so the maintainers can provide a private channel.
+
+We will review notices as soon as reasonably possible. For entries with clear evidence or an obvious risk in continued display, we will remove or stop displaying the relevant manifests, links, and content hosted by this project, and regenerate `catalog/index.json` where necessary. We may request more information, and you may submit a basis for restoration if you believe content was removed in error. Acting on a notice is not an admission that infringement occurred. For files hosted independently by third parties and outside this project's control, we can remove or stop displaying only the links and metadata in this repository.
