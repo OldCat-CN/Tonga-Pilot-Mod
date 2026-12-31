@@ -57,6 +57,7 @@
       "target": "client",
       "fileName": "InfantryAssist_SignalSupport_V1.fbmod",
       "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/signal-support-v1/InfantryAssist_SignalSupport_V1.fbmod",
+      "releaseTag": "signal-support-v1",
       "size": 503057,
       "sha256": "1419e5a6985512e3f4dc96f1b1e8bc08d56316fb4b823e41d43d433788b66e91",
       "install": {

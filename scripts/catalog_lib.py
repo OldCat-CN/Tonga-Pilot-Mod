@@ -13,7 +13,7 @@ import re
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -139,6 +139,41 @@ def placeholder_url(value: str) -> bool:
         or hostname.endswith(".example")
         or hostname.endswith(".invalid")
     )
+
+
+def _release_download_parts(value: str) -> tuple[str, str] | None:
+    """Return the release tag and file name from a GitHub/CNB asset URL."""
+
+    try:
+        parsed = urlparse(value)
+        _ = parsed.port
+    except ValueError:
+        return None
+    if (
+        parsed.scheme != "https"
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
+        return None
+    hostname = (parsed.hostname or "").lower()
+    parts = [unquote(part) for part in parsed.path.split("/") if part]
+    if hostname == "github.com":
+        if (
+            len(parts) < 6
+            or parts[2:4] != ["releases", "download"]
+            or not all(parts)
+        ):
+            return None
+        return "/".join(parts[4:-1]), parts[-1]
+    if hostname == "cnb.cool":
+        if (
+            len(parts) < 7
+            or parts[2:5] != ["-", "releases", "download"]
+            or not all(parts)
+        ):
+            return None
+        return "/".join(parts[5:-1]), parts[-1]
+    return None
 
 
 def valid_datetime(value: str) -> bool:
@@ -553,6 +588,28 @@ def _load_mods(
                     errors.append(
                         f"{relative}: artifact {artifact_id!r} still uses a placeholder domain"
                     )
+                elif isinstance(url, str):
+                    release_download = _release_download_parts(url)
+                    if release_download is not None:
+                        release_tag, release_file_name = release_download
+                        declared_tag = artifact.get("releaseTag")
+                        if not isinstance(declared_tag, str) or not declared_tag:
+                            errors.append(
+                                f"{relative}: artifact {artifact_id!r} releaseTag is "
+                                "required for a release download URL"
+                            )
+                        elif declared_tag != release_tag:
+                            errors.append(
+                                f"{relative}: artifact {artifact_id!r} releaseTag "
+                                f"{declared_tag!r} does not match release tag "
+                                f"{release_tag!r} in url"
+                            )
+                        if file_name != release_file_name:
+                            errors.append(
+                                f"{relative}: artifact {artifact_id!r} fileName does "
+                                f"not match release download URL file name "
+                                f"{release_file_name!r}"
+                            )
 
                 digest = artifact.get("sha256")
                 if digest == "0" * 64:

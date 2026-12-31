@@ -119,6 +119,8 @@ CNB 镜像的静态索引入口为 `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-
 
 每个 Mod 还可以在顶层声明可选的 `attachments[]`，用于展示和直接下载作者的原始说明、源码包、AI 提示词、模型署名或校验清单等资料。每项包含稳定 `id`、`role`（`guide`/`source`/`prompt`/`attribution`/`checksum`/`other`）、中英文 `title`、`fileName`、固定 HTTPS `url`、`size` 和 `sha256`，可选 `description`、`language`、`contentType`。启动器应在详情页的独立“附件/文档”区显示并校验下载，不自动打开或执行，不将其作为安装物、启用状态、依赖或 Collection 成员。附件原件放在 Release 等固定地址，不提交到 Git。
 
+安装物可以带可选的 `releaseTag`，记录该安装包所在的 Release 标签，例如 `uv-v3`。GitHub/CNB Release 下载地址必须填写与 URL 中标签一致的 `releaseTag`；同一 Release 的多个 Mod 使用相同标签。该字段只用于识别发布包和分组排序，不改变安装包地址、大小、摘要或安装规则；旧启动器忽略该字段，没有该字段的旧目录仍可读取。
+
 启动器不应在每次启动时克隆目录或下载全部 Mod。推荐流程是：
 
 > 浏览分类 → 选择 Mod 或 Collection → 解析依赖、互斥与顺序 → 下载并校验 → 确认应用 → 关闭游戏 → 通过适配器安装 → 启动游戏

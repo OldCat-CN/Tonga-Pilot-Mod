@@ -144,9 +144,11 @@ A mod has at least one artifact. Kind and install strategy are paired so a launc
 | `external-tool` | `none` | `manual` | Tool shown with instructions; never auto-installed |
 | `manual-archive` | `none` | `manual` | Archive without a reliable automatic installer |
 
-In the generated catalog, every artifact records an id unique within the mod, a basename-only `fileName`, an HTTPS `url` without embedded credentials, the exact byte `size`, and a non-placeholder `sha256`. It also contains `requires`, `recommends`, `incompatible`, `loadAfter`, `loadBefore`, and `defaultOrder`.
+In the generated catalog, every artifact records an id unique within the mod, a basename-only `fileName`, an HTTPS `url` without embedded credentials, the exact byte `size`, and a non-placeholder `sha256`. It also contains `requires`, `recommends`, `incompatible`, `loadAfter`, `loadBefore`, and `defaultOrder`. An artifact may include an optional `releaseTag`: the GitHub/CNB Release tag that contains the package. It is required for a Release download URL and must match the tag in the URL. Multiple mods may share a tag when they are distributed in the same Release; the field is only for identification, grouping, and sorting, never for installation or dependency resolution.
 
 A hand-written manifest only requires `id`, `kind`, `target`, `fileName`, `url`, `size`, `sha256`, and `install`. The five relationship arrays and `defaultOrder` may be omitted; the generator fills them with `[]` and `100` when building the catalog, so the structure read by the launcher does not change.
+
+`releaseTag` is not a download or installation gate and does not prove in-game verification. Older indexes without it remain readable. Launchers may group by the tag and use the mod's `publishedAt` (falling back to `updatedAt`) for a “by release” order. A Release tag identifies where the package is archived; it never replaces the version or SHA-256 verification.
 
 A mod may contain both a client `.fbmod` and a server plugin. The launcher resolves targets, dependencies, and rollback separately; “enabled” must not collapse these distinct actions into one switch.
 

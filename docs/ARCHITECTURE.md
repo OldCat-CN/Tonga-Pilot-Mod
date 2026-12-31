@@ -161,12 +161,15 @@ Mod 字段的完整约束在 [`schemas/mod.schema.json`](../schemas/mod.schema.j
 - `id`：在所属 Mod 内唯一；
 - `fileName`：仅文件名，不含路径，拒绝 Windows 保留名和非法字符；
 - `url`：HTTPS 绝对地址，不使用内嵌用户名或密码；
+- `releaseTag`（可选）：安装包所在 GitHub/CNB Release 的标签；URL 是 Release 下载地址时必须填写且与 URL 中的标签一致。多个 Mod 可以共享同一个标签，表示它们来自同一 Release；该字段只用于识别、分组和排序，不参与安装或依赖解析；
 - `size`：精确字节数；
 - `sha256`：小写十六进制摘要，不能是占位值；
 - `install`：与 kind 对应的策略；
 - `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和 `defaultOrder`：安装物级关系与顺序声明。
 
 手写清单只要求填写 `id`、`kind`、`target`、`fileName`、`url`、`size`、`sha256` 和 `install`。五个关系数组与 `defaultOrder` 可以省略；生成索引时分别补为 `[]` 和 `100`，因此启动器读取到的索引结构不变。
+
+`releaseTag` 不是启动器下载或安装的门禁，也不保证内容已经经过游戏内验证。没有该字段的旧索引仍可读取；启动器可以按标签分组，并结合 Mod 的 `publishedAt`（缺失时退回 `updatedAt`）安排“按发布包”排序。Release 标签只说明归档位置，不替代版本号和 SHA-256 校验。
 
 一个 Mod 可以同时有一个客户端资源包和一个服务端插件。启动器要分别解析每个安装物，分别判断目标机器、依赖和失败回滚，不能把整个 Mod 简化成单一“启用”开关。
 

@@ -58,6 +58,7 @@ def make_artifact(
             "https://github.com/OldCat-CN/Tonga-Pilot-Mod/releases/download/"
             f"v1.0.0/sample-1.0.0.{suffix}"
         ),
+        "releaseTag": "v1.0.0",
         "size": 123,
         "sha256": "a" * 64,
         "install": install,
@@ -286,6 +287,27 @@ class CatalogTestCase(unittest.TestCase):
         self.assertEqual(catalog["mods"][0]["attachments"], [sample_attachment()])
         self.assertEqual(len(catalog["mods"][0]["artifacts"]), 1)
         self.assertEqual(validate_generated_catalog(self.root, catalog), [])
+
+    def test_artifact_release_tag_matches_release_download_url(self) -> None:
+        mod = sample_mod()
+        self.write_mod(mod)
+        catalog = build_catalog(self.root)
+        self.assertEqual(catalog["mods"][0]["artifacts"][0]["releaseTag"], "v1.0.0")
+
+        mod["artifacts"][0]["releaseTag"] = "v2.0.0"
+        self.write_mod(mod)
+        self.assert_validation_error(
+            "releaseTag 'v2.0.0' does not match release tag 'v1.0.0' in url"
+        )
+
+        mod = sample_mod()
+        del mod["artifacts"][0]["releaseTag"]
+        self.write_mod(mod)
+        self.assert_validation_error("releaseTag is required for a release download URL")
+
+        mod["artifacts"][0]["url"] = "https://files.tonga-pilot.test/sample-mod.fbmod"
+        self.write_mod(mod)
+        self.assertEqual(validate_repo(self.root), [])
 
     def test_attachment_ids_and_file_names_must_be_unique(self) -> None:
         mod = sample_mod()

@@ -169,6 +169,13 @@
       "maxLength": 32,
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
+    "releaseTag": {
+      "type": "string",
+      "description": "Release tag that contains the artifact. For GitHub/CNB release download URLs, validation requires this value to match the tag in the URL.",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
     "semver": {
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
@@ -416,6 +423,9 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/shortSlug"
+        },
+        "releaseTag": {
+          "$ref": "#/$defs/releaseTag"
         },
         "kind": {
           "enum": [

@@ -57,6 +57,7 @@
       "target": "client",
       "fileName": "SignalSupport_V1.fbmod",
       "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/signal-support-v1/SignalSupport_V1.fbmod",
+      "releaseTag": "signal-support-v1",
       "size": 737236,
       "sha256": "58525d63439b84a5a69c5617fc670eab8765cbb896c791c5566585dabd983043",
       "install": {

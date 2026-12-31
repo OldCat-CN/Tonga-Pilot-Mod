@@ -119,6 +119,8 @@ Each mod may carry an optional square `icon` thumbnail (96×96 PNG; at most 128�
 
 Each mod may also declare an optional top-level `attachments[]` array for author-provided guides, source archives, AI prompts, attribution files, or checksum manifests that users download directly. Each entry has a stable `id`, `role` (`guide`, `source`, `prompt`, `attribution`, `checksum`, or `other`), localized `title`, `fileName`, a fixed HTTPS `url`, exact `size` and `sha256`, plus optional `description`, `language`, and `contentType`. Launchers must show these in a separate attachments/documents area, verify downloads, never open or execute them automatically, and never treat them as install artifacts, enabled components, dependencies, or Collection members. Attachment files stay at fixed external or Release URLs and are not committed to Git.
 
+Artifacts may declare an optional `releaseTag` naming the Release that contains the package, such as `uv-v3`. A GitHub/CNB Release download URL must use a `releaseTag` that matches the tag in the URL; mods distributed in the same Release share the tag. The field only identifies the published package for grouping and sorting. It does not change the package URL, size, digest, or installation rules; older launchers ignore it and older catalogs without it remain readable.
+
 The launcher should not clone the catalog or download every mod at startup. The recommended flow is:
 
 > browse categories → choose mods or a collection → resolve dependencies, incompatibilities, and order → download and verify → confirm apply → close the game → install through adapters → launch the game

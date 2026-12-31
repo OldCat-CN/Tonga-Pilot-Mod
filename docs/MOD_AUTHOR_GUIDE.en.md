@@ -107,6 +107,8 @@ Author-provided guides, source kits, AI prompts, model attribution, or checksum 
 
 Every artifact requires `id`, `kind`, `target`, `fileName`, `url`, `size`, `sha256`, and `install`. When package bytes change, publish a new `version` at a new fixed URL; do not overwrite the old file.
 
+An artifact may include an optional `releaseTag` naming the GitHub/CNB Release that contains the package, for example `"releaseTag": "uv-v3"`. When `url` is a GitHub or CNB Release download URL, `releaseTag` is required and must match the tag in the URL; mods distributed in the same Release share the tag. The field identifies the published package for grouping and sorting and does not change its URL, size, digest, or installation rules. Older catalogs may omit it.
+
 A server-plugin ZIP must also:
 
 - contain exactly one top-level directory whose name equals `install.pluginDirectory`;

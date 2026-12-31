@@ -58,6 +58,7 @@
       "target": "client",
       "fileName": "replace-with-mod-id-1.0.0.fbmod",
       "url": "https://example.com/packages/replace-with-mod-id-1.0.0.fbmod",
+      "releaseTag": "replace-with-release-tag",
       "size": 1,
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "install": {

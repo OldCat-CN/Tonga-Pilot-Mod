@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "6c18eb92987d69748a6acc62a7fc7e3c87dc0e471cc25390c567ae99194a0292",
+  "revision": "e83b45843db41272aa6343fe945498ddfdcf303f046d996d72c2ff9e80357010",
   "categories": [
     {
       "id": "weapons",
@@ -154,6 +154,7 @@
           "target": "client",
           "fileName": "M37_v17_Single_CN.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_v17_Single_CN.fbmod",
+          "releaseTag": "bfv-3635338-20261219",
           "size": 400694,
           "sha256": "a4fe1fdca7f89cbce3bcb0b124149985ae53df8f418a7a3ee95e43b80be1490f",
           "install": {
@@ -273,6 +274,7 @@
           "target": "client",
           "fileName": "M37_v21_Triple_AAFX_CN.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_v21_Triple_AAFX_CN.fbmod",
+          "releaseTag": "bfv-3635338-20261219",
           "size": 400728,
           "sha256": "62ce751ec1e8a9270c79562c0934a6b0145b2ff61068d2ed1bba8dd9fe6e04c2",
           "install": {
@@ -397,6 +399,7 @@
           "target": "client",
           "fileName": "Tonga_PIAT380_Lunge4000_V1.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_PIAT380_Lunge4000_V1.fbmod",
+          "releaseTag": "bfv-3635338-20261219",
           "size": 1046120,
           "sha256": "550d0079e47c2c1a89da74c6fb374f0d6a1d7bdb46135539e8f3d25126ca4782",
           "install": {
@@ -500,6 +503,7 @@
           "target": "client",
           "fileName": "SignalSupport_V1.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/signal-support-v1/SignalSupport_V1.fbmod",
+          "releaseTag": "signal-support-v1",
           "size": 737236,
           "sha256": "58525d63439b84a5a69c5617fc670eab8765cbb896c791c5566585dabd983043",
           "install": {
@@ -601,6 +605,7 @@
           "target": "client",
           "fileName": "01_UV_Vehicles_V3.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/uv-v3/01_UV_Vehicles_V3.fbmod",
+          "releaseTag": "uv-v3",
           "size": 9438545,
           "sha256": "9909a83415a6da40bf2c152685d1cc23f2b390b4eeda18827d77b232762e97e6",
           "install": {
@@ -674,6 +679,7 @@
           "target": "client",
           "fileName": "VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
+          "releaseTag": "bfv-3635338-20261219",
           "size": 618203,
           "sha256": "1652d28e298eb55d2a1dc25091f6ca373857ad1e05369418f495d0488ef4a482",
           "install": {
@@ -773,6 +779,7 @@
           "target": "client",
           "fileName": "VehicleSpecs_Stack_V1.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Stack_V1.fbmod",
+          "releaseTag": "bfv-3635338-20261219",
           "size": 611259,
           "sha256": "4eb8a22042520f82239755b84fd796dc5e2a77fb5d4c7ffff2747db941f27235",
           "install": {
@@ -873,6 +880,7 @@
           "target": "client",
           "fileName": "Rzhev_V1.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/rzhev-v1/Rzhev_V1.fbmod",
+          "releaseTag": "rzhev-v1",
           "size": 461182584,
           "sha256": "14389ab9b365b794a7232ee3a99b068d6864a87e13039366b66c231d98436937",
           "install": {
@@ -972,6 +980,7 @@
           "target": "client",
           "fileName": "Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
+          "releaseTag": "bfv-3635338-20261219",
           "size": 3016850,
           "sha256": "6628a739a561821af9c4471370ff02a50ca174e08a4fecc341f60f5177f6fd8a",
           "install": {
@@ -1081,6 +1090,7 @@
           "target": "client",
           "fileName": "Tonga_MapSpot_3635338_Public_v02.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_MapSpot_3635338_Public_v02.fbmod",
+          "releaseTag": "bfv-3635338-20261219",
           "size": 8534,
           "sha256": "d8b38c0752444de7e52f7cd7342772d7a6d6789b6a8b4991e5bd9b921d463595",
           "install": {
@@ -1150,6 +1160,7 @@
           "target": "client",
           "fileName": "InfantryAssist_Rzhev_V1.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/rzhev-v1/InfantryAssist_Rzhev_V1.fbmod",
+          "releaseTag": "rzhev-v1",
           "size": 499985,
           "sha256": "0bf4bef5c743fa32a1106804059cfffcbe890867b7722a8b03d044219be99b76",
           "install": {
@@ -1271,6 +1282,7 @@
           "target": "client",
           "fileName": "Tonga_Self_Pouch_AutoRefill_v01.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_Self_Pouch_AutoRefill_v01.fbmod",
+          "releaseTag": "bfv-3635338-20261219",
           "size": 11714,
           "sha256": "00ffc5d28d3a36f788216e0a06761e3be93c20515fccdd6f448c43687af85d77",
           "install": {
@@ -1394,6 +1406,7 @@
           "target": "client",
           "fileName": "InfantryAssist_SignalSupport_V1.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/signal-support-v1/InfantryAssist_SignalSupport_V1.fbmod",
+          "releaseTag": "signal-support-v1",
           "size": 503057,
           "sha256": "1419e5a6985512e3f4dc96f1b1e8bc08d56316fb4b823e41d43d433788b66e91",
           "install": {
@@ -1544,6 +1557,7 @@
           "target": "client",
           "fileName": "03_UV_Support_V3.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/uv-v3/03_UV_Support_V3.fbmod",
+          "releaseTag": "uv-v3",
           "size": 9174312,
           "sha256": "f49f2dfaf4967f929b027b817bbbd06a3a0740df1ce72beaef40b651659b2a95",
           "install": {
@@ -1642,6 +1656,7 @@
           "target": "client",
           "fileName": "02_UV_Appearance_HUD_V3.fbmod",
           "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/uv-v3/02_UV_Appearance_HUD_V3.fbmod",
+          "releaseTag": "uv-v3",
           "size": 15673187,
           "sha256": "1c7550c314dd857574a55516c6b688e2eed0802448fc520f4d7b2078f60647b0",
           "install": {

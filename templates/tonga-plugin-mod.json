@@ -40,6 +40,7 @@
       "target": "server",
       "fileName": "replace-with-plugin-id-1.0.0.zip",
       "url": "https://example.com/packages/replace-with-plugin-id-1.0.0.zip",
+      "releaseTag": "replace-with-release-tag",
       "size": 1,
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "install": {
