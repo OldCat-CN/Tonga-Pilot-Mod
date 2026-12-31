@@ -16,13 +16,13 @@
 </p>
 
 > [!NOTE]
-> **当前状态**：仓库已具备分类、Mod 与 Collection 的 Schema、安装物级依赖/互斥/顺序约束、索引生成器、CI 校验和发布规范。目前已收录 15 个客户端 Mod（3 个 UV V3 条目，以及“勒热夫 V1”“炮击信号枪 V1”和 BFV 3635338 合集的 12 个条目），尚无 Collection。Tonga-Pilot 的 Mod 分类页面与安装器仍待接入；本仓库本身不会安装 Mod，也不会修改游戏文件。
+> **当前状态**：仓库已具备分类、Mod 与 Collection 的 Schema、安装物级依赖/互斥/顺序约束、索引生成器、CI 校验和发布规范。目前已收录 15 个客户端 Mod（UV V3 3 个、勒热夫 V1 2 个、炮击信号枪 V1 2 个、BFV 3635338 合集 8 个），尚无 Collection。Tonga-Pilot 的 Mod 分类页面与安装器仍待接入；本仓库本身不会安装 Mod，也不会修改游戏文件。
 
 ## 这是什么
 
 - **一份机器可读目录**：启动器只读取一个 [`catalog/index.json`](catalog/index.json)，不需要克隆仓库或枚举文件夹。
 - **一套可校验的数据契约**：每个 Mod 在 `mods/<分类>/<id>/` 中维护清单，推荐组合在 `collections/<id>/` 中维护清单；CI 检查分类、版本、安装物级依赖、互斥、顺序、文件名、下载信息和索引是否一致。
-- **一个清晰的分发边界**：元数据留在 `main`，安装包放在不可变 HTTPS 地址，启动器下载后校验大小与 SHA-256。
+- **一个清晰的分发边界**：元数据留在 `main`，安装包放在 HTTPS 地址；下载地址可以随发布迁移更新，同一版本的包内容、大小与 SHA-256 保持不变，启动器下载后按选定索引快照校验。
 - **一套可回退的规则**：区分“已下载、已安装、已启用、已应用”，安装失败时恢复旧文件和旧配置。
 - **一份中英文社区规范**：分类、Mod 名称、简介和兼容性说明都可同时提供中文与英文。
 
@@ -88,9 +88,9 @@
 
 ## 发布一个 Mod
 
-1. 将安装包上传到固定 HTTPS 地址，并在本地保留最终文件用于检查。
+1. 将安装包上传到 HTTPS 地址，并在本地保留最终文件用于检查。
 2. 复制 [`templates/fbmod-mod.json`](templates/fbmod-mod.json) 或 [`templates/tonga-plugin-mod.json`](templates/tonga-plugin-mod.json)，放到 `mods/<category>/<id>/mod.json`。目录名必须与清单的 `category`、`id` 一致。
-3. 填写中英文名称与简介、作者、来源、许可证，以及安装包地址和安装方式；有依赖、互斥或顺序关系时再填写对应字段。替换模板中的全部示例域名和占位文本。可选提供 `catalog/icons/<id>.png` 方形缩略图并在清单中填写 `icon`；作者原始使用说明、源码包、AI 提示词、署名或校验清单等非安装资料可另传为固定 HTTPS 文件，并在可选的 `attachments` 中登记。要求见[模组作者提交指南](docs/模组作者提交指南.md)。需要提供固定推荐组合时，按 [`collections/README.md`](collections/README.md) 另行添加 collection，不要用分类代替。
+3. 填写中英文名称与简介、作者、来源、许可证，以及安装包地址和安装方式；有依赖、互斥或顺序关系时再填写对应字段。替换模板中的全部示例域名和占位文本。可选提供 `catalog/icons/<id>.png` 方形缩略图并在清单中填写 `icon`；作者原始使用说明、源码包、AI 提示词、署名或校验清单等非安装资料可另传为 HTTPS 文件，并在可选的 `attachments` 中登记。要求见[模组作者提交指南](docs/模组作者提交指南.md)。需要提供固定推荐组合时，按 [`collections/README.md`](collections/README.md) 另行添加 collection，不要用分类代替。
 4. 在仓库根目录执行：
 
 ```powershell
@@ -111,15 +111,15 @@ python -m unittest discover -s tests -v
 
 ## 启动器如何读取
 
-启动器应通过静态文件获取 `catalog/index.json`，使用 `ETag` / `If-None-Match` 缓存，校验 `schemaVersion` 与 `revision` 后整体替换缓存。列表只使用一份完整索引；下载时始终采用该索引中的固定地址、大小和哈希，不在下载途中重新读取 `main`。
+启动器应通过静态文件获取 `catalog/index.json`，使用 `ETag` / `If-None-Match` 缓存，校验 `schemaVersion` 与 `revision` 后整体替换缓存。列表只使用一份完整索引；下载时始终采用该选定索引快照中的地址、大小和哈希，不在下载途中重新读取 `main`。后续快照可以更新下载地址，但不能改变同一版本的包内容和摘要。
 
 CNB 镜像的静态索引入口为 `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json`；主源失败时可回退到该完整快照，但不得把不同来源的分类、Mod 和下载地址拼接使用。启动器应从索引动态读取分类与本地化名称；遇到新增分类、未知渠道或未知安装类型时保留可展示内容，只把明确支持的安装组合交给自动处理，不因未来扩展拒绝整份目录。未知的 `schemaVersion` 仍应拒绝并提示更新启动器。
 
 每个 Mod 可以带一个可选的 `icon` 方形缩略图（96×96 PNG，最大 128×128、不超过 256 KiB）。`icon.path` 相对于 `catalog/index.json` 所在地址解析，因此使用 CNB 镜像时缩略图也从 CNB 加载；清单必须记录实际文件的大小和 SHA-256。启动器应只在卡片可见时按需加载、按摘要缓存，缺失或加载失败时继续显示分类占位，不要为此下载安装包或改为请求原始大图。
 
-每个 Mod 还可以在顶层声明可选的 `attachments[]`，用于展示和直接下载作者的原始说明、源码包、AI 提示词、模型署名或校验清单等资料。每项包含稳定 `id`、`role`（`guide`/`source`/`prompt`/`attribution`/`checksum`/`other`）、中英文 `title`、`fileName`、固定 HTTPS `url`、`size` 和 `sha256`，可选 `description`、`language`、`contentType`。启动器应在详情页的独立“附件/文档”区显示并校验下载，不自动打开或执行，不将其作为安装物、启用状态、依赖或 Collection 成员。附件原件放在 Release 等固定地址，不提交到 Git。
+每个 Mod 还可以在顶层声明可选的 `attachments[]`，用于展示和直接下载作者的原始说明、源码包、AI 提示词、模型署名或校验清单等资料。每项包含稳定 `id`、`role`（`guide`/`source`/`prompt`/`attribution`/`checksum`/`other`）、中英文 `title`、`fileName`、HTTPS `url`、`size` 和 `sha256`，可选 `description`、`language`、`contentType`。启动器应在详情页的独立“附件/文档”区显示并校验下载，不自动打开或执行，不将其作为安装物、启用状态、依赖或 Collection 成员。附件原件放在 Release 等 HTTPS 地址，不提交到 Git；迁移附件地址时保持文件内容和摘要不变。
 
-安装物可以带可选的 `releaseTag`，记录该安装包所在的 Release 标签，例如 `uv-v3`。GitHub/CNB Release 下载地址必须填写与 URL 中标签一致的 `releaseTag`；同一 Release 的多个 Mod 使用相同标签。该字段只用于识别发布包和分组排序，不改变安装包地址、大小、摘要或安装规则；旧启动器忽略该字段，没有该字段的旧目录仍可读取。
+安装物可以带可选的 `releaseTag`，记录该安装包所在的 Release 标签，例如 `uv-v3`。GitHub/CNB Release 下载地址必须填写与 URL 中标签一致的 `releaseTag`；同一 Release 的多个 Mod 使用相同标签。该字段只用于识别发布包和分组排序，不改变安装包地址、大小、摘要或安装规则；迁移安装包到另一 Release 时，应同步更新 `url` 和 `releaseTag`。旧启动器忽略该字段，没有该字段的旧目录仍可读取。
 
 启动器不应在每次启动时克隆目录或下载全部 Mod。推荐流程是：
 

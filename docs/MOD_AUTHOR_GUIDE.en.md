@@ -10,7 +10,7 @@ Field definitions and advanced relationship rules come from [`schemas/mod.schema
 
 This path is for a normal mod with one artifact and no dependencies or incompatibilities.
 
-1. Upload the final package to a fixed HTTPS URL. Do not commit it to Git, and do not overwrite older version files.
+1. Upload the final package to an HTTPS URL. Do not commit it to Git, and do not overwrite older version files.
 2. Copy [`templates/fbmod-mod.json`](../templates/fbmod-mod.json) or [`templates/tonga-plugin-mod.json`](../templates/tonga-plugin-mod.json) to `mods/<category>/<id>/mod.json`.
 3. Fill in the mod identity, author, license, source, and the artifact's `id`, `kind`, `fileName`, `url`, and `install`. With no relationships, omit `requires`, `recommends`, `incompatible`, `loadAfter`, `loadBefore`, and `defaultOrder`. Register author guides, source kits, AI prompts, and other non-installable materials separately under “Attachment list” below.
 4. Fill in the package size and SHA-256, rebuild the index, and check:
@@ -25,6 +25,8 @@ python scripts/check_mod_submission.py mods/gameplay/my-mod/mod.json --package d
 5. Commit the manifest and regenerated `catalog/index.json`, then open a pull request. If you added `icon`, also commit the PNG thumbnail under `catalog/icons/`.
 
 When the package file name equals the manifest's `fileName`, `--package` only needs the path. Otherwise add the artifact id, for example `--package client-package=dist/build-output.fbmod`. `--update-package-metadata` writes only the measured size and SHA-256; it does not upload a file or rebuild the index.
+
+To migrate only a download URL without changing package contents, no new mod version is required: keep the mod ID, `version`, `fileName`, `size`, and `sha256`, update `url`, any required `releaseTag`, and `updatedAt`, retain the old archive, and regenerate the index.
 
 ## 2. Required and optional content
 
@@ -62,7 +64,7 @@ You may add a small square PNG thumbnail at `catalog/icons/<id>.png` and declare
 
 ### Attachment list (optional)
 
-Author-provided guides, source kits, AI prompts, model attribution, or checksum manifests are **non-installable materials**. Upload them separately to fixed HTTPS URLs and register them in the top-level `attachments` array. The launcher never installs, enables, executes, or extracts attachments, and they do not participate in dependencies, incompatibilities, load order, or collections. Do not put them in `artifacts`, give them `install`/`target`, or commit them under `mods/<category>/<id>/` or anywhere else in Git.
+Author-provided guides, source kits, AI prompts, model attribution, or checksum manifests are **non-installable materials**. Upload them separately to HTTPS URLs and register them in the top-level `attachments` array. The launcher never installs, enables, executes, or extracts attachments, and they do not participate in dependencies, incompatibilities, load order, or collections. Do not put them in `artifacts`, give them `install`/`target`, or commit them under `mods/<category>/<id>/` or anywhere else in Git.
 
 ```json
 "attachments": [
@@ -93,7 +95,7 @@ Author-provided guides, source kits, AI prompts, model attribution, or checksum 
 - Attachment `id` and `fileName` values must each be unique within one mod. `fileName` must be safe, contain no path, and must not reuse an installation artifact's file name.
 - Measure the actual size and SHA-256 after upload; placeholders are rejected. For a source directory, publish one standalone ZIP attachment that preserves the directory layout and its documentation.
 - If one Release needs multiple files with the same original name, publish them under distinct `fileName` values with a prefix while leaving content unchanged; never overwrite a published asset.
-- Multiple mods may reference the same fixed URL, such as a shared guide in one Release, but each manifest must record the same real size and digest.
+- Multiple mods may reference the same URL, such as a shared guide in one Release, but each manifest must record the same real size and digest. Moving an attachment to a new URL keeps its contents and digest unchanged and does not require a new mod version.
 - Attachments are optional reference materials. Do not move them into `manual-archive` or `external-tool` just to make the UI show them. Original author files remain subject to the author's rights and license.
 
 ## 3. Packages and artifacts
@@ -105,9 +107,9 @@ Author-provided guides, source kits, AI prompts, model attribution, or checksum 
 | `external-tool` | `none` / `manual` | Chinese and English instructions; the launcher never runs it automatically |
 | `manual-archive` | `none` / `manual` | Chinese and English instructions; use this when automatic installation is unreliable |
 
-Every artifact requires `id`, `kind`, `target`, `fileName`, `url`, `size`, `sha256`, and `install`. When package bytes change, publish a new `version` at a new fixed URL; do not overwrite the old file.
+Every artifact requires `id`, `kind`, `target`, `fileName`, `url`, `size`, `sha256`, and `install`. When package bytes change, publish a new `version` and digest; do not overwrite the old file. To migrate only a download URL without changing package contents, keep `version`, `size`, and `sha256` and update the address and related fields.
 
-An artifact may include an optional `releaseTag` naming the GitHub/CNB Release that contains the package, for example `"releaseTag": "uv-v3"`. When `url` is a GitHub or CNB Release download URL, `releaseTag` is required and must match the tag in the URL; mods distributed in the same Release share the tag. The field identifies the published package for grouping and sorting and does not change its URL, size, digest, or installation rules. Older catalogs may omit it.
+An artifact may include an optional `releaseTag` naming the GitHub/CNB Release that contains the package, for example `"releaseTag": "uv-v3"`. When `url` is a GitHub or CNB Release download URL, `releaseTag` is required and must match the tag in the URL; mods distributed in the same Release share the tag. The field identifies the published package for grouping and sorting and does not change its URL, size, digest, or installation rules; when moving a package to another Release, update `url` and `releaseTag` together. Older catalogs may omit it.
 
 A server-plugin ZIP must also:
 
@@ -116,7 +118,7 @@ A server-plugin ZIP must also:
 - contain no symbolic links, device files, or other special entries;
 - exclude player runtime data, local configuration, logs, and secrets.
 
-Host packages on GitHub Releases, object storage, or another HTTPS service you control. The [CNB mirror workflow](../.github/workflows/sync-to-cnb.yml) mirrors published GitHub Releases and their assets to CNB. If you do not use GitHub Releases, you must still provide a stable, publicly downloadable HTTPS URL. A mirrored CNB download URL has the form `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>`; only put it in a manifest after confirming the sync completed. Draft Releases are not mirrored, and published assets must not be replaced; SHA-256 verifies integrity, not publisher identity.
+Host packages on GitHub Releases, object storage, or another HTTPS service you control. The [CNB mirror workflow](../.github/workflows/sync-to-cnb.yml) mirrors published GitHub Releases and their assets to CNB. If you do not use GitHub Releases, you must still provide a publicly downloadable HTTPS URL. A mirrored CNB download URL has the form `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>`; only put it in a manifest after confirming the sync completed. Draft Releases are not mirrored, and published assets must not have their file contents replaced; update the manifest when moving a package to a new URL. SHA-256 verifies integrity, not publisher identity.
 
 ## 4. Add relationships only when needed
 
@@ -177,11 +179,12 @@ The pull request only needs information that is not already obvious from the man
 
 Author, source, license, version, package URL, size, and SHA-256 already live in the manifest and do not need to be repeated in the pull request. Do not commit packages, logs, caches, tokens, account data, or personal paths.
 
-When published package bytes change, publish a new version at a new URL and update the manifest. For description-only or relationship-only changes, update `updatedAt` and regenerate the index. Retain older files for rollback.
+When published package bytes change, publish a new version and digest and update the manifest. To migrate only a download URL, keep the mod ID, version, size, and SHA-256, update `url`, any required `releaseTag`, and `updatedAt`, retain the old archive, and regenerate the index. For description-only or relationship-only changes, update `updatedAt` and regenerate the index. Retain older files for rollback.
 
 Before submitting:
 
-- [ ] The package is at a fixed HTTPS URL and is not committed to Git.
+- [ ] The package is downloadable over HTTPS and is not committed to Git.
+- [ ] When only the download URL moved, the package contents, size, and SHA-256 are unchanged and the old archive is retained.
 - [ ] Bilingual names, summaries, and required identity fields are complete.
 - [ ] Author, source, and license are real and verifiable.
 - [ ] Artifact fields are complete, with no placeholder URL, size, or digest.

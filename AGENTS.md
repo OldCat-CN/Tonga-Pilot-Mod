@@ -14,8 +14,8 @@
 2. `catalog/categories.json` 是分类源；`mods/<category>/<id>/mod.json` 是 Mod 元数据源；`collections/<id>/collection.json` 是推荐组合源。
 3. 一个 Mod 只有一个主分类；跨领域信息用标签，安装技术类型用 `artifacts[].kind` 和 `install` 表达。
 4. Mod 的目录 `category`、`id` 和 Collection 的目录 `id` 必须与清单中对应字段完全一致；`id` 是稳定身份，改分类时同步移动目录并保留原 `id`。
-5. 安装包不提交到 `main`。只记录固定 HTTPS 地址、真实字节数和 SHA-256，不记录本地路径。
-6. 一个已发布版本的下载地址和字节内容不可变。修正包时发布新版本，不覆盖旧文件。
+5. 安装包不提交到 `main`。只记录 HTTPS 下载地址、真实字节数和 SHA-256，不记录本地路径。
+6. 一个已发布版本的字节内容、大小和 SHA-256 不可变；下载地址可以因迁移 Release 或更换托管方而更新，无需因此提升 Mod ID 或版本号。修正包内容时发布新版本，不覆盖旧文件。
 7. 不删除旧版本文件或修改已发布摘要来“修好”索引；回退能力优先于目录干净。
 8. `main` 是默认目录入口，tag 是快照，Release 是文件存储。不要引入需要人工同步的长期 `release` 分支。
 9. CNB 工作流镜像 Git 分支、标签，以及 GitHub 上已发布的 Release 和附件。以 GitHub 为唯一上游：草稿 Release 不同步；CNB 上的 Release 修改会被下一次同步覆盖，GitHub 删除 Release 或退回草稿时 CNB 对应 Release 会被删除。同步后的下载地址为 `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>`；只有同步成功后才能声称该地址可用。
@@ -63,7 +63,7 @@ python scripts/build_catalog.py --check
 python -m unittest discover -s tests -v
 ```
 
-仓库当前收录 15 个客户端 Mod（3 个 UV V3 条目，以及“勒热夫 V1”“炮击信号枪 V1”和 BFV 3635338 合集的 12 个条目），尚无 Collection；空目录仍是合法状态。不要为了消除空目录而制造示例 Mod、伪造下载地址或提交样本包。
+仓库当前收录 15 个客户端 Mod（3 个 UV V3 条目，以及“勒热夫 V1”“炮击信号枪 V1”和 BFV 3635338 合集的 8 个条目），尚无 Collection；空目录仍是合法状态。不要为了消除空目录而制造示例 Mod、伪造下载地址或提交样本包。
 
 ## 添加或更新 Mod
 
@@ -74,6 +74,8 @@ python -m unittest discover -s tests -v
 5. 填写真实作者、来源、许可证、兼容数据版本、Frosty 版本、成熟度和测试范围。只写真正验证过的内容；未覆盖的组合写入说明，不写成保证。
 6. 有依赖、互斥或顺序关系时，在对应 `artifacts[]` 中声明 `requires`、`recommends`、`incompatible`、`loadAfter`、`loadBefore` 和需要覆盖的 `defaultOrder`。关系只能引用当前目录中存在的目标安装物，来源与目标必须使用相同 `target` 和 `install.strategy`；无关系时可以省略，生成索引会补为空数组和 `defaultOrder: 100`。
 7. 运行校验、重建索引和测试，提交清单与索引的同一组变更。
+
+仅迁移下载地址且包内容不变时，可以保留 Mod ID、版本号、大小和 SHA-256，更新 `url`、必要的 `releaseTag` 与 `updatedAt`，保留旧归档后重新生成索引；无需发布新版本。包内容变化时才需要新版本和新摘要。
 
 模板中的 `example.com`、零摘要和示例文本仅用于展示结构。校验会拒绝保留这些值的正式清单。
 
@@ -114,11 +116,11 @@ python -m unittest discover -s tests -v
 - 资源重叠不是硬互斥，默认顺序不能解决硬互斥；`target: none` 的手动安装物关系仅供展示；
 - `license`、`source`：不能缺省，不能指向占位域名；
 - `icon`（可选）：`path` 相对 `catalog/`（例如 `icons/<id>.png`），`sha256`/`size` 必须与实际文件一致；文件必须是正方形、最大 128×128 像素、不超过 256 KiB 的 PNG 缩略图，不提交原始 256×256 图标或把图片嵌入索引。只有对应 `.fbmod` 包内实际包含可读取的 Mod 图标资源时才生成并填写 `icon`；包内没有图标（`Icon` 条目为空或没有内嵌图标载荷）时必须省略 `icon` 且不创建缩略图，不得借用外部图片、同一 Release 其他包的图标或自行生成占位图/文字图。缩略图的来源映射记录在 `catalog/icons/SOURCE.md`。
-- `attachments`（可选）：仅用于展示和直接下载的非安装资料列表，例如作者原始使用说明、源码包、AI 提示词、模型署名或校验清单。每项必须有 `id`、`role`（`guide`、`source`、`prompt`、`attribution`、`checksum` 或 `other`）、中英文 `title`、`fileName`、固定 HTTPS `url`、精确 `size`、`sha256`，可选 `description`、`language`、`contentType`。附件不参与安装、依赖、互斥、顺序、启用状态或 Collection；不得给附件填写 `install`/`target`，也不得把它们伪装成 `manual-archive` 来获取安装语义。
+- `attachments`（可选）：仅用于展示和直接下载的非安装资料列表，例如作者原始使用说明、源码包、AI 提示词、模型署名或校验清单。每项必须有 `id`、`role`（`guide`、`source`、`prompt`、`attribution`、`checksum` 或 `other`）、中英文 `title`、`fileName`、HTTPS `url`、精确 `size`、`sha256`，可选 `description`、`language`、`contentType`。附件不参与安装、依赖、互斥、顺序、启用状态或 Collection；不得给附件填写 `install`/`target`，也不得把它们伪装成 `manual-archive` 来获取安装语义。
 
 ## 安装物与包格式
 
-`attachments` 中的源码、说明和提示词是资料，不是安装物。它们只允许放在 Release 等固定 HTTPS 地址中，不提交进 Git，也不得放进 `mods/<category>/<id>/` 目录。
+`attachments` 中的源码、说明和提示词是资料，不是安装物。它们只允许放在 Release 等 HTTPS 地址中，不提交进 Git，也不得放进 `mods/<category>/<id>/` 目录。附件地址可以迁移更新；只改地址时，保持文件内容、大小和 SHA-256 不变。
 
 允许的组合是固定的，不能交叉：
 
@@ -148,8 +150,8 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 - 使用 `ETag` / `If-None-Match` 缓存，完整解析并校验后才整体替换；
 - 来源或备用镜像失败时保留有效缓存，不混合不同快照；
 - `icon.path` 相对当前生效的索引 URL 解析，缩略图只在卡片可见时按需加载并按 SHA-256 缓存，缺失或失败时回退分类占位，不据此下载安装包；
-- `attachments` 只在 Mod 详情的独立附件/文档区展示；启动器按固定 URL、`size` 和 `sha256` 下载，不自动打开、执行或解压，不把附件计入“已下载/已安装/已启用/已应用”的安装物状态，也不让附件参与依赖、互斥、顺序或 Collection；
-- 下载按选定索引中的固定 URL、大小、SHA-256 执行，不在中途重读 `main`；
+- `attachments` 只在 Mod 详情的独立附件/文档区展示；启动器按选定索引快照中的 URL、`size` 和 `sha256` 下载，不自动打开、执行或解压，不把附件计入“已下载/已安装/已启用/已应用”的安装物状态，也不让附件参与依赖、互斥、顺序或 Collection；
+- 下载按选定索引快照中的 URL、大小、SHA-256 执行，不在中途重读 `main`；后续快照可以更新下载地址，但同一版本的包内容和摘要不变；
 - “已下载、已安装、已启用、已应用”是不同状态；
 - 修改游戏前确认游戏退出，先暂存再提交，失败回滚；
 - 当前仓库不包含启动器实现，不要在文档里把建议模块描述成已经存在的类或功能。

@@ -16,13 +16,13 @@
 </p>
 
 > [!NOTE]
-> **Status**: the repository now has categories, schemas for mods and collections, artifact-level dependency/incompatibility/order constraints, a catalog generator, CI validation, and publication rules. It currently lists 15 client mods: the three UV V3 entries plus 12 entries from Rzhev V1, Artillery Flare V1, and the BFV 3635338 collection. There are no collections yet. The Tonga-Pilot Mod page and installer are still planned. This repository never installs mods or modifies game files.
+> **Status**: the repository now has categories, schemas for mods and collections, artifact-level dependency/incompatibility/order constraints, a catalog generator, CI validation, and publication rules. It currently lists 15 client mods: three UV V3 entries, two Rzhev V1 entries, two Artillery Flare V1 entries, and eight entries from the BFV 3635338 collection. There are no collections yet. The Tonga-Pilot Mod page and installer are still planned. This repository never installs mods or modifies game files.
 
 ## What this is
 
 - **A machine-readable catalog**: the launcher reads one [`catalog/index.json`](catalog/index.json). It does not clone the repository or enumerate directories.
 - **A validated data contract**: each mod keeps a manifest under `mods/<category>/<id>/`, and each curated selection keeps one under `collections/<id>/`; CI checks categories, versions, artifact-level dependencies, incompatibilities, order, filenames, download metadata, and whether the generated index is current.
-- **A clean distribution boundary**: metadata lives on `main`; packages live at immutable HTTPS URLs; the launcher checks size and SHA-256 after downloading.
+- **A clean distribution boundary**: metadata lives on `main` and packages are hosted at HTTPS URLs; a download URL may move with a new release, while the package bytes, size, and SHA-256 for one version stay fixed, and the launcher verifies them against its selected index snapshot.
 - **Rollback-aware semantics**: “downloaded,” “installed,” “enabled,” and “applied” are separate states; failures restore old files and configuration.
 - **Bilingual community metadata**: categories, names, summaries, and compatibility notes can provide Chinese and English together.
 
@@ -88,9 +88,9 @@ A mod can contain both a client resource package and a server plugin. The launch
 
 ## Publishing a mod
 
-1. Upload the package to a fixed HTTPS URL and keep the final local file for checking.
+1. Upload the package to an HTTPS URL and keep the final local file for checking.
 2. Copy [`templates/fbmod-mod.json`](templates/fbmod-mod.json) or [`templates/tonga-plugin-mod.json`](templates/tonga-plugin-mod.json) to `mods/<category>/<id>/mod.json`. The directory names must match the manifest's `category` and `id`.
-3. Fill in bilingual names and summaries, author, source, license, package URLs, and install details. Add dependency, incompatibility, or order fields only when they apply. Replace every example domain and placeholder text. You may optionally add a square `catalog/icons/<id>.png` thumbnail and declare `icon`; author-provided guides, source kits, AI prompts, attribution, or checksum manifests may be published as separate fixed HTTPS files and registered in the optional `attachments` array. See the [mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md). To provide a fixed recommendation, add a collection according to [`collections/README.en.md`](collections/README.en.md); do not use a category as a substitute.
+3. Fill in bilingual names and summaries, author, source, license, package URLs, and install details. Add dependency, incompatibility, or order fields only when they apply. Replace every example domain and placeholder text. You may optionally add a square `catalog/icons/<id>.png` thumbnail and declare `icon`; author-provided guides, source kits, AI prompts, attribution, or checksum manifests may be published as separate HTTPS files and registered in the optional `attachments` array. See the [mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md). To provide a fixed recommendation, add a collection according to [`collections/README.en.md`](collections/README.en.md); do not use a category as a substitute.
 4. Run from the repository root:
 
 ```powershell
@@ -111,15 +111,15 @@ A server-plugin ZIP must have exactly one top-level directory whose name equals 
 
 ## How the launcher reads it
 
-Fetch `catalog/index.json` as a static file, cache it with `ETag` / `If-None-Match`, check `schemaVersion` and `revision`, then replace the local snapshot atomically. The list always comes from one complete snapshot. Downloads use the fixed URL, size, and digest from that snapshot; do not reread `main` midway through an operation.
+Fetch `catalog/index.json` as a static file, cache it with `ETag` / `If-None-Match`, check `schemaVersion` and `revision`, then replace the local snapshot atomically. The list always comes from one complete snapshot. Downloads use the URL, size, and digest from that snapshot; do not reread `main` midway through an operation. A later snapshot may update the download URL, but it must not change the package contents and digest for the same version.
 
 The CNB mirror exposes the static catalog at `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json`. A failed primary request may fall back to that complete snapshot, but categories, mods, and package URLs from different sources must never be combined. Launchers should read categories and localized names from the index dynamically. New categories, unknown channels, and unknown artifact kinds must remain displayable; only explicitly supported install combinations may be handled automatically, and an unsupported future `schemaVersion` must still be rejected with an update prompt.
 
 Each mod may carry an optional square `icon` thumbnail (96×96 PNG; at most 128×128 and 256 KiB). `icon.path` is resolved relative to the `catalog/index.json` URL, so the CNB mirror also serves its own thumbnails; the manifest records the actual file size and SHA-256. Launchers should load visible cards lazily, cache by digest, and keep the category placeholder when an image is missing or fails, instead of downloading the package or requesting the original icon.
 
-Each mod may also declare an optional top-level `attachments[]` array for author-provided guides, source archives, AI prompts, attribution files, or checksum manifests that users download directly. Each entry has a stable `id`, `role` (`guide`, `source`, `prompt`, `attribution`, `checksum`, or `other`), localized `title`, `fileName`, a fixed HTTPS `url`, exact `size` and `sha256`, plus optional `description`, `language`, and `contentType`. Launchers must show these in a separate attachments/documents area, verify downloads, never open or execute them automatically, and never treat them as install artifacts, enabled components, dependencies, or Collection members. Attachment files stay at fixed external or Release URLs and are not committed to Git.
+Each mod may also declare an optional top-level `attachments[]` array for author-provided guides, source archives, AI prompts, attribution files, or checksum manifests that users download directly. Each entry has a stable `id`, `role` (`guide`, `source`, `prompt`, `attribution`, `checksum`, or `other`), localized `title`, `fileName`, an HTTPS `url`, exact `size` and `sha256`, plus optional `description`, `language`, and `contentType`. Launchers must show these in a separate attachments/documents area, verify downloads, never open or execute them automatically, and never treat them as install artifacts, enabled components, dependencies, or Collection members. Attachment files stay at external or Release HTTPS URLs and are not committed to Git; moving an attachment URL leaves its contents and digest unchanged.
 
-Artifacts may declare an optional `releaseTag` naming the Release that contains the package, such as `uv-v3`. A GitHub/CNB Release download URL must use a `releaseTag` that matches the tag in the URL; mods distributed in the same Release share the tag. The field only identifies the published package for grouping and sorting. It does not change the package URL, size, digest, or installation rules; older launchers ignore it and older catalogs without it remain readable.
+Artifacts may declare an optional `releaseTag` naming the Release that contains the package, such as `uv-v3`. A GitHub/CNB Release download URL must use a `releaseTag` that matches the tag in the URL; mods distributed in the same Release share the tag. The field only identifies the published package for grouping and sorting. It does not change the package URL, size, digest, or installation rules; when moving a package to another Release, update `url` and `releaseTag` together. Older launchers ignore it and older catalogs without it remain readable.
 
 The launcher should not clone the catalog or download every mod at startup. The recommended flow is:
 
