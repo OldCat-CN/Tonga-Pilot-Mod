@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "ac13c0cc9e567ed70953736a58d915f2ead3c0ede558b23c52e6d63a65ac0720",
+  "revision": "f1078b30ac0133bc21b3166a71d3bd9a1c489cd5e9d82b18cb86cde6bfb0e56f",
   "categories": [
     {
       "id": "weapons",
@@ -331,6 +331,11 @@
       "source": {
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "icon": {
+        "path": "icons/piat380-lunge4000.png",
+        "sha256": "0de12aa4177aca3a7f48c04239992f883dc24aad0a9bfd4473e6fc130c9ac278",
+        "size": 4357
       },
       "updatedAt": "2027-01-01T02:00:18+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
@@ -821,6 +826,11 @@
       "source": {
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "icon": {
+        "path": "icons/gadgets-resupply.png",
+        "sha256": "270e3a62bb5c3c4ddbb42bda79d1ee3232db629d035a933199c9647e44e1e66b",
+        "size": 5861
       },
       "updatedAt": "2027-01-01T02:00:18+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
