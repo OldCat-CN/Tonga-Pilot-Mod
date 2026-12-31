@@ -34,7 +34,7 @@
     "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/rzhev-v1",
     "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
   },
-  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "updatedAt": "2027-01-01T02:28:05+08:00",
   "publishedAt": "2027-01-01T02:00:18+08:00",
   "channel": "beta",
   "maturity": "experimental",
@@ -95,6 +95,26 @@
           "resolution": "choose-one"
         }
       ]
+    }
+  ],
+  "attachments": [
+    {
+      "id": "usage-guide",
+      "role": "guide",
+      "title": {
+        "zh-CN": "勒热夫 V1 使用说明",
+        "en": "Rzhev V1 Usage Guide"
+      },
+      "fileName": "Rzhev_V1_usage_zh-CN.txt",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/rzhev-v1/Rzhev_V1_usage_zh-CN.txt",
+      "size": 924,
+      "sha256": "d569bbce2f160364a79a108a95f77ecc185b03cf52b7c6711aa715d978a7a08c",
+      "description": {
+        "zh-CN": "作者原始使用说明，原样发布，仅供阅读；不是安装包，也不会被启动器执行。",
+        "en": "Original author usage notes published unchanged for reading only; they are not an install package and are never executed by the launcher."
+      },
+      "language": "zh-CN",
+      "contentType": "text/plain"
     }
   ]
 }

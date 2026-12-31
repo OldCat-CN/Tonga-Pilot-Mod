@@ -12,6 +12,7 @@ collections/<collection-id>/collection.json
 - Start from [`templates/collection.json`](../templates/collection.json); the template only shows the structure and every example must be replaced before publishing.
 - `target` is either `client` or `server`, and every member artifact must have that target.
 - `members` must name concrete mods, artifacts, and version constraints. A mod name alone is not enough.
+- A mod's `attachments` are non-installable materials, cannot be collection members, and do not enter a collection automatically when their mod is selected.
 - A collection is self-contained: required dependencies of its members must also be listed in `members`.
 - If `order` is present, it must list every member exactly once and satisfy the members' declared `loadAfter` and `loadBefore` constraints.
 - `compatibility` must state the actually tested game data heads, launcher range, and applicable tool versions. Client collections must include tested Frosty versions.

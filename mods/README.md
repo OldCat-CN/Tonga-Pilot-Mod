@@ -18,6 +18,7 @@ mods/<category>/<mod-id>/mod.json
 - 关系目标是 `{ "mod", "artifact", "version" }` 三元组，目标必须存在，并与来源使用相同的 `target` 和安装策略。`version` 使用架构文档 4.4 的统一 SemVer 约束语法。
 - `requires` 的当前目录版本必须满足约束；`incompatible` 必须给出中英文原因和 `resolution`。互斥、顺序和资源重叠不是同一个概念。
 - `artifacts[].sha256` 和 `artifacts[].size` 必须对应最终发布文件，不能填写占位值。
+- `attachments[]` 用于登记作者原始说明、源码包、AI 提示词、模型署名或校验清单等**非安装资料**；每项填写稳定 `id`、`role`、中英文 `title`、`fileName`、固定 HTTPS `url`、真实 `size` 和 `sha256`，可选 `description`、`language`、`contentType`。附件不参与安装、依赖、互斥、顺序或 Collection，也不得填写 `install`/`target`；文件上传到固定 HTTPS 地址，不提交到本目录。
 - 第三方 Mod 必须标明作者、来源和许可证；仓库的 GPLv3 不会自动覆盖它。
 - 安装包放在 GitHub Release、对象存储或其他不可变 HTTPS 地址，不提交到 `main`。
 

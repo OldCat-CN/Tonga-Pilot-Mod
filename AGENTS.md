@@ -114,8 +114,11 @@ python -m unittest discover -s tests -v
 - 资源重叠不是硬互斥，默认顺序不能解决硬互斥；`target: none` 的手动安装物关系仅供展示；
 - `license`、`source`：不能缺省，不能指向占位域名；
 - `icon`（可选）：`path` 相对 `catalog/`（例如 `icons/<id>.png`），`sha256`/`size` 必须与实际文件一致；文件必须是正方形、最大 128×128 像素、不超过 256 KiB 的 PNG 缩略图，不提交原始 256×256 图标或把图片嵌入索引。只有对应 `.fbmod` 包内实际包含可读取的 Mod 图标资源时才生成并填写 `icon`；包内没有图标（`Icon` 条目为空或没有内嵌图标载荷）时必须省略 `icon` 且不创建缩略图，不得借用外部图片、同一 Release 其他包的图标或自行生成占位图/文字图。缩略图的来源映射记录在 `catalog/icons/SOURCE.md`。
+- `attachments`（可选）：仅用于展示和直接下载的非安装资料列表，例如作者原始使用说明、源码包、AI 提示词、模型署名或校验清单。每项必须有 `id`、`role`（`guide`、`source`、`prompt`、`attribution`、`checksum` 或 `other`）、中英文 `title`、`fileName`、固定 HTTPS `url`、精确 `size`、`sha256`，可选 `description`、`language`、`contentType`。附件不参与安装、依赖、互斥、顺序、启用状态或 Collection；不得给附件填写 `install`/`target`，也不得把它们伪装成 `manual-archive` 来获取安装语义。
 
 ## 安装物与包格式
+
+`attachments` 中的源码、说明和提示词是资料，不是安装物。它们只允许放在 Release 等固定 HTTPS 地址中，不提交进 Git，也不得放进 `mods/<category>/<id>/` 目录。
 
 允许的组合是固定的，不能交叉：
 
@@ -145,6 +148,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 - 使用 `ETag` / `If-None-Match` 缓存，完整解析并校验后才整体替换；
 - 来源或备用镜像失败时保留有效缓存，不混合不同快照；
 - `icon.path` 相对当前生效的索引 URL 解析，缩略图只在卡片可见时按需加载并按 SHA-256 缓存，缺失或失败时回退分类占位，不据此下载安装包；
+- `attachments` 只在 Mod 详情的独立附件/文档区展示；启动器按固定 URL、`size` 和 `sha256` 下载，不自动打开、执行或解压，不把附件计入“已下载/已安装/已启用/已应用”的安装物状态，也不让附件参与依赖、互斥、顺序或 Collection；
 - 下载按选定索引中的固定 URL、大小、SHA-256 执行，不在中途重读 `main`；
 - “已下载、已安装、已启用、已应用”是不同状态；
 - 修改游戏前确认游戏退出，先暂存再提交，失败回滚；
@@ -175,7 +179,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 ## 安全、权利与边界
 
 - 不在仓库中提交令牌、Cookie、账号、个人路径、内网地址或私钥。
-- 不自动执行下载的脚本或可执行文件；`external-tool` 和 `manual-archive` 只能人工处理。
+- 不自动执行或打开下载的脚本、可执行文件、源码、AI 提示词或文档；`external-tool`、`manual-archive` 和 `attachments` 都只能由用户主动下载并阅读/处理。
 - SHA-256 只用于完整性校验，不是发布者身份证明。不要把它描述成安全签名。
 - 不随意修改 `LICENSE`，也不要把本仓库 GPLv3 扩展为对第三方 Mod 的授权；`catalog/icons/` 缩略图仅来自对应包内实际内嵌的 Mod 图标，仍受对应 Mod 作者许可约束。包内没有图标的 Mod 由启动器使用分类占位，不在目录中放替代图片。
 - 收录第三方 Mod 必须有作者、来源、许可证或再分发依据；不确定时先不收录，不用临时占位代替。
@@ -187,6 +191,7 @@ Frosty 的 `.fbmod` 需要创建/更新 Pack、编译并应用，缓存文件不
 一次仓库改动在以下条件全部满足时才算完成：
 
 - Mod、Collection 源清单和分类符合 Schema；
+- `attachments` 的 ID、文件名、URL、大小和摘要通过校验，且未混入安装物字段；
 - 所有 `icon` 引用的缩略图文件存在，大小、SHA-256 和方形 PNG 尺寸通过校验；
 - `catalog/index.json` 已通过脚本重新生成；
 - `validate_catalog.py`、`build_catalog.py --check` 和全部单元测试通过；

@@ -16,6 +16,7 @@ mods/<category>/<mod-id>/mod.json
 - A relationship target is a `{ "mod", "artifact", "version" }` triple. The target must exist and use the same `target` and install strategy as the source. `version` uses the unified SemVer constraint syntax in architecture section 4.4.
 - A `requires` constraint must be satisfied by the current catalog version; `incompatible` needs localized Chinese and English reasons and a `resolution`. Incompatibility, load order, and resource overlap are distinct concepts.
 - `artifacts[].sha256` and `artifacts[].size` must describe the final published file; placeholders are rejected.
+- `attachments[]` registers non-installable author materials such as original guides, source archives, AI prompts, attribution, or checksum manifests. Each entry provides a stable `id`, `role`, localized `title`, `fileName`, fixed HTTPS `url`, exact `size`, and `sha256`; optional fields are `description`, `language`, and `contentType`. Attachments do not participate in installation, dependencies, incompatibilities, order, or collections and must not carry `install`/`target`. Host their files at fixed HTTPS URLs, not in this directory.
 - Third-party mods must state their author, source, and license. The repository's GPLv3 does not automatically cover them.
 - Host packages at immutable HTTPS URLs such as GitHub Releases or object storage. Do not commit them to `main`.
 

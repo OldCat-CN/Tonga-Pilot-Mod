@@ -32,7 +32,7 @@
     "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
     "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
   },
-  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "updatedAt": "2027-01-01T02:28:05+08:00",
   "publishedAt": "2027-01-01T02:00:18+08:00",
   "channel": "beta",
   "maturity": "experimental",
@@ -69,6 +69,26 @@
           "resolution": "choose-one"
         }
       ]
+    }
+  ],
+  "attachments": [
+    {
+      "id": "usage-guide",
+      "role": "guide",
+      "title": {
+        "zh-CN": "载具全专长说明（飞机互叠暴力版）",
+        "en": "Vehicle All-Specializations Guide (Aircraft Pairs)"
+      },
+      "fileName": "VehicleSpecs_AircraftPairs_usage_zh-CN.txt",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_AircraftPairs_usage_zh-CN.txt",
+      "size": 1521,
+      "sha256": "2eae486ca74456b2823a474cd7c24ed2569a3359f0616acc26c9751981204e9a",
+      "description": {
+        "zh-CN": "作者原始使用说明，原样发布，仅供阅读；不是安装包，也不会被启动器执行。",
+        "en": "Original author usage notes published unchanged for reading only; they are not an install package and are never executed by the launcher."
+      },
+      "language": "zh-CN",
+      "contentType": "text/plain"
     }
   ]
 }

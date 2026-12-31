@@ -579,6 +579,61 @@ def _load_mods(
                         errors,
                     )
 
+        attachments = value.get("attachments")
+        if isinstance(attachments, list):
+            seen_attachment_ids: set[str] = set()
+            seen_attachment_file_names: set[str] = set()
+            artifact_file_names = {
+                artifact["fileName"]
+                for artifact in (value.get("artifacts") or [])
+                if isinstance(artifact, dict)
+                and isinstance(artifact.get("fileName"), str)
+            }
+            for attachment_index, attachment in enumerate(attachments):
+                if not isinstance(attachment, dict):
+                    continue
+                attachment_id = attachment.get("id")
+                location = f"{relative}: attachment {attachment_id!r}"
+                if attachment_id in seen_attachment_ids:
+                    errors.append(
+                        f"{relative}: duplicate attachment id at index "
+                        f"{attachment_index}: {attachment_id}"
+                    )
+                elif isinstance(attachment_id, str):
+                    seen_attachment_ids.add(attachment_id)
+
+                file_name = attachment.get("fileName")
+                if isinstance(file_name, str):
+                    if not valid_safe_filename(file_name):
+                        errors.append(f"{location} has an unsafe fileName")
+                    if file_name in seen_attachment_file_names:
+                        errors.append(
+                            f"{location} duplicates attachment fileName {file_name!r}"
+                        )
+                    elif file_name in artifact_file_names:
+                        errors.append(
+                            f"{location} reuses artifact fileName {file_name!r}"
+                        )
+                    seen_attachment_file_names.add(file_name)
+
+                url = attachment.get("url")
+                if isinstance(url, str) and not valid_https_url(url):
+                    errors.append(f"{location} url must be a valid HTTPS URL")
+                elif isinstance(url, str) and placeholder_url(url):
+                    errors.append(f"{location} still uses a placeholder domain")
+
+                digest = attachment.get("sha256")
+                if digest == "0" * 64:
+                    errors.append(f"{location} still has the placeholder SHA-256")
+
+                for field in ("title", "description"):
+                    if field in attachment and not _non_blank_localized(
+                        attachment[field]
+                    ):
+                        errors.append(
+                            f"{location} {field} must not contain blank localized text"
+                        )
+
         mods.append((path, value))
     return mods
 

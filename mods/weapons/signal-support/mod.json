@@ -34,7 +34,7 @@
     "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/signal-support-v1",
     "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
   },
-  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "updatedAt": "2027-01-01T02:28:05+08:00",
   "publishedAt": "2027-01-01T02:00:18+08:00",
   "channel": "beta",
   "maturity": "experimental",
@@ -69,6 +69,26 @@
           "version": "=1.0.0"
         }
       ]
+    }
+  ],
+  "attachments": [
+    {
+      "id": "usage-guide",
+      "role": "guide",
+      "title": {
+        "zh-CN": "炮击信号枪 V1 使用说明",
+        "en": "Artillery Flare V1 Usage Guide"
+      },
+      "fileName": "SignalSupport_V1_usage_zh-CN.txt",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/signal-support-v1/SignalSupport_V1_usage_zh-CN.txt",
+      "size": 1907,
+      "sha256": "d41ea9a98516612114d4639381e13710fdb3dac1acfd493a3044a44d150c0c58",
+      "description": {
+        "zh-CN": "作者原始使用说明，原样发布，仅供阅读；不是安装包，也不会被启动器执行。",
+        "en": "Original author usage notes published unchanged for reading only; they are not an install package and are never executed by the launcher."
+      },
+      "language": "zh-CN",
+      "contentType": "text/plain"
     }
   ]
 }

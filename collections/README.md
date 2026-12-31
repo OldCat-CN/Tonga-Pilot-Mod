@@ -12,6 +12,7 @@ collections/<collection-id>/collection.json
 - 从 [`templates/collection.json`](../templates/collection.json) 开始；模板只展示结构，发布前必须替换示例值。
 - `target` 只能是 `client` 或 `server`，成员安装物的目标必须与之一致。
 - `members` 必须写出具体的 Mod、安装物和版本约束，不能只写 Mod 名称。
+- Mod 的 `attachments` 是非安装资料，不能作为 Collection 成员，也不因加入某个 Mod 而自动纳入组合。
 - collection 是自包含的推荐集合：成员所需的依赖也必须列入 `members`。
 - 如果提供 `order`，必须恰好列出每个成员一次，并且符合成员声明的 `loadAfter`、`loadBefore`。
 - `compatibility` 必须写明实际测试过的游戏数据版本、启动器范围和相应加载工具版本；客户端组合必须写明 Frosty 版本。

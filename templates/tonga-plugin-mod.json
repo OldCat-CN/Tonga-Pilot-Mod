@@ -48,5 +48,25 @@
         "registerInModList": true
       }
     }
+  ],
+  "attachments": [
+    {
+      "id": "usage-guide",
+      "role": "guide",
+      "title": {
+        "zh-CN": "替换为附件中文标题",
+        "en": "Replace with the English attachment title"
+      },
+      "fileName": "replace-with-plugin-id-usage.txt",
+      "url": "https://example.com/files/replace-with-plugin-id-usage.txt",
+      "size": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "description": {
+        "zh-CN": "作者原始说明文件，按原样发布；不是安装包，也不会被启动器执行。",
+        "en": "Original author documentation published unchanged; it is not an install package and is never executed by the launcher."
+      },
+      "language": "zh-CN",
+      "contentType": "text/plain; charset=utf-8"
+    }
   ]
 }

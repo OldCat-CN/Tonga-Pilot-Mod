@@ -123,7 +123,7 @@ https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json
 - `schemaVersion`：当前为 `1`；
 - `revision`：内容摘要，不是时间戳；
 - `categories`：分类及其显示名称、说明、顺序；
-- `mods`：完整的 Mod 元数据，启动器无需再逐个请求 `mod.json`；每个 Mod 可带可选的 `icon` 对象（`path`、`sha256`、`size`），`path` 相对 `catalog/`，例如 `icons/uv-vehicles.png`；
+- `mods`：完整的 Mod 元数据，启动器无需再逐个请求 `mod.json`；每个 Mod 可带可选的 `icon` 对象（`path`、`sha256`、`size`），`path` 相对 `catalog/`，例如 `icons/uv-vehicles.png`；也可带可选的 `attachments` 展示资料列表；
 - `collections`：完整的推荐组合元数据。
 
 `revision` 的计算方式是：取不含 `revision` 的索引对象（`schemaVersion`、`categories`、`mods`、`collections`），以键排序、无多余空格、UTF-8 编码的 JSON 计算 SHA-256。启动器可用它判断缓存是否变化；它只证明内容一致，不是发布者签名。
@@ -141,6 +141,7 @@ Mod 字段的完整约束在 [`schemas/mod.schema.json`](../schemas/mod.schema.j
 - `tags`：最多 12 个稳定 slug，用于表达多个侧面；
 - `authors`、`license`、`source`、`homepage`：来源和权利信息；
 - `icon`（可选）：`path`、`sha256`、`size`；是 Mod 图标的方形 PNG 缩略图（推荐 96×96，最大 128×128、256 KiB），不是安装包内的原图。`path` 相对 `catalog/`（即 `index.json` 所在 URL），启动器从当前索引来源解析它。
+- `attachments`（可选）：非安装资料列表，不参与安装或依赖解析；字段与展示规则见 4.6。
 
 主分类回答“它主要是什么”，标签回答“它还涉及什么”。一个人机 Mod 的主分类可以是 `gameplay`，同时带 `server`、`ai` 标签，而安装类型仍是服务端插件。
 
@@ -218,6 +219,26 @@ collection 是自包含的推荐选择：成员所需的依赖也必须列入 `m
 
 collection 不代表“所有兼容组合”，也不替代启动器对依赖、互斥、顺序和本机环境的检查。当前目录只提供每个 Mod 的当前版本，collection 不提供历史版本锁定或自动降级。
 
+### 4.6 展示附件（Attachments）
+
+Mod 可以在顶层声明可选的 `attachments[]`，用于提供作者原始使用说明、源码包、AI 提示词、模型署名或校验清单等非安装资料。附件不是 `artifacts`，不参与安装、启用、应用、依赖、互斥、顺序或 Collection；不得填写 `install`/`target`，也不得把资料伪装成 `manual-archive` 或 `external-tool`。
+
+每个附件包含：
+
+- `id`：在所属 Mod 内唯一的稳定 slug；
+- `role`：`guide`、`source`、`prompt`、`attribution`、`checksum` 或 `other`；
+- `title`：中英文附件标题；
+- `fileName`：仅文件名，不含路径，符合现有文件名安全规则；
+- `url`：固定的 HTTPS 地址，不使用内嵌用户名或密码；
+- `size`：精确字节数；
+- `sha256`：小写十六进制摘要，不能是占位值。
+
+可选字段为 `description`（中英文说明）、`language`（语言标签，如 `zh-CN`）和 `contentType`（MIME 类型，如 `text/plain; charset=utf-8` 或 `application/zip`）。
+
+同一 Mod 内附件的 `id` 与 `fileName` 必须各自唯一，且附件文件名不能复用该 Mod 安装物的文件名。不同 Mod 可以引用同一个固定 URL，例如同一 Release 的共享说明；每个引用仍须记录相同的真实大小与摘要。附件原件托管在 Release 等固定 HTTPS 地址，不提交到 Git。同一 Release 中需要多个同名文件时，发布时应使用不同的 `fileName`（可加前缀），但文件内容和摘要保持不变；已发布附件不得覆盖。
+
+启动器应在 Mod 详情页使用独立于安装物的“附件/文档”区，显示标题、类型、文件名和大小，并支持逐个下载；下载沿用固定 URL、大小与 SHA-256 校验，保存到用户选择的下载位置。启动器不得自动打开、执行、解压或安装附件，也不得把附件下载视为安装物“已下载/已安装/已启用/已应用”。源码、提示词等资料应明确标为可选参考，启动器不得从附件内容推导依赖、互斥或安装规则，也不得把附件作为 Collection 成员。
+
 ## 5. 校验、生成与发布
 
 本地需要 Python 3.10+：
@@ -234,13 +255,15 @@ python -m unittest discover -s tests -v
 
 `validate_catalog.py` 还会离线检查每个 `icon` 引用的 `catalog/icons/*.png`：文件存在、大小与 SHA-256 和清单一致，并且是正方形、不超过 128×128 像素的 PNG；整个校验不联网。
 
+`validate_catalog.py` 同时校验 `attachments`：同一 Mod 内附件 ID 与文件名不得重复，文件名不得复用安装物或包含路径/Windows 非法名称，URL 必须是有效且非占位的 HTTPS 地址，摘要不得为零占位值，标题与可选说明的中英文文本不得为空。附件不做网络下载检查，也不执行其内容。
+
 作者提交前可按[模组作者提交指南](模组作者提交指南.md)使用 `scripts/check_mod_submission.py`。脚本要求清单已位于 `mods/<category>/<id>/mod.json`，复用全仓库校验和索引过期检查；`--package` 可按 `fileName` 自动匹配安装物，也可写成 `ARTIFACT_ID=PATH`，并核对本地最终文件的字节数、SHA-256 和服务端插件 ZIP 的目录安全要求。`--update-package-metadata` 只回填实测大小与摘要，不重建索引。脚本默认不联网，也不执行或解包安装包内容。
 
 发布流程：
 
 1. 按分类在 `mods/<category>/<id>/mod.json` 新建或更新 Mod 清单，或在 `collections/<id>/collection.json` 新建或更新推荐组合；可复制 `templates/` 中的模板。
-2. 上传安装包到不可变 HTTPS 地址，取得真实大小和 SHA-256。
-3. 填写来源、许可证、兼容性、成熟度，以及安装物级依赖、互斥、顺序或 collection 成员，只声明实际测试过的范围。
+2. 上传安装包到不可变 HTTPS 地址，取得真实大小和 SHA-256。作者原始说明、源码、提示词等资料如需展示，作为独立固定 HTTPS 附件上传，不提交到 Git。
+3. 填写来源、许可证、兼容性、成熟度、可选 `attachments`，以及安装物级依赖、互斥、顺序或 collection 成员，只声明实际测试过的范围。
 4. 运行校验、重建并检查索引。
 5. 通过 Pull Request 合并。校验工作流由相关推送和 PR 触发，CNB 镜像由推送、Release 事件、定时和手动触发独立运行，镜像不会等待校验结果；合并前应确认校验通过，并在仓库设置中启用必需检查。
 
@@ -315,6 +338,8 @@ CI 默认不下载安装包；在添加远程文件检查任务时，仍需由�
 ### 7.3 external-tool 与 manual-archive
 
 只提供作者来源、说明和校验信息，由用户自行阅读和执行。启动器不得自动运行其中的可执行文件或脚本。可以将其加入“手动安装”列表，但不应显示为已由启动器验证或自动启用。
+
+源码、说明和提示词等非安装资料应使用 4.6 的 `attachments`，不要为了展示或下载把它们登记为安装物。
 
 ### 7.4 一键流程
 

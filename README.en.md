@@ -90,7 +90,7 @@ A mod can contain both a client resource package and a server plugin. The launch
 
 1. Upload the package to a fixed HTTPS URL and keep the final local file for checking.
 2. Copy [`templates/fbmod-mod.json`](templates/fbmod-mod.json) or [`templates/tonga-plugin-mod.json`](templates/tonga-plugin-mod.json) to `mods/<category>/<id>/mod.json`. The directory names must match the manifest's `category` and `id`.
-3. Fill in bilingual names and summaries, author, source, license, package URLs, and install details. Add dependency, incompatibility, or order fields only when they apply. Replace every example domain and placeholder text. You may optionally add a square `catalog/icons/<id>.png` thumbnail and declare `icon` in the manifest; see the [mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md). To provide a fixed recommendation, add a collection according to [`collections/README.en.md`](collections/README.en.md); do not use a category as a substitute.
+3. Fill in bilingual names and summaries, author, source, license, package URLs, and install details. Add dependency, incompatibility, or order fields only when they apply. Replace every example domain and placeholder text. You may optionally add a square `catalog/icons/<id>.png` thumbnail and declare `icon`; author-provided guides, source kits, AI prompts, attribution, or checksum manifests may be published as separate fixed HTTPS files and registered in the optional `attachments` array. See the [mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md). To provide a fixed recommendation, add a collection according to [`collections/README.en.md`](collections/README.en.md); do not use a category as a substitute.
 4. Run from the repository root:
 
 ```powershell
@@ -116,6 +116,8 @@ Fetch `catalog/index.json` as a static file, cache it with `ETag` / `If-None-Mat
 The CNB mirror exposes the static catalog at `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json`. A failed primary request may fall back to that complete snapshot, but categories, mods, and package URLs from different sources must never be combined. Launchers should read categories and localized names from the index dynamically. New categories, unknown channels, and unknown artifact kinds must remain displayable; only explicitly supported install combinations may be handled automatically, and an unsupported future `schemaVersion` must still be rejected with an update prompt.
 
 Each mod may carry an optional square `icon` thumbnail (96×96 PNG; at most 128×128 and 256 KiB). `icon.path` is resolved relative to the `catalog/index.json` URL, so the CNB mirror also serves its own thumbnails; the manifest records the actual file size and SHA-256. Launchers should load visible cards lazily, cache by digest, and keep the category placeholder when an image is missing or fails, instead of downloading the package or requesting the original icon.
+
+Each mod may also declare an optional top-level `attachments[]` array for author-provided guides, source archives, AI prompts, attribution files, or checksum manifests that users download directly. Each entry has a stable `id`, `role` (`guide`, `source`, `prompt`, `attribution`, `checksum`, or `other`), localized `title`, `fileName`, a fixed HTTPS `url`, exact `size` and `sha256`, plus optional `description`, `language`, and `contentType`. Launchers must show these in a separate attachments/documents area, verify downloads, never open or execute them automatically, and never treat them as install artifacts, enabled components, dependencies, or Collection members. Attachment files stay at fixed external or Release URLs and are not committed to Git.
 
 The launcher should not clone the catalog or download every mod at startup. The recommended flow is:
 
@@ -146,7 +148,7 @@ This repository and its companion launcher are only for TONGA servers and author
 
 Original catalog specifications, schemas, scripts, and documentation in this repository are licensed under [GNU GPL v3.0](LICENSE). Third-party mods, plugins, tools, and the game assets, models, textures, audio, screenshots, and trademarks they contain remain the property of their respective authors or rights holders. This repository's license does not automatically cover third-party mods or grant redistribution rights to game assets.
 
-Catalog `icon` thumbnails are derived from the corresponding mod icons and remain subject to that mod's rights and license; the repository's GPLv3 does not relicense them.
+Catalog `icon` thumbnails are derived from the corresponding mod icons, while `attachments` point to original author-published materials. Both remain subject to the corresponding authors' rights and licenses; the repository's GPLv3 does not relicense them.
 
 Maintainers require contributors to provide author, source, and license information. Automated validation is not a substitute for verifying rights, security, compatibility, or fitness for a particular purpose. Listing or displaying content is not an endorsement, authorization, or guarantee of continued availability.
 

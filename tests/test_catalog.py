@@ -124,6 +124,30 @@ def sample_mod(
     }
 
 
+def sample_attachment(attachment_id: str = "usage-guide") -> dict:
+    return {
+        "id": attachment_id,
+        "role": "guide",
+        "title": {
+            "zh-CN": "使用说明",
+            "en": "Usage Guide",
+        },
+        "fileName": "sample-guide.txt",
+        "url": (
+            "https://github.com/OldCat-CN/Tonga-Pilot-Mod/releases/download/"
+            "v1.0.0/sample-guide.txt"
+        ),
+        "size": 321,
+        "sha256": "b" * 64,
+        "description": {
+            "zh-CN": "作者原始说明文件，仅供阅读。",
+            "en": "Original author documentation for reading only.",
+        },
+        "language": "zh-CN",
+        "contentType": "text/plain; charset=utf-8",
+    }
+
+
 def sample_collection(
     members: list[dict] | None = None,
     target: str = "client",
@@ -251,6 +275,68 @@ class CatalogTestCase(unittest.TestCase):
         }
         self.write_mod(oversized)
         self.assert_validation_error("icon must be square and at most 128x128 pixels")
+
+    def test_build_preserves_display_attachments(self) -> None:
+        mod = sample_mod()
+        mod["attachments"] = [sample_attachment()]
+        self.write_mod(mod)
+        self.assertEqual(validate_repo(self.root), [])
+
+        catalog = build_catalog(self.root)
+        self.assertEqual(catalog["mods"][0]["attachments"], [sample_attachment()])
+        self.assertEqual(len(catalog["mods"][0]["artifacts"]), 1)
+        self.assertEqual(validate_generated_catalog(self.root, catalog), [])
+
+    def test_attachment_ids_and_file_names_must_be_unique(self) -> None:
+        mod = sample_mod()
+        mod["attachments"] = [sample_attachment(), sample_attachment()]
+        self.write_mod(mod)
+        self.assert_validation_error("duplicate attachment id at index 1")
+
+        mod["attachments"][1]["id"] = "second-guide"
+        self.write_mod(mod)
+        self.assert_validation_error("duplicates attachment fileName 'sample-guide.txt'")
+
+        mod["attachments"][1]["fileName"] = mod["artifacts"][0]["fileName"]
+        self.write_mod(mod)
+        self.assert_validation_error("reuses artifact fileName 'sample-1.0.0.fbmod'")
+
+    def test_attachment_metadata_is_validated(self) -> None:
+        mod = sample_mod()
+        mod["attachments"] = [sample_attachment()]
+
+        mod["attachments"][0]["fileName"] = "CON.txt"
+        self.write_mod(mod)
+        self.assert_validation_error("has an unsafe fileName")
+
+        mod["attachments"] = [sample_attachment()]
+        mod["attachments"][0]["url"] = (
+            "https://example.com/files/sample-guide.txt"
+        )
+        self.write_mod(mod)
+        self.assert_validation_error("still uses a placeholder domain")
+
+        mod["attachments"] = [sample_attachment()]
+        mod["attachments"][0]["sha256"] = "0" * 64
+        self.write_mod(mod)
+        self.assert_validation_error("still has the placeholder SHA-256")
+
+        mod["attachments"] = [sample_attachment()]
+        mod["attachments"][0]["title"]["zh-CN"] = "   "
+        self.write_mod(mod)
+        self.assert_validation_error(
+            "title must not contain blank localized text"
+        )
+
+        mod["attachments"] = [sample_attachment()]
+        mod["attachments"][0]["role"] = "installer"
+        self.write_mod(mod)
+        self.assert_validation_error("'installer' is not one of")
+
+        mod["attachments"] = [sample_attachment()]
+        mod["attachments"][0]["install"] = {"strategy": "frosty-pack"}
+        self.write_mod(mod)
+        self.assert_validation_error("Additional properties are not allowed")
 
     def test_catalog_schema_embeds_source_definitions(self) -> None:
         mod_schema = schema_for(ROOT, "mod.schema.json")

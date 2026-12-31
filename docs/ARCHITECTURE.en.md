@@ -112,7 +112,7 @@ Packages are not committed to `main`. Git and the CNB ref mirror handle text wel
 
 ### 3.1 Index contents
 
-The index contains `schemaVersion` (currently `1`), a deterministic `revision`, ordered `categories`, complete `mods`, and complete `collections`. The launcher does not need one request per `mod.json` or `collection.json`. A mod entry may include an optional `icon` object (`path`, `sha256`, `size`); `path` is relative to `catalog/`, for example `icons/uv-vehicles.png`.
+The index contains `schemaVersion` (currently `1`), a deterministic `revision`, ordered `categories`, complete `mods`, and complete `collections`. The launcher does not need one request per `mod.json` or `collection.json`. A mod entry may include an optional `icon` object (`path`, `sha256`, `size`); `path` is relative to `catalog/`, for example `icons/uv-vehicles.png`. It may also include an optional `attachments` list of display and download resources.
 
 `revision` is the SHA-256 of the UTF-8, key-sorted, compact JSON representation of the index without `revision`, including `collections`. It detects content changes; it is **not** a publisher signature.
 
@@ -129,6 +129,7 @@ The complete mod constraints live in [`schemas/mod.schema.json`](../schemas/mod.
 - `tags` adds up to 12 cross-cutting slugs;
 - `authors`, `license`, `source`, and `homepage` record provenance and rights;
 - `icon` (optional): `path`, `sha256`, and `size` for a square PNG thumbnail of the mod icon (96×96 recommended; at most 128×128 and 256 KiB). It is not the original icon inside the package. `path` is relative to `catalog/` (the URL directory of `index.json`), and the launcher resolves it against the active catalog source.
+- `attachments` (optional): a list of non-installable reference materials that do not participate in installation or dependency resolution; see 4.6.
 
 The primary category answers “what is this mainly?” Tags answer “what else does it touch?” A bot mod can be in `gameplay` with `server` and `ai` tags while its artifact is still a server plugin.
 
@@ -198,6 +199,26 @@ A collection is self-contained: required dependencies of every member must also 
 
 A collection is not “all compatible combinations,” and does not replace the launcher's dependency, incompatibility, order, or local-environment checks. The catalog exposes only the current version of each mod, so collections provide neither historical version pinning nor automatic downgrade.
 
+### 4.6 Display attachments
+
+A mod may declare an optional top-level `attachments[]` array for non-installable author materials such as original guides, source archives, AI prompts, attribution files, or checksum manifests. Attachments are not `artifacts` and do not participate in installation, enabling, application, dependencies, incompatibilities, load order, or collections. They must not contain `install`/`target`, and materials must not be disguised as `manual-archive` or `external-tool` installation items.
+
+Each attachment contains:
+
+- `id`: a stable slug unique within the mod;
+- `role`: `guide`, `source`, `prompt`, `attribution`, `checksum`, or `other`;
+- `title`: a localized Chinese and English title;
+- `fileName`: a basename with no path, following the existing safe-file-name rules;
+- `url`: a fixed HTTPS URL without embedded credentials;
+- `size`: the exact byte count;
+- `sha256`: a lowercase hex digest that must not be a placeholder.
+
+Optional fields are `description` (localized Chinese and English text), `language` (a language tag such as `zh-CN`), and `contentType` (a MIME type such as `text/plain; charset=utf-8` or `application/zip`).
+
+Attachment `id` values and `fileName` values must each be unique within a mod, and an attachment file name must not reuse an installation artifact's file name. Different mods may reference the same fixed URL, such as a shared guide in one Release; every reference still records the real size and digest. Attachment files are hosted at fixed HTTPS URLs such as Releases and are not committed to Git. If one Release needs multiple files with the same original name, publish them under distinct `fileName` values (for example with a prefix) while keeping content and digest unchanged; published attachments must not be overwritten.
+
+Launchers must display attachments in a separate “Attachments/Documents” area of the mod detail view, showing title, role, file name, and size with an individual download action. Downloads use the fixed URL, size, and SHA-256 and save to a user-selected download location. Launchers must never open, execute, extract, or install attachments automatically and must not count attachment downloads as installation-artifact states such as downloaded, installed, enabled, or applied. Source and prompt materials must be marked as optional references. Launchers must not derive dependencies, incompatibilities, or installation rules from attachment content, and attachments are never collection members.
+
 ## 5. Validation and publication
 
 Local validation needs Python 3.10+:
@@ -214,13 +235,15 @@ python -m unittest discover -s tests -v
 
 `validate_catalog.py` also checks every `catalog/icons/*.png` referenced by an `icon` offline: the file exists, its size and SHA-256 match the manifest, and it is a square PNG no larger than 128×128 pixels.
 
+`validate_catalog.py` also validates `attachments`: attachment IDs and file names must be unique within a mod; file names must not reuse an installation artifact name or contain paths or invalid Windows names; URLs must be valid, non-placeholder HTTPS URLs; digests must not be zero placeholders; and localized titles plus optional descriptions must not be blank. Attachment contents are neither fetched nor executed by validation.
+
 Authors can use `scripts/check_mod_submission.py` as described in the [mod author submission guide](MOD_AUTHOR_GUIDE.en.md). The script requires the manifest at `mods/<category>/<id>/mod.json` and reuses the full repository validation and stale-index checks. `--package` can match an artifact by `fileName` or use `ARTIFACT_ID=PATH`; it also checks the final local file's size, SHA-256, and the server-plugin ZIP layout rules. `--update-package-metadata` fills only the measured size and digest and does not rebuild the index. The script does not use the network, run package contents, or extract package contents.
 
 To publish:
 
 1. Create or update `mods/<category>/<id>/mod.json`, or a recommendation at `collections/<id>/collection.json`; start from `templates/` when useful.
-2. Upload the package to an immutable HTTPS URL and obtain its real size and SHA-256.
-3. Fill in provenance, license, compatibility, maturity, and artifact-level dependencies, incompatibilities, order constraints, or collection members. Only claim tested versions.
+2. Upload the package to an immutable HTTPS URL and obtain its real size and SHA-256. If author guides, source kits, prompts, or similar materials should be displayed, upload them as separate fixed HTTPS attachments rather than committing them to Git.
+3. Fill in provenance, license, compatibility, maturity, optional `attachments`, and artifact-level dependencies, incompatibilities, order constraints, or collection members. Only claim tested versions.
 4. Validate, regenerate, and check the index.
 5. Merge through a pull request after validation. Validation runs on relevant pushes and pull requests; the CNB mirror runs independently on pushes, release events, its schedule, and manual dispatch. The mirror does not wait for validation. Configure branch protection to require `validate`.
 
@@ -295,6 +318,8 @@ If an existing non-launcher directory occupies the target, show it as “user-ma
 ### 7.3 external-tool and manual-archive
 
 Show source, provenance, digest, and instructions. The user performs the installation. The launcher never runs bundled executables or scripts automatically and never labels these artifacts as verified or applied by the launcher.
+
+Non-installable materials such as source code, guides, and prompts belong in the `attachments` array in 4.6, not in installation artifacts merely for display or download.
 
 ### 7.4 One-click flow
 

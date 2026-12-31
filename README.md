@@ -90,7 +90,7 @@
 
 1. 将安装包上传到固定 HTTPS 地址，并在本地保留最终文件用于检查。
 2. 复制 [`templates/fbmod-mod.json`](templates/fbmod-mod.json) 或 [`templates/tonga-plugin-mod.json`](templates/tonga-plugin-mod.json)，放到 `mods/<category>/<id>/mod.json`。目录名必须与清单的 `category`、`id` 一致。
-3. 填写中英文名称与简介、作者、来源、许可证，以及安装包地址和安装方式；有依赖、互斥或顺序关系时再填写对应字段。替换模板中的全部示例域名和占位文本。可选提供 `catalog/icons/<id>.png` 方形缩略图并在清单中填写 `icon`，要求见[模组作者提交指南](docs/模组作者提交指南.md)。需要提供固定推荐组合时，按 [`collections/README.md`](collections/README.md) 另行添加 collection，不要用分类代替。
+3. 填写中英文名称与简介、作者、来源、许可证，以及安装包地址和安装方式；有依赖、互斥或顺序关系时再填写对应字段。替换模板中的全部示例域名和占位文本。可选提供 `catalog/icons/<id>.png` 方形缩略图并在清单中填写 `icon`；作者原始使用说明、源码包、AI 提示词、署名或校验清单等非安装资料可另传为固定 HTTPS 文件，并在可选的 `attachments` 中登记。要求见[模组作者提交指南](docs/模组作者提交指南.md)。需要提供固定推荐组合时，按 [`collections/README.md`](collections/README.md) 另行添加 collection，不要用分类代替。
 4. 在仓库根目录执行：
 
 ```powershell
@@ -116,6 +116,8 @@ python -m unittest discover -s tests -v
 CNB 镜像的静态索引入口为 `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json`；主源失败时可回退到该完整快照，但不得把不同来源的分类、Mod 和下载地址拼接使用。启动器应从索引动态读取分类与本地化名称；遇到新增分类、未知渠道或未知安装类型时保留可展示内容，只把明确支持的安装组合交给自动处理，不因未来扩展拒绝整份目录。未知的 `schemaVersion` 仍应拒绝并提示更新启动器。
 
 每个 Mod 可以带一个可选的 `icon` 方形缩略图（96×96 PNG，最大 128×128、不超过 256 KiB）。`icon.path` 相对于 `catalog/index.json` 所在地址解析，因此使用 CNB 镜像时缩略图也从 CNB 加载；清单必须记录实际文件的大小和 SHA-256。启动器应只在卡片可见时按需加载、按摘要缓存，缺失或加载失败时继续显示分类占位，不要为此下载安装包或改为请求原始大图。
+
+每个 Mod 还可以在顶层声明可选的 `attachments[]`，用于展示和直接下载作者的原始说明、源码包、AI 提示词、模型署名或校验清单等资料。每项包含稳定 `id`、`role`（`guide`/`source`/`prompt`/`attribution`/`checksum`/`other`）、中英文 `title`、`fileName`、固定 HTTPS `url`、`size` 和 `sha256`，可选 `description`、`language`、`contentType`。启动器应在详情页的独立“附件/文档”区显示并校验下载，不自动打开或执行，不将其作为安装物、启用状态、依赖或 Collection 成员。附件原件放在 Release 等固定地址，不提交到 Git。
 
 启动器不应在每次启动时克隆目录或下载全部 Mod。推荐流程是：
 
@@ -146,7 +148,7 @@ Tonga-Pilot-Mod 是面向 Tonga-Pilot 启动器的 Mod 目录与分发规范项�
 
 本仓库原创的目录规范、Schema、脚本和文档采用 [GNU GPL v3.0](LICENSE)。第三方 Mod、插件、工具及其中的游戏资源、模型、贴图、音频、截图和商标归各自作者或权利人所有；本仓库的许可证不会自动覆盖第三方 Mod，也不会授予游戏资源的再分发权。
 
-目录中的 `icon` 缩略图取自对应 Mod 的图标，仍受该 Mod 的权利和许可约束，不由本仓库的 GPLv3 重新许可。
+目录中的 `icon` 缩略图取自对应 Mod 的图标，`attachments` 则指向作者发布的原始资料；它们仍受对应作者的权利和许可约束，不由本仓库的 GPLv3 重新许可。
 
 维护者会要求提交者提供作者、来源和许可信息。但仓库的自动校验不能替代对权利状态、安全性、兼容性或适用性的核验；收录或展示不代表背书、授权或保证持续可用。
 
