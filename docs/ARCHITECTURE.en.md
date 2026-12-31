@@ -14,7 +14,7 @@ This repository is a **mod catalog and distribution specification** for Battlefi
 | Schemas, generators, and CI validation | Presenting maturity and handling failures |
 | Source and license metadata | Checking authorization and usage boundaries before applying |
 
-The catalog protocol is currently `schemaVersion: 1` and includes artifact-level relationships, version constraints, and collections. The repository currently lists 15 client mods: the three UV V3 entries plus 12 entries from Rzhev V1, Artillery Flare V1, and the BFV 3635338 collection. There are no collections yet; the launcher's Mod page is still planned. Valid metadata does not mean that an archive has passed an in-game test.
+The catalog protocol is currently `schemaVersion: 1` and includes artifact-level relationships, version constraints, and collections. The repository currently lists 15 client mods: the three UV V3 entries plus the eight entries from the BFV 3635338 collection, along with the two Rzhev V1 entries and two Artillery Flare V1 entries. There are no collections yet; the launcher's Mod page is still planned. Valid metadata does not mean that an archive has passed an in-game test.
 
 ## 2. Distribution: main, tags, and Releases
 
@@ -24,22 +24,23 @@ The catalog protocol is currently `schemaVersion: 1` and includes artifact-level
 
 This keeps discovery immediate after a merge without a second release-publication step. The existing [CNB mirror workflow](../.github/workflows/sync-to-cnb.yml) mirrors branches and tags, so a catalog committed to Git can also be mirrored. A static index avoids GitHub Contents/Releases API enumeration and API rate limits.
 
-### 2.2 Mutable index, immutable packages
+### 2.2 Mutable index, immutable package contents
 
-The index may advance with `main`. Every package it references must remain fixed:
+The index may advance with `main`. A referenced package version keeps its contents fixed:
 
-- one mod version maps to one HTTPS URL;
-- that URL's bytes, size, and SHA-256 never change;
-- old versions stay available long enough to support rollback;
-- a corrected build gets a new mod version instead of replacing an old file.
+- the bytes, size, and SHA-256 for one mod version never change;
+- the download URL is a locator and may be updated when the package moves to another Release or hosting service; updating it does not require a new mod ID or version;
+- when updating a URL, keep the package contents unchanged and update the manifest `url`; Release downloads must also update `releaseTag` so it matches the new URL;
+- old version archives stay available long enough to keep cached indexes working and support rollback;
+- a corrected build gets a new mod version and digest instead of replacing the old file contents.
 
-Do not assume `main` is unchanged between two requests. Cache one complete index and use that snapshot for the operation. The package URL and digest come from that snapshot, not from a fresh read of `main` during download.
+Do not assume `main` is unchanged between two requests. Cache one complete index and use that snapshot for the operation. The package URL, size, and digest come from that snapshot, not from a fresh read of `main` during download. A later snapshot may update the download URL, but it must not change the package contents and digest recorded for that version.
 
 ### 2.3 Releases hold files and are mirrored to CNB
 
 GitHub Releases are suitable for `.fbmod` files, plugin ZIPs, and version archives. They are not the catalog discovery mechanism. Tags mark reproducible catalog snapshots.
 
-Besides branches and tags, the [CNB mirror workflow](../.github/workflows/sync-to-cnb.yml) mirrors published GitHub Releases (including prereleases) and their assets to the same-name CNB repository. Draft GitHub Releases are not mirrored. For a domestic mirror, a manifest may use the fixed CNB Release URL:
+Besides branches and tags, the [CNB mirror workflow](../.github/workflows/sync-to-cnb.yml) mirrors published GitHub Releases (including prereleases) and their assets to the same-name CNB repository. Draft GitHub Releases are not mirrored. For a domestic mirror, a manifest may use the CNB Release URL format:
 
 ```text
 https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>
@@ -47,7 +48,7 @@ https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/<tag>/<fileName>
 
 GitHub is the sole upstream. Manual Release or asset changes made on CNB are overwritten or deleted by the next sync. Deleting a GitHub Release or returning it to draft deletes the corresponding CNB Release. Deleting a Release does not separately delete its Git tag; the branch and tag mirror still maintains tags. The sync creates CNB releases as drafts, aligns assets, then publishes; assets use permanent retention (`ttl=0`), and unchanged assets are not uploaded again. GitHub Release asset uploads, replacements, and removals do not emit a separate `release` event, so the workflow also reconciles hourly and supports manual dispatch. The repository's `CNB_TOKEN` needs Git write access plus `repo-release:rw`.
 
-Only treat the CNB URL as available after the sync actually succeeds. The manifest still relies on its chosen fixed URL, size, and SHA-256; do not assume a mirror has completed between two requests.
+Only treat the CNB URL as available after the sync actually succeeds. The manifest still relies on the URL, size, and SHA-256 from its selected index snapshot; do not assume a mirror has completed between two requests.
 
 Base endpoints should be configurable in the launcher. A failed primary request may fall back to a still-valid local cache and then to a configured mirror. Never combine categories, mods, and package URLs from different snapshots into one catalog.
 
@@ -148,7 +149,7 @@ In the generated catalog, every artifact records an id unique within the mod, a 
 
 A hand-written manifest only requires `id`, `kind`, `target`, `fileName`, `url`, `size`, `sha256`, and `install`. The five relationship arrays and `defaultOrder` may be omitted; the generator fills them with `[]` and `100` when building the catalog, so the structure read by the launcher does not change.
 
-`releaseTag` is not a download or installation gate and does not prove in-game verification. Older indexes without it remain readable. Launchers may group by the tag and use the mod's `publishedAt` (falling back to `updatedAt`) for a “by release” order. A Release tag identifies where the package is archived; it never replaces the version or SHA-256 verification.
+`releaseTag` is not a download or installation gate and does not prove in-game verification. Older indexes without it remain readable. Launchers may group by the tag and use the mod's `publishedAt` (falling back to `updatedAt`) for a “by release” order; within one group, honor `loadAfter`/`loadBefore` first, then ascending `defaultOrder`, and only then a stable title or id order. A Release tag identifies where the package is archived; it never replaces the version or SHA-256 verification.
 
 A mod may contain both a client `.fbmod` and a server plugin. The launcher resolves targets, dependencies, and rollback separately; “enabled” must not collapse these distinct actions into one switch.
 
@@ -211,15 +212,15 @@ Each attachment contains:
 - `role`: `guide`, `source`, `prompt`, `attribution`, `checksum`, or `other`;
 - `title`: a localized Chinese and English title;
 - `fileName`: a basename with no path, following the existing safe-file-name rules;
-- `url`: a fixed HTTPS URL without embedded credentials;
+- `url`: an HTTPS URL without embedded credentials; a later snapshot may update it while keeping the same package contents and digest;
 - `size`: the exact byte count;
 - `sha256`: a lowercase hex digest that must not be a placeholder.
 
 Optional fields are `description` (localized Chinese and English text), `language` (a language tag such as `zh-CN`), and `contentType` (a MIME type such as `text/plain; charset=utf-8` or `application/zip`).
 
-Attachment `id` values and `fileName` values must each be unique within a mod, and an attachment file name must not reuse an installation artifact's file name. Different mods may reference the same fixed URL, such as a shared guide in one Release; every reference still records the real size and digest. Attachment files are hosted at fixed HTTPS URLs such as Releases and are not committed to Git. If one Release needs multiple files with the same original name, publish them under distinct `fileName` values (for example with a prefix) while keeping content and digest unchanged; published attachments must not be overwritten.
+Attachment `id` values and `fileName` values must each be unique within a mod, and an attachment file name must not reuse an installation artifact's file name. Different mods may reference the same URL, such as a shared guide in one Release; every reference still records the real size and digest. Attachment files are hosted at HTTPS URLs such as Releases and are not committed to Git. Moving an attachment to another URL keeps its contents and digest unchanged and does not require a new mod version. If one Release needs multiple files with the same original name, publish them under distinct `fileName` values (for example with a prefix) while keeping content and digest unchanged; published attachments must not be overwritten.
 
-Launchers must display attachments in a separate “Attachments/Documents” area of the mod detail view, showing title, role, file name, and size with an individual download action. Downloads use the fixed URL, size, and SHA-256 and save to a user-selected download location. Launchers must never open, execute, extract, or install attachments automatically and must not count attachment downloads as installation-artifact states such as downloaded, installed, enabled, or applied. Source and prompt materials must be marked as optional references. Launchers must not derive dependencies, incompatibilities, or installation rules from attachment content, and attachments are never collection members.
+Launchers must display attachments in a separate “Attachments/Documents” area of the mod detail view, showing title, role, file name, and size with an individual download action. Downloads use the URL, size, and SHA-256 from the selected index snapshot and save to a user-selected download location. Launchers must never open, execute, extract, or install attachments automatically and must not count attachment downloads as installation-artifact states such as downloaded, installed, enabled, or applied. Source and prompt materials must be marked as optional references. Launchers must not derive dependencies, incompatibilities, or installation rules from attachment content, and attachments are never collection members.
 
 ## 5. Validation and publication
 
@@ -244,7 +245,7 @@ Authors can use `scripts/check_mod_submission.py` as described in the [mod autho
 To publish:
 
 1. Create or update `mods/<category>/<id>/mod.json`, or a recommendation at `collections/<id>/collection.json`; start from `templates/` when useful.
-2. Upload the package to an immutable HTTPS URL and obtain its real size and SHA-256. If author guides, source kits, prompts, or similar materials should be displayed, upload them as separate fixed HTTPS attachments rather than committing them to Git.
+2. Upload the package to an HTTPS URL and obtain its real size and SHA-256. If author guides, source kits, prompts, or similar materials should be displayed, upload them as separate HTTPS attachments rather than committing them to Git. To migrate only a download URL later, keep the original contents and digest, update the manifest URL and any required `releaseTag`, and regenerate the index.
 3. Fill in provenance, license, compatibility, maturity, optional `attachments`, and artifact-level dependencies, incompatibilities, order constraints, or collection members. Only claim tested versions.
 4. Validate, regenerate, and check the index.
 5. Merge through a pull request after validation. Validation runs on relevant pushes and pull requests; the CNB mirror runs independently on pushes, release events, its schedule, and manual dispatch. The mirror does not wait for validation. Configure branch protection to require `validate`.
