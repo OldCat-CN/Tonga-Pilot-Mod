@@ -112,6 +112,8 @@ python -m unittest discover -s tests -v
 
 启动器应通过静态文件获取 `catalog/index.json`，使用 `ETag` / `If-None-Match` 缓存，校验 `schemaVersion` 与 `revision` 后整体替换缓存。列表只使用一份完整索引；下载时始终采用该索引中的固定地址、大小和哈希，不在下载途中重新读取 `main`。
 
+CNB 镜像的静态索引入口为 `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json`；主源失败时可回退到该完整快照，但不得把不同来源的分类、Mod 和下载地址拼接使用。启动器应从索引动态读取分类与本地化名称；遇到新增分类、未知渠道或未知安装类型时保留可展示内容，只把明确支持的安装组合交给自动处理，不因未来扩展拒绝整份目录。未知的 `schemaVersion` 仍应拒绝并提示更新启动器。
+
 启动器不应在每次启动时克隆目录或下载全部 Mod。推荐流程是：
 
 > 浏览分类 → 选择 Mod 或 Collection → 解析依赖、互斥与顺序 → 下载并校验 → 确认应用 → 关闭游戏 → 通过适配器安装 → 启动游戏

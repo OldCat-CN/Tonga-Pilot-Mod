@@ -51,6 +51,14 @@ Only treat the CNB URL as available after the sync actually succeeds. The manife
 
 Base endpoints should be configurable in the launcher. A failed primary request may fall back to a still-valid local cache and then to a configured mirror. Never combine categories, mods, and package URLs from different snapshots into one catalog.
 
+The mirror's static catalog URL is:
+
+```text
+https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json
+```
+
+Keep `ETag` and cache provenance per source; a fallback must return one complete validated index. Launchers should render categories and localized names dynamically and may keep a lightweight local category field for immediate display, updating it incrementally after a successful refresh. New categories, unknown channels, unknown maturity values, or unknown artifact kinds must not make the whole catalog unreadable. Only an explicitly recognized install combination with a matching target may enter an automatic download or install flow; unknown combinations remain display-only. Reject an unsupported future major `schemaVersion` and prompt for a launcher update.
+
 ### 2.4 Stable and beta content
 
 Each mod declares `channel: "stable" | "beta"` and `maturity`. The launcher may hide beta content by default, but existence on `main` never makes a mod “verified.”
@@ -309,6 +317,7 @@ Rules:
 
 - one primary category per mod; use tags for secondary aspects;
 - localized labels are data, not UI source constants; renaming a label does not move files;
+- launchers must render categories from the index and update them incrementally; adding a category must not require a launcher update;
 - unknown future categories go into an `other` group while retaining their original slug;
 - empty categories are allowed, but do not invent filler mods;
 - an integration pack is a Collection, not a peer category that overlaps every other category.

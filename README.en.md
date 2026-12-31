@@ -112,6 +112,8 @@ A server-plugin ZIP must have exactly one top-level directory whose name equals 
 
 Fetch `catalog/index.json` as a static file, cache it with `ETag` / `If-None-Match`, check `schemaVersion` and `revision`, then replace the local snapshot atomically. The list always comes from one complete snapshot. Downloads use the fixed URL, size, and digest from that snapshot; do not reread `main` midway through an operation.
 
+The CNB mirror exposes the static catalog at `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json`. A failed primary request may fall back to that complete snapshot, but categories, mods, and package URLs from different sources must never be combined. Launchers should read categories and localized names from the index dynamically. New categories, unknown channels, and unknown artifact kinds must remain displayable; only explicitly supported install combinations may be handled automatically, and an unsupported future `schemaVersion` must still be rejected with an update prompt.
+
 The launcher should not clone the catalog or download every mod at startup. The recommended flow is:
 
 > browse categories → choose mods or a collection → resolve dependencies, incompatibilities, and order → download and verify → confirm apply → close the game → install through adapters → launch the game
