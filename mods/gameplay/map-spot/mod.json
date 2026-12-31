@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "map-spot",
+  "version": "2.0.0",
+  "name": {
+    "zh-CN": "全图标记 V2",
+    "en": "Full Map Spot V2"
+  },
+  "summary": {
+    "zh-CN": "双方生效的全图侦察标记，半径 2500 米、每 5 秒刷新一次，仅限 Tonga 私人房间。",
+    "en": "A both-teams map-wide spotting effect scanning a 2500 m radius every 5 seconds for private Tonga rooms."
+  },
+  "description": {
+    "zh-CN": "每 5 秒扫描以地图原点为中心、半径 2500 米的区域，并对双方生效。\n\n同一时间只启用一个版本的全图标记；开启本包前请关闭旧版。旧版全图标记尚未收入当前目录，相关冲突目前仅在本说明中注明，待旧版入库后再补充结构化互斥。仅限 Tonga 私人房间或本地人机使用。",
+    "en": "Scans a 2500 m radius from the map origin every 5 seconds and applies to both teams.\n\nEnable only one version of Full Map Spot at a time and disable older versions before enabling this package. Older Full Map Spot versions are not yet in this catalog, so that conflict is documented in text only until an older version is published. For Tonga private rooms or local play only."
+  },
+  "category": "gameplay",
+  "tags": [
+    "gameplay",
+    "recon",
+    "spotting",
+    "hud"
+  ],
+  "authors": [
+    "工具人小鲁"
+  ],
+  "license": {
+    "name": "保留所有权利（All rights reserved）",
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+  },
+  "source": {
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+    "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+  },
+  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "publishedAt": "2027-01-01T02:00:18+08:00",
+  "channel": "beta",
+  "maturity": "experimental",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3635338"
+    ],
+    "notes": {
+      "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。旧版全图标记需关闭，其他环境组合未验证。",
+      "en": "The package declares BFV data version 3635338; no Frosty version is specified. Older Full Map Spot versions must be disabled; other environment combinations are untested."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "main",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "Tonga_MapSpot_3635338_Public_v02.fbmod",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_MapSpot_3635338_Public_v02.fbmod",
+      "size": 8534,
+      "sha256": "d8b38c0752444de7e52f7cd7342772d7a6d6789b6a8b4991e5bd9b921d463595",
+      "install": {
+        "strategy": "frosty-pack"
+      }
+    }
+  ]
+}

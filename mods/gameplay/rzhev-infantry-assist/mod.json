@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "rzhev-infantry-assist",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "勒热夫 V1 · 专用步兵辅助",
+    "en": "Rzhev V1 - Dedicated Infantry Assist"
+  },
+  "summary": {
+    "zh-CN": "勒热夫 V1 的可选专用步兵辅助，提供快速再部署、手雷与自救包自动补充、全兵种配备互通及默认配装。",
+    "en": "Optional dedicated infantry assist for Rzhev V1 with faster redeployment, grenade and pouch refill, shared gadgets, and default loadouts."
+  },
+  "description": {
+    "zh-CN": "勒热夫 V1 的可选专用步兵辅助，必须搭配主包并排在主包之后。包含快速再部署、手雷自动补充、随身自救医疗包自动补充、全兵种配备互通及默认配装。\n\n不要与炮击信号枪专用步兵辅助、自救医疗包自动补充包、通用步兵辅助、原来的四个单项辅助或旧版红军/波波沙包叠加。与炮击信号枪专用步兵辅助、自救医疗包自动补充包的互斥已写入目录；通用步兵辅助、旧版红军/波波沙包和其余未收录单项辅助目前仅在说明中注明，待入库后再补充结构化互斥。",
+    "en": "Optional dedicated infantry assist for Rzhev V1; it requires the main package and must load after it. It provides faster redeployment, automatic grenade and self-pouch refill, shared class gadgets, and default loadouts.\n\nDo not stack it with the Artillery Flare dedicated infantry assist, the self-pouch auto-refill package, generic infantry-assist packs, the four original single helpers, or old Red Army/PPSh packages. Incompatibilities with the Artillery Flare assist and self-pouch refill package are structured in this catalog; generic infantry-assist packs, old Red Army/PPSh packages, and other unpublished single helpers are documented in text only until they are added to the catalog."
+  },
+  "category": "gameplay",
+  "tags": [
+    "gameplay",
+    "infantry",
+    "loadout",
+    "respawn",
+    "support"
+  ],
+  "authors": [
+    "工具人小鲁"
+  ],
+  "license": {
+    "name": "保留所有权利（All rights reserved）",
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/rzhev-v1"
+  },
+  "source": {
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/rzhev-v1",
+    "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
+  },
+  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "publishedAt": "2027-01-01T02:00:18+08:00",
+  "channel": "beta",
+  "maturity": "experimental",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3635338"
+    ],
+    "notes": {
+      "zh-CN": "发布包声明 BFV 数据版本 3635338；必须与勒热夫 V1 主包一起使用并排在主包之后。发布说明未指定 Frosty 版本，其他组合未验证。",
+      "en": "The package declares BFV data version 3635338 and requires the Rzhev V1 main package after it in load order. No Frosty version is specified, and other combinations are untested."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "infantry-assist",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "InfantryAssist_Rzhev_V1.fbmod",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/rzhev-v1/InfantryAssist_Rzhev_V1.fbmod",
+      "size": 499985,
+      "sha256": "0bf4bef5c743fa32a1106804059cfffcbe890867b7722a8b03d044219be99b76",
+      "install": {
+        "strategy": "frosty-pack"
+      },
+      "requires": [
+        {
+          "mod": "rzhev",
+          "artifact": "main",
+          "version": "=1.0.0"
+        }
+      ],
+      "loadAfter": [
+        {
+          "mod": "rzhev",
+          "artifact": "main",
+          "version": "=1.0.0"
+        }
+      ],
+      "incompatible": [
+        {
+          "mod": "signal-support-infantry-assist",
+          "artifact": "infantry-assist",
+          "version": "=1.0.0",
+          "reason": {
+            "zh-CN": "两者都是完整的专用步兵辅助，都会改写再部署、手雷、自救包和兵种配备；作者要求不要叠加其他步兵辅助。",
+            "en": "Both are complete dedicated infantry assists that change redeployment, grenades, self-pouch refill, and class loadouts; the authors require not stacking other infantry assists."
+          },
+          "resolution": "choose-one"
+        },
+        {
+          "mod": "self-pouch-auto-refill",
+          "artifact": "main",
+          "version": "=0.1.0",
+          "reason": {
+            "zh-CN": "勒热夫专用辅助已包含自救医疗包自动补充，发布说明要求不要叠加原来的四个单项。",
+            "en": "The Rzhev dedicated assist already includes self-pouch auto-refill; its release note forbids stacking the four original single-component helpers."
+          },
+          "resolution": "choose-one"
+        }
+      ]
+    }
+  ]
+}

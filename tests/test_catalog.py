@@ -210,7 +210,9 @@ class CatalogTestCase(unittest.TestCase):
 
     def test_manifest_icon_must_match_catalog_thumbnail(self) -> None:
         index = json.loads((ROOT / "catalog" / "index.json").read_text(encoding="utf-8"))
-        icon = copy.deepcopy(index["mods"][0]["icon"])
+        icon = copy.deepcopy(
+            next(mod["icon"] for mod in index["mods"] if "icon" in mod)
+        )
         mod = sample_mod()
         mod["icon"] = icon
         self.write_mod(mod)

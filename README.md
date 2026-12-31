@@ -16,7 +16,7 @@
 </p>
 
 > [!NOTE]
-> **当前状态**：仓库已具备分类、Mod 与 Collection 的 Schema、安装物级依赖/互斥/顺序约束、索引生成器、CI 校验和发布规范。目前已收录 3 个 UV V3 客户端 Mod，尚无 Collection。Tonga-Pilot 的 Mod 分类页面与安装器仍待接入；本仓库本身不会安装 Mod，也不会修改游戏文件。
+> **当前状态**：仓库已具备分类、Mod 与 Collection 的 Schema、安装物级依赖/互斥/顺序约束、索引生成器、CI 校验和发布规范。目前已收录 15 个客户端 Mod（3 个 UV V3 条目，以及“勒热夫 V1”“炮击信号枪 V1”和 BFV 3635338 合集的 12 个条目），尚无 Collection。Tonga-Pilot 的 Mod 分类页面与安装器仍待接入；本仓库本身不会安装 Mod，也不会修改游戏文件。
 
 ## 这是什么
 

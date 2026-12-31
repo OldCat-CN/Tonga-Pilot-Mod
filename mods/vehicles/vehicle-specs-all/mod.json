@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "vehicle-specs-all",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "载具全专长 V1（单载具版）",
+    "en": "All Vehicle Specializations V1 (Single Vehicle)"
+  },
+  "summary": {
+    "zh-CN": "为 41 种载具分别叠加各自型号的全部专长，不跨型号；属实验性内容，可能闪退或出现按键冲突。",
+    "en": "Stacks each vehicle's own specializations for 41 vehicles without cross-model sharing; experimental and may crash or cause control conflicts."
+  },
+  "description": {
+    "zh-CN": "为 41 种载具叠加各自型号的全部专长，共覆盖 20 架飞机和 21 种地面载具；不跨型号共享。随默认配备生效，无需逐个点亮专长。\n\n发布说明标注为本地人机测试版，可能闪退或产生同键装备冲突，也不保证每项专长都能同时触发。不能与飞机互叠暴力版或其他全专长测试版同时启用；与暴力版的互斥已写入目录。本包只含专长 MOD，不含通用载具或人机。与当前目录中其他载具修改包（如 UV V3）的组合尚未验证，暂不写成硬互斥；未测试时不要自行叠加。仅限 Tonga 本地人机或私人房间使用。",
+    "en": "Stacks each vehicle's own specializations for 41 vehicles: 20 aircraft and 21 ground vehicles, without cross-model sharing. Specializations apply with the default loadout and need not be unlocked individually.\n\nMarked as a local-bot test build, it may crash, cause keys to conflict, or fail to activate every listed specialization at once. Do not enable it with the Aircraft Pairs build or other all-specialization test packages; the conflict with Aircraft Pairs is structured. This package contains only the specialization mod, not universal vehicles or bots. Combinations with other vehicle mods already in the catalog, such as UV V3, are unverified and are not hard incompatibilities yet; do not stack them without testing. For Tonga local or private play only."
+  },
+  "category": "vehicles",
+  "tags": [
+    "vehicles",
+    "specializations",
+    "aircraft",
+    "ground"
+  ],
+  "authors": [
+    "工具人小鲁"
+  ],
+  "license": {
+    "name": "保留所有权利（All rights reserved）",
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+  },
+  "source": {
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+    "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+  },
+  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "publishedAt": "2027-01-01T02:00:18+08:00",
+  "channel": "beta",
+  "maturity": "experimental",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3635338"
+    ],
+    "notes": {
+      "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。可能闪退或产生同键装备冲突，且与当前目录 UV V3 载具包的组合未验证。",
+      "en": "The package declares BFV data version 3635338; no Frosty version is specified. It may crash or cause control conflicts, and combinations with the existing UV V3 vehicle mods are untested."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "main",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "VehicleSpecs_Stack_V1.fbmod",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Stack_V1.fbmod",
+      "size": 611259,
+      "sha256": "4eb8a22042520f82239755b84fd796dc5e2a77fb5d4c7ffff2747db941f27235",
+      "install": {
+        "strategy": "frosty-pack"
+      },
+      "incompatible": [
+        {
+          "mod": "vehicle-specs-aircraft-pairs",
+          "artifact": "main",
+          "version": "=1.0.0",
+          "reason": {
+            "zh-CN": "两个载具全专长版本只能启用一个，避免叠加后闪退或出现同键装备冲突。",
+            "en": "Enable only one vehicle all-specializations build to avoid crashes or key-binding conflicts from stacking them."
+          },
+          "resolution": "choose-one"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "self-pouch-auto-refill",
+  "version": "0.1.0",
+  "name": {
+    "zh-CN": "自救医疗包自动补充 V0.1",
+    "en": "Self-Pouch Auto Refill V0.1"
+  },
+  "summary": {
+    "zh-CN": "让标准随身自救医疗包使用后自动补充，是独立可选组件，不修改战斗角色。",
+    "en": "Automatically refills the standard personal self-heal pouch after use; an optional standalone component that does not change combat roles."
+  },
+  "description": {
+    "zh-CN": "让标准随身自救医疗包使用后按医疗兵自动补充逻辑恢复；不改变战斗角色或其他配备。\n\n它是独立可选组件，不是 M37 的必需前置。不要与通用配备与无限补给、炮击信号枪专用步兵辅助或勒热夫专用步兵辅助叠加，这些关系已写成硬互斥。与其他未收录的补给、默认配装或辅助包组合尚未验证。",
+    "en": "Makes the standard personal self-heal pouch use the medic auto-refill behavior; it does not change combat roles or other gadgets.\n\nIt is an optional standalone component and is not required by M37. Do not stack it with All-Class Gadgets and Infinite Resupply, the Artillery Flare dedicated infantry assist, or the Rzhev dedicated infantry assist; those conflicts are structured. Combinations with other unpublished supply, default-loadout, or assist packs are untested."
+  },
+  "category": "gameplay",
+  "tags": [
+    "gameplay",
+    "infantry",
+    "medical",
+    "support"
+  ],
+  "authors": [
+    "工具人小鲁"
+  ],
+  "license": {
+    "name": "保留所有权利（All rights reserved）",
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+  },
+  "source": {
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+    "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+  },
+  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "publishedAt": "2027-01-01T02:00:18+08:00",
+  "channel": "beta",
+  "maturity": "experimental",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3635338"
+    ],
+    "notes": {
+      "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。它是可选独立组件，不是 M37 的必需依赖。",
+      "en": "The package declares BFV data version 3635338; no Frosty version is specified. It is an optional standalone component, not a required dependency of M37."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "main",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "Tonga_Self_Pouch_AutoRefill_v01.fbmod",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_Self_Pouch_AutoRefill_v01.fbmod",
+      "size": 11714,
+      "sha256": "00ffc5d28d3a36f788216e0a06761e3be93c20515fccdd6f448c43687af85d77",
+      "install": {
+        "strategy": "frosty-pack"
+      },
+      "incompatible": [
+        {
+          "mod": "gadgets-resupply",
+          "artifact": "main",
+          "version": "=1.1.0",
+          "reason": {
+            "zh-CN": "通用配备与无限补给已自动补充相关配备，发布说明明确不要叠加 M37 包中的独立血包。",
+            "en": "The full all-class gadgets and resupply package already refills the relevant equipment and must not be stacked with M37's optional standalone pouch pack."
+          },
+          "resolution": "choose-one"
+        },
+        {
+          "mod": "signal-support-infantry-assist",
+          "artifact": "infantry-assist",
+          "version": "=1.0.0",
+          "reason": {
+            "zh-CN": "炮击信号枪专用辅助已包含自救医疗包自动补充，发布说明要求不要叠加原来的自救医疗包单项。",
+            "en": "The Artillery Flare dedicated assist already includes self-pouch auto-refill; its release note forbids stacking the original standalone self-pouch helper."
+          },
+          "resolution": "choose-one"
+        },
+        {
+          "mod": "rzhev-infantry-assist",
+          "artifact": "infantry-assist",
+          "version": "=1.0.0",
+          "reason": {
+            "zh-CN": "勒热夫专用辅助已包含自救医疗包自动补充，发布说明要求不要叠加原来的四个单项。",
+            "en": "The Rzhev dedicated assist already includes self-pouch auto-refill; its release note forbids stacking the four original single-component helpers."
+          },
+          "resolution": "choose-one"
+        }
+      ]
+    }
+  ]
+}

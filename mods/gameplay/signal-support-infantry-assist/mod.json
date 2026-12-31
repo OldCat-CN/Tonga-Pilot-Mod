@@ -1,0 +1,103 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "signal-support-infantry-assist",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "炮击信号枪 V1 · 专用步兵辅助",
+    "en": "Artillery Flare V1 - Dedicated Infantry Assist"
+  },
+  "summary": {
+    "zh-CN": "炮击信号枪 V1 的可选专用步兵辅助，提供快速再部署、手雷与自救包自动补充、全兵种配备互通及默认配装。",
+    "en": "Optional dedicated infantry assist for Artillery Flare V1 with faster redeployment, grenade and pouch refill, shared gadgets, and default loadouts."
+  },
+  "description": {
+    "zh-CN": "炮击信号枪主包的可选专用步兵辅助，必须搭配主包并排在主包之后。包含快速再部署、手雷自动补充、随身自救医疗包自动补充、全兵种配备互通及默认配装。\n\n不要与勒热夫专用步兵辅助、自救医疗包自动补充包、通用步兵辅助、原来的四个单项辅助、其他版本的信号枪，或改动同一配装/解锁表的 Mod 叠加。与勒热夫专用步兵辅助、自救医疗包自动补充包的互斥已写入目录；未收录的通用步兵辅助、其余原始单项辅助、旧版信号枪及其他配装表 Mod 目前仅在说明中警告，待入库或实测后再补充结构化互斥。",
+    "en": "Optional dedicated infantry assist for the Artillery Flare main package; it requires the main package and must load after it. It provides faster redeployment, automatic grenade and self-pouch refill, shared class gadgets, and default loadouts.\n\nDo not stack it with the Rzhev dedicated assist, the self-pouch auto-refill package, generic infantry-assist packs, the four original single helpers, other flare versions, or mods that change the same loadout or unlock tables. Incompatibilities with the Rzhev dedicated assist and self-pouch refill package are structured in this catalog; unpublished generic packs, other original single helpers, legacy flare versions, and other loadout-table mods are currently warnings only and will receive structured relationships after publication or testing."
+  },
+  "category": "gameplay",
+  "tags": [
+    "gameplay",
+    "infantry",
+    "loadout",
+    "respawn",
+    "support"
+  ],
+  "authors": [
+    "工具人小鲁"
+  ],
+  "license": {
+    "name": "保留所有权利（All rights reserved）",
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/signal-support-v1"
+  },
+  "source": {
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/signal-support-v1",
+    "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
+  },
+  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "publishedAt": "2027-01-01T02:00:18+08:00",
+  "channel": "beta",
+  "maturity": "experimental",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3635338"
+    ],
+    "notes": {
+      "zh-CN": "发布包声明 BFV 数据版本 3635338；必须搭配炮击信号枪主包并排在主包之后。使用说明指定 Frosty 1.0.6.3，其他组合未验证。",
+      "en": "The package declares BFV data version 3635338 and requires the Artillery Flare main package after it in load order. Its instructions specify Frosty 1.0.6.3; other combinations are untested."
+    },
+    "frostyVersions": [
+      "1.0.6.3"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "infantry-assist",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "InfantryAssist_SignalSupport_V1.fbmod",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/signal-support-v1/InfantryAssist_SignalSupport_V1.fbmod",
+      "size": 503057,
+      "sha256": "1419e5a6985512e3f4dc96f1b1e8bc08d56316fb4b823e41d43d433788b66e91",
+      "install": {
+        "strategy": "frosty-pack"
+      },
+      "requires": [
+        {
+          "mod": "signal-support",
+          "artifact": "main",
+          "version": "=1.0.0"
+        }
+      ],
+      "loadAfter": [
+        {
+          "mod": "signal-support",
+          "artifact": "main",
+          "version": "=1.0.0"
+        }
+      ],
+      "incompatible": [
+        {
+          "mod": "rzhev-infantry-assist",
+          "artifact": "infantry-assist",
+          "version": "=1.0.0",
+          "reason": {
+            "zh-CN": "两者都是完整的专用步兵辅助，都会改写再部署、手雷、自救包和兵种配备；作者要求不要叠加其他步兵辅助。",
+            "en": "Both are complete dedicated infantry assists that change redeployment, grenades, self-pouch refill, and class loadouts; the authors require not stacking other infantry assists."
+          },
+          "resolution": "choose-one"
+        },
+        {
+          "mod": "self-pouch-auto-refill",
+          "artifact": "main",
+          "version": "=0.1.0",
+          "reason": {
+            "zh-CN": "炮击信号枪专用辅助已包含自救医疗包自动补充，发布说明要求不要叠加原来的自救医疗包单项。",
+            "en": "The Artillery Flare dedicated assist already includes self-pouch auto-refill; its release note forbids stacking the original standalone self-pouch helper."
+          },
+          "resolution": "choose-one"
+        }
+      ]
+    }
+  ]
+}

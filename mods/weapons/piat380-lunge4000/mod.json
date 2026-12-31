@@ -1,0 +1,95 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "piat380-lunge4000",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "380mm PIAT 与 4000 磅刺雷 V1",
+    "en": "380mm PIAT and 4000 lb Lunge Mine V1"
+  },
+  "summary": {
+    "zh-CN": "将 PIAT 和刺雷分别强化为 380mm 与 4000 磅威力，并自动补充弹药。",
+    "en": "Strengthens the PIAT and Lunge Mine to 380 mm and 4000 lb effects with automatic ammo resupply."
+  },
+  "description": {
+    "zh-CN": "强化 380mm PIAT 与 4000 磅刺雷的威力，并自动补充弹药。\n\n发布说明规定本包、通用配备与无限补给、M37 高爆弹三类只能选择一类；这些关系已与当前目录中的对应 Mod 写成硬互斥。仅限 Tonga 本地人机或私人房间使用。作者未说明与其他步兵或载具修改包的组合范围，未验证的组合不要自行叠加。",
+    "en": "Strengthens the PIAT and 4000 lb Lunge Mine and automatically resupplies their ammunition.\n\nThe release requires choosing only one of this package, All-Class Gadgets and Infinite Resupply, or M37 High-Explosive; those conflicts are structured against the matching mods in this catalog. For Tonga local or private play only. The author does not document combinations with other infantry or vehicle mods; do not stack untested combinations."
+  },
+  "category": "weapons",
+  "tags": [
+    "weapons",
+    "infantry",
+    "launchers",
+    "explosives"
+  ],
+  "authors": [
+    "工具人小鲁"
+  ],
+  "license": {
+    "name": "保留所有权利（All rights reserved）",
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+  },
+  "source": {
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+    "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+  },
+  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "publishedAt": "2027-01-01T02:00:18+08:00",
+  "channel": "beta",
+  "maturity": "experimental",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3635338"
+    ],
+    "notes": {
+      "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。与其他步兵或载具修改包的环境和组合范围未验证。",
+      "en": "The package declares BFV data version 3635338; no Frosty version is specified. Compatibility with other infantry or vehicle mods and other environments is untested."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "main",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "Tonga_PIAT380_Lunge4000_V1.fbmod",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_PIAT380_Lunge4000_V1.fbmod",
+      "size": 1046120,
+      "sha256": "550d0079e47c2c1a89da74c6fb374f0d6a1d7bdb46135539e8f3d25126ca4782",
+      "install": {
+        "strategy": "frosty-pack"
+      },
+      "incompatible": [
+        {
+          "mod": "gadgets-resupply",
+          "artifact": "main",
+          "version": "=1.1.0",
+          "reason": {
+            "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+            "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+          },
+          "resolution": "choose-one"
+        },
+        {
+          "mod": "m37-he-single",
+          "artifact": "main",
+          "version": "=0.17.0",
+          "reason": {
+            "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+            "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+          },
+          "resolution": "choose-one"
+        },
+        {
+          "mod": "m37-he-triple",
+          "artifact": "main",
+          "version": "=0.21.0",
+          "reason": {
+            "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+            "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+          },
+          "resolution": "choose-one"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "33219446a25972e7322729210df180d0f9ee24ecb15f7b3df439871a7f99e95c",
+  "revision": "ac13c0cc9e567ed70953736a58d915f2ead3c0ede558b23c52e6d63a65ac0720",
   "categories": [
     {
       "id": "weapons",
@@ -102,6 +102,381 @@
   "mods": [
     {
       "schemaVersion": 1,
+      "id": "m37-he-single",
+      "version": "0.17.0",
+      "name": {
+        "zh-CN": "M37 高爆弹 V17（一颗版）",
+        "en": "M37 High-Explosive V17 (Single)"
+      },
+      "summary": {
+        "zh-CN": "M37 每次发射一颗 88mm 高爆弹并保留坦克高爆弹声画；作者推荐先玩，已有正常对局记录。",
+        "en": "Fires one 88 mm high-explosive shell per M37 shot with tank HE audio and visuals; the author recommends it first and records normal matches."
+      },
+      "description": {
+        "zh-CN": "M37 每次发射一颗 88mm 高爆弹，7 发容量，保留坦克高爆弹的爆炸声画；专长按左、右、右、最左选择，第四级选择“88mm 高爆弹”。作者推荐先玩此版本，并记录了正常对局。\n\n不可与三颗版 V21、380mm PIAT 包或通用配备与无限补给同时启用，这些关系已写成硬互斥；作者还要求不要叠加其他 M37 版本或尚未收录的全局专长包，后者目前仅在说明中注明。仅限 Tonga 本地人机或私人房间使用。",
+        "en": "Each M37 shot fires one 88 mm high-explosive shell with a 7-round capacity and tank HE audio and visuals. Select specializations Left, Right, Right, far Left, then choose 88mm High-Explosive at tier four. The author recommends this version first and records normal matches.\n\nDo not enable it with the triple V21 variant, the 380mm PIAT package, or All-Class Gadgets and Infinite Resupply; those conflicts are structured. The author also forbids other M37 versions and global specialization packs not yet in this catalog; the unpublished targets are noted in text only. For Tonga local or private play only."
+      },
+      "category": "weapons",
+      "tags": [
+        "weapons",
+        "shotgun",
+        "explosive",
+        "infantry"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+        "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "tested",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；作者说明已有正常对局记录，但未给出完整测试组合或 Frosty 版本。",
+          "en": "The package declares BFV data version 3635338. The author reports normal matches but does not specify a complete tested combination or Frosty version."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "M37_v17_Single_CN.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_v17_Single_CN.fbmod",
+          "size": 400694,
+          "sha256": "a4fe1fdca7f89cbce3bcb0b124149985ae53df8f418a7a3ee95e43b80be1490f",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "incompatible": [
+            {
+              "mod": "gadgets-resupply",
+              "artifact": "main",
+              "version": "=1.1.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "piat380-lunge4000",
+              "artifact": "main",
+              "version": "=1.0.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "m37-he-triple",
+              "artifact": "main",
+              "version": "=0.21.0",
+              "reason": {
+                "zh-CN": "M37 高爆弹的一颗版 V17 与三颗版 V21 只能启用一个版本。",
+                "en": "Only one M37 High-Explosive variant may be enabled: either the single V17 build or the triple V21 build."
+              },
+              "resolution": "choose-one"
+            }
+          ],
+          "requires": [],
+          "recommends": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "m37-he-triple",
+      "version": "0.21.0",
+      "name": {
+        "zh-CN": "M37 高爆弹 V21（三颗版，实验性）",
+        "en": "M37 High-Explosive V21 (Triple, Experimental)"
+      },
+      "summary": {
+        "zh-CN": "M37 每次发射三颗 88mm 高爆弹，使用防空破片声画；实测出现过闪退，不保证稳定。",
+        "en": "Fires three 88 mm high-explosive shells per M37 shot with AA-fragment effects; crashes have been observed in testing."
+      },
+      "description": {
+        "zh-CN": "每次发射三颗 88mm 高爆弹，7 发容量，改用防空破片爆炸声画并叠加 M37 兼容专长；专长按左、右、右、最左选择，第四级选择“88mm 高爆弹”。\n\n作者记录该版本在实测战斗中发生过闪退，原因未确定，因此列为实验性内容。不要与一颗版 V17、380mm PIAT 包或通用配备与无限补给同时启用，这些关系已写成硬互斥；同包提供的独立血包可按说明放到本包之后复现测试组合。仅限 Tonga 本地人机或私人房间使用。",
+        "en": "Each M37 shot fires three 88 mm high-explosive shells with a 7-round capacity, AA-fragment explosion effects, and M37-compatible specializations. Select specializations Left, Right, Right, far Left, then choose 88mm High-Explosive at tier four.\n\nThe author records gameplay crashes of undetermined cause in testing and marks this version experimental. Do not enable it with the single V17 variant, the 380mm PIAT package, or All-Class Gadgets and Infinite Resupply; those conflicts are structured. The optional standalone pouch pack from the same upstream archive may be loaded after this package to reproduce the author's test combination. For Tonga local or private play only."
+      },
+      "category": "weapons",
+      "tags": [
+        "weapons",
+        "shotgun",
+        "explosive",
+        "infantry"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+        "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；作者实测战斗中发生过闪退，原因未确定，较高配置也不保证稳定。未指定 Frosty 版本。",
+          "en": "The package declares BFV data version 3635338. The author observed crashes in gameplay testing with an undetermined cause; higher-end hardware is not a stability guarantee. No Frosty version is specified."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "M37_v21_Triple_AAFX_CN.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/M37_v21_Triple_AAFX_CN.fbmod",
+          "size": 400728,
+          "sha256": "62ce751ec1e8a9270c79562c0934a6b0145b2ff61068d2ed1bba8dd9fe6e04c2",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "incompatible": [
+            {
+              "mod": "gadgets-resupply",
+              "artifact": "main",
+              "version": "=1.1.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "piat380-lunge4000",
+              "artifact": "main",
+              "version": "=1.0.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "m37-he-single",
+              "artifact": "main",
+              "version": "=0.17.0",
+              "reason": {
+                "zh-CN": "M37 高爆弹的一颗版 V17 与三颗版 V21 只能启用一个版本。",
+                "en": "Only one M37 High-Explosive variant may be enabled: either the single V17 build or the triple V21 build."
+              },
+              "resolution": "choose-one"
+            }
+          ],
+          "requires": [],
+          "recommends": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "piat380-lunge4000",
+      "version": "1.0.0",
+      "name": {
+        "zh-CN": "380mm PIAT 与 4000 磅刺雷 V1",
+        "en": "380mm PIAT and 4000 lb Lunge Mine V1"
+      },
+      "summary": {
+        "zh-CN": "将 PIAT 和刺雷分别强化为 380mm 与 4000 磅威力，并自动补充弹药。",
+        "en": "Strengthens the PIAT and Lunge Mine to 380 mm and 4000 lb effects with automatic ammo resupply."
+      },
+      "description": {
+        "zh-CN": "强化 380mm PIAT 与 4000 磅刺雷的威力，并自动补充弹药。\n\n发布说明规定本包、通用配备与无限补给、M37 高爆弹三类只能选择一类；这些关系已与当前目录中的对应 Mod 写成硬互斥。仅限 Tonga 本地人机或私人房间使用。作者未说明与其他步兵或载具修改包的组合范围，未验证的组合不要自行叠加。",
+        "en": "Strengthens the PIAT and 4000 lb Lunge Mine and automatically resupplies their ammunition.\n\nThe release requires choosing only one of this package, All-Class Gadgets and Infinite Resupply, or M37 High-Explosive; those conflicts are structured against the matching mods in this catalog. For Tonga local or private play only. The author does not document combinations with other infantry or vehicle mods; do not stack untested combinations."
+      },
+      "category": "weapons",
+      "tags": [
+        "weapons",
+        "infantry",
+        "launchers",
+        "explosives"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+        "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。与其他步兵或载具修改包的环境和组合范围未验证。",
+          "en": "The package declares BFV data version 3635338; no Frosty version is specified. Compatibility with other infantry or vehicle mods and other environments is untested."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "Tonga_PIAT380_Lunge4000_V1.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_PIAT380_Lunge4000_V1.fbmod",
+          "size": 1046120,
+          "sha256": "550d0079e47c2c1a89da74c6fb374f0d6a1d7bdb46135539e8f3d25126ca4782",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "incompatible": [
+            {
+              "mod": "gadgets-resupply",
+              "artifact": "main",
+              "version": "=1.1.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "m37-he-single",
+              "artifact": "main",
+              "version": "=0.17.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "m37-he-triple",
+              "artifact": "main",
+              "version": "=0.21.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            }
+          ],
+          "requires": [],
+          "recommends": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "signal-support",
+      "version": "1.0.0",
+      "name": {
+        "zh-CN": "炮击信号枪 V1（全兵种通用）",
+        "en": "Artillery Flare V1 (All Classes)"
+      },
+      "summary": {
+        "zh-CN": "四个兵种通用的炮击信号枪：发射红色信号弹后呼叫一轮 18 发炮击，每 10 秒补充一发。",
+        "en": "An all-class artillery flare: fire a red signal flare to call an 18-shell barrage, with one round refilled every 10 seconds."
+      },
+      "description": {
+        "zh-CN": "四个兵种都能在任一配备栏的第 4 项选择“炮击信号枪”，默认按 3 或 4 切出。朝露天地面发射红色信号弹，落地后呼叫一轮 18 发炮击；每 10 秒补充一发，装填时间另计。只用主包即可保留原有配装。\n\n仅适配简体中文，用于 BFV 3635338、Frosty 1.0.6.3 的 Tonga 本地人机或私人房间。不要叠加其他版本的炮击信号枪、通用步兵辅助、原来的四个单项辅助，或其他改动同一配装/解锁表的 Mod。旧版信号枪、通用步兵辅助、其余单项辅助及其他配装表 Mod 尚未在本目录中逐一验证或收录，相关组合目前只在说明中警告，待实测或入库后再补充正式互斥关系。",
+        "en": "All four classes can select the artillery flare as option 4 in either gadget slot; it is bound to equipment keys 3 or 4 by default. Fire it at open ground with the left mouse button to call an 18-shell barrage when the red flare lands; one round refills every 10 seconds, plus reload time. The main package alone preserves stock presets.\n\nSimplified Chinese only. For BFV 3635338 and Frosty 1.0.6.3 Tonga local or private play. Do not stack other artillery-flare versions, generic infantry-assist packs, the four original single helpers, or other mods that change the same loadout or unlock tables. Legacy flare versions, generic infantry-assist packs, other single helpers, and other loadout-table mods are not all present or tested in this catalog, so these combinations are currently warnings in the description and will receive structured relationships after testing or publication."
+      },
+      "category": "weapons",
+      "tags": [
+        "weapons",
+        "infantry",
+        "gadgets",
+        "artillery",
+        "offline"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/signal-support-v1"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/signal-support-v1",
+        "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；使用说明指定 Frosty 1.0.6.3。仅适配简体中文，其他语言与其他环境组合未验证。",
+          "en": "The package declares BFV data version 3635338, and its instructions specify Frosty 1.0.6.3. The mod is localized for Simplified Chinese only; other languages and environment combinations are untested."
+        },
+        "frostyVersions": [
+          "1.0.6.3"
+        ]
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "SignalSupport_V1.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/signal-support-v1/SignalSupport_V1.fbmod",
+          "size": 737236,
+          "sha256": "58525d63439b84a5a69c5617fc670eab8765cbb896c791c5566585dabd983043",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "recommends": [
+            {
+              "mod": "signal-support-infantry-assist",
+              "artifact": "infantry-assist",
+              "version": "=1.0.0"
+            }
+          ],
+          "requires": [],
+          "incompatible": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
       "id": "uv-vehicles",
       "version": "3.0.0",
       "name": {
@@ -176,6 +551,721 @@
           "requires": [],
           "incompatible": [],
           "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "vehicle-specs-aircraft-pairs",
+      "version": "1.0.0",
+      "name": {
+        "zh-CN": "载具全专长 V1（飞机互叠暴力版）",
+        "en": "All Vehicle Specializations V1 (Aircraft Pairs)"
+      },
+      "summary": {
+        "zh-CN": "将 20 架飞机分成 10 对互叠同系专长，21 种地面载具各自叠满；属实验性内容，可能闪退或按键冲突。",
+        "en": "Pairs 20 aircraft into 10 shared-specialization groups and stacks each ground vehicle's own specializations; experimental and may crash or cause control conflicts."
+      },
+      "description": {
+        "zh-CN": "将 20 架飞机分成 10 对，各自叠加同系列另一型号的专长；21 种地面载具仍只叠加自身专长。随默认配备生效，无需逐个点亮专长。\n\n发布说明标注为本地人机测试版，可能闪退或产生同键装备冲突，也不保证每项专长都能同时触发。不能与单载具版或其他全专长测试版同时启用；与单载具版的互斥已写入目录。本包只含专长 MOD，不含通用载具或人机。与当前目录中其他载具修改包（如 UV V3）的组合尚未验证，暂不写成硬互斥；未测试时不要自行叠加。仅限 Tonga 本地人机或私人房间使用。",
+        "en": "Pairs 20 aircraft into 10 groups that share specializations with the paired model; the 21 ground vehicles still stack only their own specializations. Specializations apply with the default loadout and need not be unlocked individually.\n\nMarked as a local-bot test build, it may crash, cause keys to conflict, or fail to activate every listed specialization at once. Do not enable it with the Single Vehicle build or other all-specialization test packages; the conflict with Single Vehicle is structured. This package contains only the specialization mod, not universal vehicles or bots. Combinations with other vehicle mods already in the catalog, such as UV V3, are unverified and are not hard incompatibilities yet; do not stack them without testing. For Tonga local or private play only."
+      },
+      "category": "vehicles",
+      "tags": [
+        "vehicles",
+        "aircraft",
+        "specializations"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+        "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。可能闪退或产生同键装备冲突，且与当前目录 UV V3 载具包及单载具版的组合须按说明选择。",
+          "en": "The package declares BFV data version 3635338; no Frosty version is specified. It may crash or cause control conflicts, and combinations with the existing UV V3 vehicle mods or the Single Vehicle build must follow the release restrictions."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Stack_Aircraft_Pairs_V1.fbmod",
+          "size": 618203,
+          "sha256": "1652d28e298eb55d2a1dc25091f6ca373857ad1e05369418f495d0488ef4a482",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "incompatible": [
+            {
+              "mod": "vehicle-specs-all",
+              "artifact": "main",
+              "version": "=1.0.0",
+              "reason": {
+                "zh-CN": "两个载具全专长版本只能启用一个，避免叠加后闪退或出现同键装备冲突。",
+                "en": "Enable only one vehicle all-specializations build to avoid crashes or key-binding conflicts from stacking them."
+              },
+              "resolution": "choose-one"
+            }
+          ],
+          "requires": [],
+          "recommends": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "vehicle-specs-all",
+      "version": "1.0.0",
+      "name": {
+        "zh-CN": "载具全专长 V1（单载具版）",
+        "en": "All Vehicle Specializations V1 (Single Vehicle)"
+      },
+      "summary": {
+        "zh-CN": "为 41 种载具分别叠加各自型号的全部专长，不跨型号；属实验性内容，可能闪退或出现按键冲突。",
+        "en": "Stacks each vehicle's own specializations for 41 vehicles without cross-model sharing; experimental and may crash or cause control conflicts."
+      },
+      "description": {
+        "zh-CN": "为 41 种载具叠加各自型号的全部专长，共覆盖 20 架飞机和 21 种地面载具；不跨型号共享。随默认配备生效，无需逐个点亮专长。\n\n发布说明标注为本地人机测试版，可能闪退或产生同键装备冲突，也不保证每项专长都能同时触发。不能与飞机互叠暴力版或其他全专长测试版同时启用；与暴力版的互斥已写入目录。本包只含专长 MOD，不含通用载具或人机。与当前目录中其他载具修改包（如 UV V3）的组合尚未验证，暂不写成硬互斥；未测试时不要自行叠加。仅限 Tonga 本地人机或私人房间使用。",
+        "en": "Stacks each vehicle's own specializations for 41 vehicles: 20 aircraft and 21 ground vehicles, without cross-model sharing. Specializations apply with the default loadout and need not be unlocked individually.\n\nMarked as a local-bot test build, it may crash, cause keys to conflict, or fail to activate every listed specialization at once. Do not enable it with the Aircraft Pairs build or other all-specialization test packages; the conflict with Aircraft Pairs is structured. This package contains only the specialization mod, not universal vehicles or bots. Combinations with other vehicle mods already in the catalog, such as UV V3, are unverified and are not hard incompatibilities yet; do not stack them without testing. For Tonga local or private play only."
+      },
+      "category": "vehicles",
+      "tags": [
+        "vehicles",
+        "specializations",
+        "aircraft",
+        "ground"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+        "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。可能闪退或产生同键装备冲突，且与当前目录 UV V3 载具包的组合未验证。",
+          "en": "The package declares BFV data version 3635338; no Frosty version is specified. It may crash or cause control conflicts, and combinations with the existing UV V3 vehicle mods are untested."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "VehicleSpecs_Stack_V1.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/VehicleSpecs_Stack_V1.fbmod",
+          "size": 611259,
+          "sha256": "4eb8a22042520f82239755b84fd796dc5e2a77fb5d4c7ffff2747db941f27235",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "incompatible": [
+            {
+              "mod": "vehicle-specs-aircraft-pairs",
+              "artifact": "main",
+              "version": "=1.0.0",
+              "reason": {
+                "zh-CN": "两个载具全专长版本只能启用一个，避免叠加后闪退或出现同键装备冲突。",
+                "en": "Enable only one vehicle all-specializations build to avoid crashes or key-binding conflicts from stacking them."
+              },
+              "resolution": "choose-one"
+            }
+          ],
+          "requires": [],
+          "recommends": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "rzhev",
+      "version": "1.0.0",
+      "name": {
+        "zh-CN": "勒热夫 V1（红军小队与波波沙 PPSh-41）",
+        "en": "Rzhev V1 (Red Army Squad and PPSh-41)"
+      },
+      "summary": {
+        "zh-CN": "将荒废之地改为冬季勒热夫，加入红军角色、部分俄语喊话与波波沙 PPSh-41。",
+        "en": "Turns Devastation into winter Rzhev with Red Army characters, partial Russian voice lines, and the PPSh-41."
+      },
+      "description": {
+        "zh-CN": "将原版“荒废之地”改为冬季勒热夫：加入雪景、苏联旗帜和红军角色，并为医疗兵新增波波沙 PPSh-41。请先启用主包，再按需把专用步兵辅助排在它下方。\n\n启用后，所有英军地图的步兵都会被限定为四名红军，共用阵营名称和图标也会变化；部分喊话仍为英语，屋顶和室内积雪不全，波波沙换弹时手部与弹鼓可能不对齐。仅供 BFV 3635338 的 Tonga 本地人机或私人房间使用。\n\n作者提醒不要叠加旧版红军或波波沙包、通用步兵辅助及原来的四个单项辅助。旧版红军或波波沙包、通用步兵辅助等对象目前尚未收录，相关冲突先在本说明中注明；待对应 Mod 入库后再补充结构化互斥。",
+        "en": "Reworks stock Devastation into winter Rzhev with snow, Soviet flags, Red Army characters, and a PPSh-41 for Medic. Enable the main package first and load the dedicated infantry assist below it only if wanted.\n\nWhile enabled, infantry on every British map is limited to the four Red Army characters and the shared faction name and icon also change. Some voice lines remain English, snow is incomplete on roofs and indoors, and the PPSh reload hands may not align with the drum. For BFV 3635338 Tonga local or private play only.\n\nThe author warns against old Red Army or PPSh packages, generic infantry-assist packs, and the four original single-component helpers. Those legacy or generic packages are not yet in this catalog, so those conflicts are currently documented in text only and will be added as structured incompatibilities when the corresponding mods are published."
+      },
+      "category": "maps-modes",
+      "tags": [
+        "maps",
+        "factions",
+        "characters",
+        "weapons",
+        "winter"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/rzhev-v1"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/rzhev-v1",
+        "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。另有角色、语音、积雪和换弹动画方面的已知不足，其他环境组合未验证。",
+          "en": "The package declares BFV data version 3635338; the release notes do not specify a Frosty version. Known character, voice, snow, and reload-animation limitations remain; other environment combinations are untested."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "Rzhev_V1.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/rzhev-v1/Rzhev_V1.fbmod",
+          "size": 461182584,
+          "sha256": "14389ab9b365b794a7232ee3a99b068d6864a87e13039366b66c231d98436937",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "recommends": [
+            {
+              "mod": "rzhev-infantry-assist",
+              "artifact": "infantry-assist",
+              "version": "=1.0.0"
+            }
+          ],
+          "requires": [],
+          "incompatible": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "gadgets-resupply",
+      "version": "1.1.0",
+      "name": {
+        "zh-CN": "通用配备与无限补给 V1.1",
+        "en": "All-Class Gadgets and Infinite Resupply V1.1"
+      },
+      "summary": {
+        "zh-CN": "四个兵种配备互通并自动补充手雷与自救包，包含原版威力的 PIAT 和刺雷；使用医疗包后需手动切回武器。",
+        "en": "Shares gadgets across classes and refills grenades and the self-pouch, includes stock-damage PIAT and Lunge Mine supplies, and requires switching back to the weapon after a medic pouch."
+      },
+      "description": {
+        "zh-CN": "让四个兵种共享两格配备，自动补充手雷栏和随身自救医疗包，并包含原版威力的 PIAT 与刺雷补给；使用医疗包后需要手动切回武器。\n\n发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类，并禁止再叠加 M37 包里的独立血包；这些关系已与当前目录中的对应 Mod 写成硬互斥。仅用于 Tonga 私人房间或本地人机。\n\n与其他完整步兵辅助包或改动同一兵种表的 Mod 组合尚未确认，暂不写成硬互斥；不要仅因同批发布就默认兼容。",
+        "en": "Shares the two gadget slots across all classes, automatically refills grenades and the self-pouch, and provides ammo resupply for the stock-damage PIAT and Lunge Mine; after using a medic pouch you must switch back to your weapon manually.\n\nThe release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive, and forbids adding M37's optional standalone pouch pack. Those conflicts are structured against the matching mods in this catalog. For Tonga private rooms or local play only.\n\nCombinations with other complete infantry-assist packs or other mods that change the same class tables are unconfirmed and are not hard incompatibilities yet; do not assume compatibility merely because the packages are in the same batch."
+      },
+      "category": "gameplay",
+      "tags": [
+        "gameplay",
+        "infantry",
+        "loadout",
+        "resupply"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+        "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。使用医疗包后需手动切回武器，其他组合与环境未验证。",
+          "en": "The package declares BFV data version 3635338; no Frosty version is specified. Users must switch back to the weapon manually after using a medic pouch; other combinations and environments are untested."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
+          "size": 3016850,
+          "sha256": "6628a739a561821af9c4471370ff02a50ca174e08a4fecc341f60f5177f6fd8a",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "incompatible": [
+            {
+              "mod": "piat380-lunge4000",
+              "artifact": "main",
+              "version": "=1.0.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "m37-he-single",
+              "artifact": "main",
+              "version": "=0.17.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "m37-he-triple",
+              "artifact": "main",
+              "version": "=0.21.0",
+              "reason": {
+                "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+                "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "self-pouch-auto-refill",
+              "artifact": "main",
+              "version": "=0.1.0",
+              "reason": {
+                "zh-CN": "通用配备与无限补给已自动补充相关配备，发布说明明确不要叠加 M37 包中的独立血包。",
+                "en": "The full all-class gadgets and resupply package already refills the relevant equipment and must not be stacked with M37's optional standalone pouch pack."
+              },
+              "resolution": "choose-one"
+            }
+          ],
+          "requires": [],
+          "recommends": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "map-spot",
+      "version": "2.0.0",
+      "name": {
+        "zh-CN": "全图标记 V2",
+        "en": "Full Map Spot V2"
+      },
+      "summary": {
+        "zh-CN": "双方生效的全图侦察标记，半径 2500 米、每 5 秒刷新一次，仅限 Tonga 私人房间。",
+        "en": "A both-teams map-wide spotting effect scanning a 2500 m radius every 5 seconds for private Tonga rooms."
+      },
+      "description": {
+        "zh-CN": "每 5 秒扫描以地图原点为中心、半径 2500 米的区域，并对双方生效。\n\n同一时间只启用一个版本的全图标记；开启本包前请关闭旧版。旧版全图标记尚未收入当前目录，相关冲突目前仅在本说明中注明，待旧版入库后再补充结构化互斥。仅限 Tonga 私人房间或本地人机使用。",
+        "en": "Scans a 2500 m radius from the map origin every 5 seconds and applies to both teams.\n\nEnable only one version of Full Map Spot at a time and disable older versions before enabling this package. Older Full Map Spot versions are not yet in this catalog, so that conflict is documented in text only until an older version is published. For Tonga private rooms or local play only."
+      },
+      "category": "gameplay",
+      "tags": [
+        "gameplay",
+        "recon",
+        "spotting",
+        "hud"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+        "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。旧版全图标记需关闭，其他环境组合未验证。",
+          "en": "The package declares BFV data version 3635338; no Frosty version is specified. Older Full Map Spot versions must be disabled; other environment combinations are untested."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "Tonga_MapSpot_3635338_Public_v02.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_MapSpot_3635338_Public_v02.fbmod",
+          "size": 8534,
+          "sha256": "d8b38c0752444de7e52f7cd7342772d7a6d6789b6a8b4991e5bd9b921d463595",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "requires": [],
+          "recommends": [],
+          "incompatible": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "rzhev-infantry-assist",
+      "version": "1.0.0",
+      "name": {
+        "zh-CN": "勒热夫 V1 · 专用步兵辅助",
+        "en": "Rzhev V1 - Dedicated Infantry Assist"
+      },
+      "summary": {
+        "zh-CN": "勒热夫 V1 的可选专用步兵辅助，提供快速再部署、手雷与自救包自动补充、全兵种配备互通及默认配装。",
+        "en": "Optional dedicated infantry assist for Rzhev V1 with faster redeployment, grenade and pouch refill, shared gadgets, and default loadouts."
+      },
+      "description": {
+        "zh-CN": "勒热夫 V1 的可选专用步兵辅助，必须搭配主包并排在主包之后。包含快速再部署、手雷自动补充、随身自救医疗包自动补充、全兵种配备互通及默认配装。\n\n不要与炮击信号枪专用步兵辅助、自救医疗包自动补充包、通用步兵辅助、原来的四个单项辅助或旧版红军/波波沙包叠加。与炮击信号枪专用步兵辅助、自救医疗包自动补充包的互斥已写入目录；通用步兵辅助、旧版红军/波波沙包和其余未收录单项辅助目前仅在说明中注明，待入库后再补充结构化互斥。",
+        "en": "Optional dedicated infantry assist for Rzhev V1; it requires the main package and must load after it. It provides faster redeployment, automatic grenade and self-pouch refill, shared class gadgets, and default loadouts.\n\nDo not stack it with the Artillery Flare dedicated infantry assist, the self-pouch auto-refill package, generic infantry-assist packs, the four original single helpers, or old Red Army/PPSh packages. Incompatibilities with the Artillery Flare assist and self-pouch refill package are structured in this catalog; generic infantry-assist packs, old Red Army/PPSh packages, and other unpublished single helpers are documented in text only until they are added to the catalog."
+      },
+      "category": "gameplay",
+      "tags": [
+        "gameplay",
+        "infantry",
+        "loadout",
+        "respawn",
+        "support"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/rzhev-v1"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/rzhev-v1",
+        "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；必须与勒热夫 V1 主包一起使用并排在主包之后。发布说明未指定 Frosty 版本，其他组合未验证。",
+          "en": "The package declares BFV data version 3635338 and requires the Rzhev V1 main package after it in load order. No Frosty version is specified, and other combinations are untested."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "infantry-assist",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "InfantryAssist_Rzhev_V1.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/rzhev-v1/InfantryAssist_Rzhev_V1.fbmod",
+          "size": 499985,
+          "sha256": "0bf4bef5c743fa32a1106804059cfffcbe890867b7722a8b03d044219be99b76",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "requires": [
+            {
+              "mod": "rzhev",
+              "artifact": "main",
+              "version": "=1.0.0"
+            }
+          ],
+          "loadAfter": [
+            {
+              "mod": "rzhev",
+              "artifact": "main",
+              "version": "=1.0.0"
+            }
+          ],
+          "incompatible": [
+            {
+              "mod": "signal-support-infantry-assist",
+              "artifact": "infantry-assist",
+              "version": "=1.0.0",
+              "reason": {
+                "zh-CN": "两者都是完整的专用步兵辅助，都会改写再部署、手雷、自救包和兵种配备；作者要求不要叠加其他步兵辅助。",
+                "en": "Both are complete dedicated infantry assists that change redeployment, grenades, self-pouch refill, and class loadouts; the authors require not stacking other infantry assists."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "self-pouch-auto-refill",
+              "artifact": "main",
+              "version": "=0.1.0",
+              "reason": {
+                "zh-CN": "勒热夫专用辅助已包含自救医疗包自动补充，发布说明要求不要叠加原来的四个单项。",
+                "en": "The Rzhev dedicated assist already includes self-pouch auto-refill; its release note forbids stacking the four original single-component helpers."
+              },
+              "resolution": "choose-one"
+            }
+          ],
+          "recommends": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "self-pouch-auto-refill",
+      "version": "0.1.0",
+      "name": {
+        "zh-CN": "自救医疗包自动补充 V0.1",
+        "en": "Self-Pouch Auto Refill V0.1"
+      },
+      "summary": {
+        "zh-CN": "让标准随身自救医疗包使用后自动补充，是独立可选组件，不修改战斗角色。",
+        "en": "Automatically refills the standard personal self-heal pouch after use; an optional standalone component that does not change combat roles."
+      },
+      "description": {
+        "zh-CN": "让标准随身自救医疗包使用后按医疗兵自动补充逻辑恢复；不改变战斗角色或其他配备。\n\n它是独立可选组件，不是 M37 的必需前置。不要与通用配备与无限补给、炮击信号枪专用步兵辅助或勒热夫专用步兵辅助叠加，这些关系已写成硬互斥。与其他未收录的补给、默认配装或辅助包组合尚未验证。",
+        "en": "Makes the standard personal self-heal pouch use the medic auto-refill behavior; it does not change combat roles or other gadgets.\n\nIt is an optional standalone component and is not required by M37. Do not stack it with All-Class Gadgets and Infinite Resupply, the Artillery Flare dedicated infantry assist, or the Rzhev dedicated infantry assist; those conflicts are structured. Combinations with other unpublished supply, default-loadout, or assist packs are untested."
+      },
+      "category": "gameplay",
+      "tags": [
+        "gameplay",
+        "infantry",
+        "medical",
+        "support"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+        "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。它是可选独立组件，不是 M37 的必需依赖。",
+          "en": "The package declares BFV data version 3635338; no Frosty version is specified. It is an optional standalone component, not a required dependency of M37."
+        }
+      },
+      "artifacts": [
+        {
+          "id": "main",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "Tonga_Self_Pouch_AutoRefill_v01.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_Self_Pouch_AutoRefill_v01.fbmod",
+          "size": 11714,
+          "sha256": "00ffc5d28d3a36f788216e0a06761e3be93c20515fccdd6f448c43687af85d77",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "incompatible": [
+            {
+              "mod": "gadgets-resupply",
+              "artifact": "main",
+              "version": "=1.1.0",
+              "reason": {
+                "zh-CN": "通用配备与无限补给已自动补充相关配备，发布说明明确不要叠加 M37 包中的独立血包。",
+                "en": "The full all-class gadgets and resupply package already refills the relevant equipment and must not be stacked with M37's optional standalone pouch pack."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "signal-support-infantry-assist",
+              "artifact": "infantry-assist",
+              "version": "=1.0.0",
+              "reason": {
+                "zh-CN": "炮击信号枪专用辅助已包含自救医疗包自动补充，发布说明要求不要叠加原来的自救医疗包单项。",
+                "en": "The Artillery Flare dedicated assist already includes self-pouch auto-refill; its release note forbids stacking the original standalone self-pouch helper."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "rzhev-infantry-assist",
+              "artifact": "infantry-assist",
+              "version": "=1.0.0",
+              "reason": {
+                "zh-CN": "勒热夫专用辅助已包含自救医疗包自动补充，发布说明要求不要叠加原来的四个单项。",
+                "en": "The Rzhev dedicated assist already includes self-pouch auto-refill; its release note forbids stacking the four original single-component helpers."
+              },
+              "resolution": "choose-one"
+            }
+          ],
+          "requires": [],
+          "recommends": [],
+          "loadAfter": [],
+          "loadBefore": [],
+          "defaultOrder": 100
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "signal-support-infantry-assist",
+      "version": "1.0.0",
+      "name": {
+        "zh-CN": "炮击信号枪 V1 · 专用步兵辅助",
+        "en": "Artillery Flare V1 - Dedicated Infantry Assist"
+      },
+      "summary": {
+        "zh-CN": "炮击信号枪 V1 的可选专用步兵辅助，提供快速再部署、手雷与自救包自动补充、全兵种配备互通及默认配装。",
+        "en": "Optional dedicated infantry assist for Artillery Flare V1 with faster redeployment, grenade and pouch refill, shared gadgets, and default loadouts."
+      },
+      "description": {
+        "zh-CN": "炮击信号枪主包的可选专用步兵辅助，必须搭配主包并排在主包之后。包含快速再部署、手雷自动补充、随身自救医疗包自动补充、全兵种配备互通及默认配装。\n\n不要与勒热夫专用步兵辅助、自救医疗包自动补充包、通用步兵辅助、原来的四个单项辅助、其他版本的信号枪，或改动同一配装/解锁表的 Mod 叠加。与勒热夫专用步兵辅助、自救医疗包自动补充包的互斥已写入目录；未收录的通用步兵辅助、其余原始单项辅助、旧版信号枪及其他配装表 Mod 目前仅在说明中警告，待入库或实测后再补充结构化互斥。",
+        "en": "Optional dedicated infantry assist for the Artillery Flare main package; it requires the main package and must load after it. It provides faster redeployment, automatic grenade and self-pouch refill, shared class gadgets, and default loadouts.\n\nDo not stack it with the Rzhev dedicated assist, the self-pouch auto-refill package, generic infantry-assist packs, the four original single helpers, other flare versions, or mods that change the same loadout or unlock tables. Incompatibilities with the Rzhev dedicated assist and self-pouch refill package are structured in this catalog; unpublished generic packs, other original single helpers, legacy flare versions, and other loadout-table mods are currently warnings only and will receive structured relationships after publication or testing."
+      },
+      "category": "gameplay",
+      "tags": [
+        "gameplay",
+        "infantry",
+        "loadout",
+        "respawn",
+        "support"
+      ],
+      "authors": [
+        "工具人小鲁"
+      ],
+      "license": {
+        "name": "保留所有权利（All rights reserved）",
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/signal-support-v1"
+      },
+      "source": {
+        "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/signal-support-v1",
+        "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
+      },
+      "updatedAt": "2027-01-01T02:00:18+08:00",
+      "publishedAt": "2027-01-01T02:00:18+08:00",
+      "channel": "beta",
+      "maturity": "experimental",
+      "compatibility": {
+        "bfvDataHeads": [
+          "3635338"
+        ],
+        "notes": {
+          "zh-CN": "发布包声明 BFV 数据版本 3635338；必须搭配炮击信号枪主包并排在主包之后。使用说明指定 Frosty 1.0.6.3，其他组合未验证。",
+          "en": "The package declares BFV data version 3635338 and requires the Artillery Flare main package after it in load order. Its instructions specify Frosty 1.0.6.3; other combinations are untested."
+        },
+        "frostyVersions": [
+          "1.0.6.3"
+        ]
+      },
+      "artifacts": [
+        {
+          "id": "infantry-assist",
+          "kind": "fbmod",
+          "target": "client",
+          "fileName": "InfantryAssist_SignalSupport_V1.fbmod",
+          "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/signal-support-v1/InfantryAssist_SignalSupport_V1.fbmod",
+          "size": 503057,
+          "sha256": "1419e5a6985512e3f4dc96f1b1e8bc08d56316fb4b823e41d43d433788b66e91",
+          "install": {
+            "strategy": "frosty-pack"
+          },
+          "requires": [
+            {
+              "mod": "signal-support",
+              "artifact": "main",
+              "version": "=1.0.0"
+            }
+          ],
+          "loadAfter": [
+            {
+              "mod": "signal-support",
+              "artifact": "main",
+              "version": "=1.0.0"
+            }
+          ],
+          "incompatible": [
+            {
+              "mod": "rzhev-infantry-assist",
+              "artifact": "infantry-assist",
+              "version": "=1.0.0",
+              "reason": {
+                "zh-CN": "两者都是完整的专用步兵辅助，都会改写再部署、手雷、自救包和兵种配备；作者要求不要叠加其他步兵辅助。",
+                "en": "Both are complete dedicated infantry assists that change redeployment, grenades, self-pouch refill, and class loadouts; the authors require not stacking other infantry assists."
+              },
+              "resolution": "choose-one"
+            },
+            {
+              "mod": "self-pouch-auto-refill",
+              "artifact": "main",
+              "version": "=0.1.0",
+              "reason": {
+                "zh-CN": "炮击信号枪专用辅助已包含自救医疗包自动补充，发布说明要求不要叠加原来的自救医疗包单项。",
+                "en": "The Artillery Flare dedicated assist already includes self-pouch auto-refill; its release note forbids stacking the original standalone self-pouch helper."
+              },
+              "resolution": "choose-one"
+            }
+          ],
+          "recommends": [],
           "loadBefore": [],
           "defaultOrder": 100
         }

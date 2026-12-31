@@ -63,7 +63,7 @@ python scripts/build_catalog.py --check
 python -m unittest discover -s tests -v
 ```
 
-仓库当前收录 3 个 UV V3 客户端 Mod，尚无 Collection；空目录仍是合法状态。不要为了消除空目录而制造示例 Mod、伪造下载地址或提交样本包。
+仓库当前收录 15 个客户端 Mod（3 个 UV V3 条目，以及“勒热夫 V1”“炮击信号枪 V1”和 BFV 3635338 合集的 12 个条目），尚无 Collection；空目录仍是合法状态。不要为了消除空目录而制造示例 Mod、伪造下载地址或提交样本包。
 
 ## 添加或更新 Mod
 

@@ -16,7 +16,7 @@
 </p>
 
 > [!NOTE]
-> **Status**: the repository now has categories, schemas for mods and collections, artifact-level dependency/incompatibility/order constraints, a catalog generator, CI validation, and publication rules. It currently lists three UV V3 client mods and no collections yet. The Tonga-Pilot Mod page and installer are still planned. This repository never installs mods or modifies game files.
+> **Status**: the repository now has categories, schemas for mods and collections, artifact-level dependency/incompatibility/order constraints, a catalog generator, CI validation, and publication rules. It currently lists 15 client mods: the three UV V3 entries plus 12 entries from Rzhev V1, Artillery Flare V1, and the BFV 3635338 collection. There are no collections yet. The Tonga-Pilot Mod page and installer are still planned. This repository never installs mods or modifies game files.
 
 ## What this is
 

@@ -1,0 +1,105 @@
+{
+  "$schema": "../../../schemas/mod.schema.json",
+  "schemaVersion": 1,
+  "id": "gadgets-resupply",
+  "version": "1.1.0",
+  "name": {
+    "zh-CN": "通用配备与无限补给 V1.1",
+    "en": "All-Class Gadgets and Infinite Resupply V1.1"
+  },
+  "summary": {
+    "zh-CN": "四个兵种配备互通并自动补充手雷与自救包，包含原版威力的 PIAT 和刺雷；使用医疗包后需手动切回武器。",
+    "en": "Shares gadgets across classes and refills grenades and the self-pouch, includes stock-damage PIAT and Lunge Mine supplies, and requires switching back to the weapon after a medic pouch."
+  },
+  "description": {
+    "zh-CN": "让四个兵种共享两格配备，自动补充手雷栏和随身自救医疗包，并包含原版威力的 PIAT 与刺雷补给；使用医疗包后需要手动切回武器。\n\n发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类，并禁止再叠加 M37 包里的独立血包；这些关系已与当前目录中的对应 Mod 写成硬互斥。仅用于 Tonga 私人房间或本地人机。\n\n与其他完整步兵辅助包或改动同一兵种表的 Mod 组合尚未确认，暂不写成硬互斥；不要仅因同批发布就默认兼容。",
+    "en": "Shares the two gadget slots across all classes, automatically refills grenades and the self-pouch, and provides ammo resupply for the stock-damage PIAT and Lunge Mine; after using a medic pouch you must switch back to your weapon manually.\n\nThe release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive, and forbids adding M37's optional standalone pouch pack. Those conflicts are structured against the matching mods in this catalog. For Tonga private rooms or local play only.\n\nCombinations with other complete infantry-assist packs or other mods that change the same class tables are unconfirmed and are not hard incompatibilities yet; do not assume compatibility merely because the packages are in the same batch."
+  },
+  "category": "gameplay",
+  "tags": [
+    "gameplay",
+    "infantry",
+    "loadout",
+    "resupply"
+  ],
+  "authors": [
+    "工具人小鲁"
+  ],
+  "license": {
+    "name": "保留所有权利（All rights reserved）",
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219"
+  },
+  "source": {
+    "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
+    "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
+  },
+  "updatedAt": "2027-01-01T02:00:18+08:00",
+  "publishedAt": "2027-01-01T02:00:18+08:00",
+  "channel": "beta",
+  "maturity": "experimental",
+  "compatibility": {
+    "bfvDataHeads": [
+      "3635338"
+    ],
+    "notes": {
+      "zh-CN": "发布包声明 BFV 数据版本 3635338；发布说明未指定 Frosty 版本。使用医疗包后需手动切回武器，其他组合与环境未验证。",
+      "en": "The package declares BFV data version 3635338; no Frosty version is specified. Users must switch back to the weapon manually after using a medic pouch; other combinations and environments are untested."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "main",
+      "kind": "fbmod",
+      "target": "client",
+      "fileName": "Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
+      "url": "https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/releases/download/bfv-3635338-20261219/Tonga_Gadgets_Resupply_Full_V1.1.fbmod",
+      "size": 3016850,
+      "sha256": "6628a739a561821af9c4471370ff02a50ca174e08a4fecc341f60f5177f6fd8a",
+      "install": {
+        "strategy": "frosty-pack"
+      },
+      "incompatible": [
+        {
+          "mod": "piat380-lunge4000",
+          "artifact": "main",
+          "version": "=1.0.0",
+          "reason": {
+            "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+            "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+          },
+          "resolution": "choose-one"
+        },
+        {
+          "mod": "m37-he-single",
+          "artifact": "main",
+          "version": "=0.17.0",
+          "reason": {
+            "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+            "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+          },
+          "resolution": "choose-one"
+        },
+        {
+          "mod": "m37-he-triple",
+          "artifact": "main",
+          "version": "=0.21.0",
+          "reason": {
+            "zh-CN": "发布说明规定通用配备与无限补给、380mm PIAT 与 4000 磅刺雷、M37 高爆弹三类只能选择一类。",
+            "en": "The release requires choosing only one of All-Class Gadgets and Infinite Resupply, 380mm PIAT and 4000 lb Lunge Mine, or M37 High-Explosive."
+          },
+          "resolution": "choose-one"
+        },
+        {
+          "mod": "self-pouch-auto-refill",
+          "artifact": "main",
+          "version": "=0.1.0",
+          "reason": {
+            "zh-CN": "通用配备与无限补给已自动补充相关配备，发布说明明确不要叠加 M37 包中的独立血包。",
+            "en": "The full all-class gadgets and resupply package already refills the relevant equipment and must not be stacked with M37's optional standalone pouch pack."
+          },
+          "resolution": "choose-one"
+        }
+      ]
+    }
+  ]
+}
