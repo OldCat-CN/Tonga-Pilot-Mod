@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/catalog%20schema-v1-22c55e.svg" alt="Catalog schema v1">
   <a href="https://github.com/OldCat-CN/Tonga-Pilot-Mod/actions/workflows/validate-catalog.yml"><img src="https://github.com/OldCat-CN/Tonga-Pilot-Mod/actions/workflows/validate-catalog.yml/badge.svg?branch=main" alt="Validate catalog"></a>
   <img src="https://img.shields.io/badge/for-Tonga--Pilot-f59e0b.svg" alt="For Tonga-Pilot">
+  <a href="https://github.com/OldCat-CN/Tonga-Pilot-Mod/issues"><img src="https://img.shields.io/badge/issue-welcome-8b5cf6?style=flat" alt="Issue welcome"></a>
 </p>
 
 <p align="center">
@@ -109,30 +110,12 @@ python -m unittest discover -s tests -v
 
 A server-plugin ZIP must have exactly one top-level directory whose name equals `install.pluginDirectory`. Paths use `/` and must not contain absolute paths, drive letters, `..`, `.`, empty segments, symlinks, or special files. See the install contract in the [architecture document](docs/ARCHITECTURE.en.md#7-install-and-rollback-contract).
 
-## How the launcher reads it
-
-Fetch `catalog/index.json` as a static file, cache it with `ETag` / `If-None-Match`, check `schemaVersion` and `revision`, then replace the local snapshot atomically. The list always comes from one complete snapshot. Downloads use the URL, size, and digest from that snapshot; do not reread `main` midway through an operation. A later snapshot may update the download URL, but it must not change the package contents and digest for the same version.
-
-The CNB mirror exposes the static catalog at `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json`. A failed primary request may fall back to that complete snapshot, but categories, mods, and package URLs from different sources must never be combined. Launchers should read categories and localized names from the index dynamically. New categories, unknown channels, and unknown artifact kinds must remain displayable; only explicitly supported install combinations may be handled automatically, and an unsupported future `schemaVersion` must still be rejected with an update prompt.
-
-Each mod may carry an optional square `icon` thumbnail (96×96 PNG; at most 128×128 and 256 KiB). `icon.path` is resolved relative to the `catalog/index.json` URL, so the CNB mirror also serves its own thumbnails; the manifest records the actual file size and SHA-256. Launchers should load visible cards lazily, cache by digest, and keep the category placeholder when an image is missing or fails, instead of downloading the package or requesting the original icon.
-
-Each mod may also declare an optional top-level `attachments[]` array for author-provided guides, source archives, AI prompts, attribution files, or checksum manifests that users download directly. Each entry has a stable `id`, `role` (`guide`, `source`, `prompt`, `attribution`, `checksum`, or `other`), localized `title`, `fileName`, an HTTPS `url`, exact `size` and `sha256`, plus optional `description`, `language`, and `contentType`. Launchers must show these in a separate attachments/documents area, verify downloads, never open or execute them automatically, and never treat them as install artifacts, enabled components, dependencies, or Collection members. Attachment files stay at external or Release HTTPS URLs and are not committed to Git; moving an attachment URL leaves its contents and digest unchanged.
-
-Artifacts may declare an optional `releaseTag` naming the Release that contains the package, such as `uv-v3`. A GitHub/CNB Release download URL must use a `releaseTag` that matches the tag in the URL; mods distributed in the same Release share the tag. The field only identifies the published package for grouping and sorting. It does not change the package URL, size, digest, or installation rules; when moving a package to another Release, update `url` and `releaseTag` together. Older launchers ignore it and older catalogs without it remain readable.
-
-The launcher should not clone the catalog or download every mod at startup. The recommended flow is:
-
-> browse categories → choose mods or a collection → resolve dependencies, incompatibilities, and order → download and verify → confirm apply → close the game → install through adapters → launch the game
-
 ## Documentation and collaboration
 
 - [Mod author submission guide](docs/MOD_AUTHOR_GUIDE.en.md): packaging, manifest fields, local checks, and the pull request process
 - [Mod directory notes](mods/README.en.md): checks before submitting
 - [Collection directory notes](collections/README.en.md): members, order, and tested scope for a curated selection
 - [Compatibility design](docs/Mod兼容性优化方案.md) and [launcher handoff](docs/启动器兼容性交接说明.md): design record and future launcher boundary (Chinese)
-- [AGENTS.md](AGENTS.md): operating constraints for automated collaborators and maintainers
-- [GitHub repository](https://github.com/OldCat-CN/Tonga-Pilot-Mod) · [CNB mirror](https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod)
 
 Before submitting, confirm that no package or runtime data is committed; no placeholder URL, placeholder digest, or invented test claim remains; third-party mods have explicit provenance and licensing; and both language variants are updated.
 

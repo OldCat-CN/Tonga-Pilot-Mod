@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/catalog%20schema-v1-22c55e.svg" alt="Catalog schema v1">
   <a href="https://github.com/OldCat-CN/Tonga-Pilot-Mod/actions/workflows/validate-catalog.yml"><img src="https://github.com/OldCat-CN/Tonga-Pilot-Mod/actions/workflows/validate-catalog.yml/badge.svg?branch=main" alt="Validate catalog"></a>
   <img src="https://img.shields.io/badge/for-Tonga--Pilot-f59e0b.svg" alt="For Tonga-Pilot">
+  <a href="https://github.com/OldCat-CN/Tonga-Pilot-Mod/issues"><img src="https://img.shields.io/badge/issue-welcome-8b5cf6?style=flat" alt="Issue welcome"></a>
 </p>
 
 <p align="center">
@@ -109,30 +110,12 @@ python -m unittest discover -s tests -v
 
 服务端插件的 ZIP 必须只有一个顶层目录，目录名等于清单里的 `install.pluginDirectory`；路径使用 `/`，不能带绝对路径、盘符、`..`、`.`、空路径段、符号链接或特殊文件。字段和打包约定见[架构说明](docs/ARCHITECTURE.md#7-安装与回滚合同)。
 
-## 启动器如何读取
-
-启动器应通过静态文件获取 `catalog/index.json`，使用 `ETag` / `If-None-Match` 缓存，校验 `schemaVersion` 与 `revision` 后整体替换缓存。列表只使用一份完整索引；下载时始终采用该选定索引快照中的地址、大小和哈希，不在下载途中重新读取 `main`。后续快照可以更新下载地址，但不能改变同一版本的包内容和摘要。
-
-CNB 镜像的静态索引入口为 `https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json`；主源失败时可回退到该完整快照，但不得把不同来源的分类、Mod 和下载地址拼接使用。启动器应从索引动态读取分类与本地化名称；遇到新增分类、未知渠道或未知安装类型时保留可展示内容，只把明确支持的安装组合交给自动处理，不因未来扩展拒绝整份目录。未知的 `schemaVersion` 仍应拒绝并提示更新启动器。
-
-每个 Mod 可以带一个可选的 `icon` 方形缩略图（96×96 PNG，最大 128×128、不超过 256 KiB）。`icon.path` 相对于 `catalog/index.json` 所在地址解析，因此使用 CNB 镜像时缩略图也从 CNB 加载；清单必须记录实际文件的大小和 SHA-256。启动器应只在卡片可见时按需加载、按摘要缓存，缺失或加载失败时继续显示分类占位，不要为此下载安装包或改为请求原始大图。
-
-每个 Mod 还可以在顶层声明可选的 `attachments[]`，用于展示和直接下载作者的原始说明、源码包、AI 提示词、模型署名或校验清单等资料。每项包含稳定 `id`、`role`（`guide`/`source`/`prompt`/`attribution`/`checksum`/`other`）、中英文 `title`、`fileName`、HTTPS `url`、`size` 和 `sha256`，可选 `description`、`language`、`contentType`。启动器应在详情页的独立“附件/文档”区显示并校验下载，不自动打开或执行，不将其作为安装物、启用状态、依赖或 Collection 成员。附件原件放在 Release 等 HTTPS 地址，不提交到 Git；迁移附件地址时保持文件内容和摘要不变。
-
-安装物可以带可选的 `releaseTag`，记录该安装包所在的 Release 标签，例如 `uv-v3`。GitHub/CNB Release 下载地址必须填写与 URL 中标签一致的 `releaseTag`；同一 Release 的多个 Mod 使用相同标签。该字段只用于识别发布包和分组排序，不改变安装包地址、大小、摘要或安装规则；迁移安装包到另一 Release 时，应同步更新 `url` 和 `releaseTag`。旧启动器忽略该字段，没有该字段的旧目录仍可读取。
-
-启动器不应在每次启动时克隆目录或下载全部 Mod。推荐流程是：
-
-> 浏览分类 → 选择 Mod 或 Collection → 解析依赖、互斥与顺序 → 下载并校验 → 确认应用 → 关闭游戏 → 通过适配器安装 → 启动游戏
-
 ## 文档与协作
 
 - [模组作者提交指南](docs/模组作者提交指南.md)：从打包、填写清单到本地检查和 PR 的完整流程
 - [Mod 目录说明](mods/README.md)：提交前需要检查的事项
 - [Collection 目录说明](collections/README.md)：推荐组合的成员、顺序和测试范围
 - [兼容性优化方案](docs/Mod兼容性优化方案.md)与[启动器交接说明](docs/启动器兼容性交接说明.md)：设计与后续启动器边界
-- [AGENTS.md](AGENTS.md)：面向自动化协作者与维护者的操作约束
-- [GitHub 仓库](https://github.com/OldCat-CN/Tonga-Pilot-Mod) · [CNB 镜像](https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod)
 
 提交前请确认：没有提交安装包或运行数据；没有占位 URL、占位哈希或捏造的测试范围；第三方 Mod 有明确的来源和许可证；中英文说明都已更新。
 
@@ -160,7 +143,7 @@ Tonga-Pilot-Mod 是面向 Tonga-Pilot 启动器的 Mod 目录与分发规范项�
 
 ### 权利通知
 
-如您认为本仓库内容侵犯了您的著作权、商标权或其他合法权益，请通过 [GitHub Issues](https://github.com/OldCat-CN/Tonga-Pilot-Mod/issues) 联系我们，并注明“权利通知”。请提供：
+如您认为本仓库内容侵犯了您的著作权、商标权或其他合法权益需要删除或者修改相关信息，请通过 [GitHub Issues](https://github.com/OldCat-CN/Tonga-Pilot-Mod/issues) 联系我们，并注明“权利通知”。请提供：
 
 - 涉及的具体仓库路径、文件名、清单条目或链接；
 - 您主张的权利类型、权利依据，或足以识别作品及授权的信息；
