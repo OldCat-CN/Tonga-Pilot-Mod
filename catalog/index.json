@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "47afb6d4c92ded191de081b46040ff47c85dc9334c504d82c335b9696e040c8f",
+  "revision": "1dd9c836a05f84763c2c5a20dede528fa455834bd2fd9234f9e77d850b1c2735",
   "categories": [
     {
       "id": "weapons",
@@ -134,9 +134,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -254,9 +254,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -379,9 +379,9 @@
         "sha256": "0de12aa4177aca3a7f48c04239992f883dc24aad0a9bfd4473e6fc130c9ac278",
         "size": 4357
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -480,9 +480,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/signal-support-v1",
         "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
       },
-      "updatedAt": "2027-01-01T13:45:45+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -582,9 +582,9 @@
         "sha256": "c2edb7556db439d384d8923d19a0a482d7c3dfd4d28e5c36b83d050967fc8efd",
         "size": 10518
       },
-      "updatedAt": "2027-01-01T13:45:45+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2026-12-31T20:54:48+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -659,9 +659,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -759,9 +759,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -860,9 +860,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/rzhev-v1",
         "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -960,9 +960,9 @@
         "sha256": "270e3a62bb5c3c4ddbb42bda79d1ee3232db629d035a933199c9647e44e1e66b",
         "size": 5861
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -1070,9 +1070,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -1140,9 +1140,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/rzhev-v1",
         "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -1262,9 +1262,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/bfv-3635338-20261219",
         "revision": "ca56942bc3630af426b5f29e569f0ada98b13af2"
       },
-      "updatedAt": "2027-01-01T18:46:34+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -1383,9 +1383,9 @@
         "url": "https://cnb.cool/gjrxl-bfv/bfv-mods/-/releases/tag/signal-support-v1",
         "revision": "2ec43dbc295a0449bd92e90f87117ec4e8f48f1a"
       },
-      "updatedAt": "2027-01-01T13:45:45+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2027-01-01T02:00:18+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -1514,9 +1514,9 @@
         "sha256": "0de12aa4177aca3a7f48c04239992f883dc24aad0a9bfd4473e6fc130c9ac278",
         "size": 4357
       },
-      "updatedAt": "2027-01-01T13:45:45+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2026-12-31T20:54:48+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [
@@ -1633,9 +1633,9 @@
         "sha256": "21fb9de9a5479bdfd2c35ab873166e715f1e97c3e0f2847ceace557f80b6c45c",
         "size": 5362
       },
-      "updatedAt": "2027-01-01T13:45:45+08:00",
+      "updatedAt": "2027-01-01T19:56:19+08:00",
       "publishedAt": "2026-12-31T20:54:48+08:00",
-      "channel": "stable",
+      "channel": "beta",
       "maturity": "tested",
       "compatibility": {
         "bfvDataHeads": [

@@ -38,9 +38,9 @@
     "sha256": "21fb9de9a5479bdfd2c35ab873166e715f1e97c3e0f2847ceace557f80b6c45c",
     "size": 5362
   },
-  "updatedAt": "2027-01-01T13:45:45+08:00",
+  "updatedAt": "2027-01-01T19:56:19+08:00",
   "publishedAt": "2026-12-31T20:54:48+08:00",
-  "channel": "stable",
+  "channel": "beta",
   "maturity": "tested",
   "compatibility": {
     "bfvDataHeads": [
