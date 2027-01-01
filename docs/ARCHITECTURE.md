@@ -68,7 +68,7 @@ https://cnb.cool/OldCat-CN/Tonga-Pilot-Mod/-/git/raw/main/catalog/index.json
 
 ### 2.4 稳定与测试通道
 
-每个 Mod 用 `channel: "stable" | "beta"` 声明成熟通道，用 `maturity` 声明实际验证程度。启动器可以选择是否显示 beta 内容，但不应因为 Mod 出现在 `main` 就把它标成“已验证”。
+每个 Mod 用 `channel: "stable" | "beta"` 声明分发通道，用 `maturity` 声明实际验证程度。这两个字段相互独立，不能由其中一个推导出另一个：`channel: "stable"` 只表示通过稳定通道分发，`maturity: "stable"` 只表示成熟度评价；把任一字段设为 `stable` 都不会自动修改另一个字段。启动器可以选择是否显示 beta 内容，但不应因为 Mod 出现在 `main` 就把它标成“已验证”。
 
 整个仓库初期只使用 `main`。需要试用分支时，可以另建 `beta` 索引或分支；不建议长期维护一个需要手工双向同步的 `release` 分支。需要整库快照时使用 tag。
 
@@ -180,8 +180,8 @@ Mod 字段的完整约束在 [`schemas/mod.schema.json`](../schemas/mod.schema.j
 - `compatibility.frostyVersions`：实测过的 Frosty 版本；
 - `compatibility.pilot`：启动器版本约束声明，使用 4.4 的同一语法；
 - `compatibility.notes`：范围之外的已知风险；
-- `channel`：`stable` 或 `beta`；
-- `maturity`：`experimental`、`tested`、`stable`；
+- `channel`：分发通道，`stable` 为稳定通道，`beta` 为试用通道；
+- `maturity`：实际验证程度，`experimental` 为实验性，`tested` 为已测试，`stable` 为稳定；
 - `updatedAt`、`publishedAt`：RFC 3339 时间，必须带时区。
 
 这些字段是作者声明和维护者审阅的记录，不是自动检测结果。启动器应先按本机实际版本过滤并展示风险，不能把“文件能解压”当成“游戏内有效”。

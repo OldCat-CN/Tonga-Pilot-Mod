@@ -62,7 +62,7 @@ Keep `ETag` and cache provenance per source; a fallback must return one complete
 
 ### 2.4 Stable and beta content
 
-Each mod declares `channel: "stable" | "beta"` and `maturity`. The launcher may hide beta content by default, but existence on `main` never makes a mod “verified.”
+Each mod declares its distribution channel with `channel: "stable" | "beta"` and its actual verification level with `maturity`. The two fields are independent and neither is derived from the other: `channel: "stable"` means distribution through the stable channel, while `maturity: "stable"` is a maturity assessment; setting either to `stable` never changes the other. The launcher may hide beta content by default, but existence on `main` never makes a mod “verified.”
 
 Use one `main` entry initially. A trial channel can use a separate index or branch later. Do not maintain a manually synchronized `release` branch. Use tags for whole-catalog snapshots.
 
@@ -159,8 +159,8 @@ A mod may contain both a client `.fbmod` and a server plugin. The launcher resol
 - `compatibility.frostyVersions`: tested Frosty versions;
 - `compatibility.pilot`: a launcher version constraint using the same syntax as 4.4;
 - `compatibility.notes`: known limits outside the tested range;
-- `channel`: `stable` or `beta`;
-- `maturity`: `experimental`, `tested`, or `stable`;
+- `channel`: distribution channel, `stable` for the stable channel or `beta` for the trial channel;
+- `maturity`: actual verification level, `experimental` for experimental, `tested` for tested, or `stable` for stable;
 - `updatedAt` and `publishedAt`: RFC 3339 timestamps with a timezone.
 
 These are author declarations and maintainer review records, not automatic runtime results. The launcher filters against the installed versions and surfaces risk. “The archive opens” is not “the mod works in game.”

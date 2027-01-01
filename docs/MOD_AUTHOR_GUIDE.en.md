@@ -43,7 +43,7 @@ These fields are optional or should be filled only when applicable:
 
 - `description`, `tags`, and `homepage` make the listing more complete, but are not prerequisites;
 - `publishedAt` is optional;
-- `channel` and `maturity` should be truthful; conservative values are fine before verification;
+- `channel` (distribution channel) and `maturity` (actual verification level) are independent fields and neither can be derived from the other. Use `channel: "stable"` for distribution through the stable channel or `"beta"` for the trial channel; set `maturity` to `experimental`, `tested`, or `stable` according to what was actually verified. Both should be truthful; conservative values are fine before verification;
 - `compatibility` should contain only actually tested data heads, Frosty versions, and launcher ranges. Omit it or describe unknown scope instead of inventing results.
 
 Do not invent tested versions or compatibility claims to make a manifest look complete. Chinese and English names and summaries cannot be blank or left as placeholder text.
